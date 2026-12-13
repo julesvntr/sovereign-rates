@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+research/btp-bund/note/note.html
