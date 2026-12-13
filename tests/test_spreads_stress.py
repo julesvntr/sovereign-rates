@@ -101,3 +101,12 @@ def test_v3_is_rms_of_last_three_monthly_changes():
     assert ind["V3"][4] is None
     d10 = si.indicators(months, {"FR": [50.0, 53.0, 49.0, 49.0, None]}, vol="D10")["FR"]["V3"]
     assert d10 == [None, 3.0, 4.0, 0.0, None]
+
+
+def test_episode_check_maps_each_episode_to_one_series():
+    pts = [{"month": "2012-06", "essi": 0.5, "ex_post": False}, {"month": "2012-07", "essi": 0.9, "ex_post": False}]
+    series = {"IT": pts, "ES": pts, "EA": pts}
+    eps = [{"id": "es", "title": "Bonos-Bund record", "date": "2012-07-24", "countries": ["ES", "IT"], "importance": 3},
+           {"id": "tpi", "title": "TPI", "date": "2012-07-21", "countries": ["IT", "EA"], "importance": 3}]
+    out = si.episode_check(series, eps)
+    assert [(o["id"], o["series"]) for o in out] == [("es", "ES"), ("tpi", "EA")]

@@ -212,9 +212,13 @@ def episode_check(series, episodes):
         if e.get("importance") != 3:
             continue
         m = e["date"][:7]
-        targets = [c for c in e.get("countries", []) if c in series] or (["EA"] if "EA" in series else [])
-        if "EA" in e.get("countries", []) and "EA" in series:
-            targets = ["EA"]
+        # One series per episode: the euro area index for area-wide events, otherwise the first country listed,
+        # which is the one the episode is about (other countries are listed for chart annotation only).
+        countries = e.get("countries", [])
+        if "EA" in countries or not countries:
+            targets = ["EA"] if "EA" in series else []
+        else:
+            targets = [countries[0]] if countries[0] in series else []
         for c in targets:
             pts = series[c]
             months = [p["month"] for p in pts]
