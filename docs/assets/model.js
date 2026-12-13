@@ -120,7 +120,9 @@
       { label: "Fair value, full sample (descriptive)", color: css("--text-3"), pts: zip(P.months, fs.fair_value), width: 1.4, dash: "4 4" },
       { label: "Fair value, real time", color: css("--accent"), pts: zip(p.months, p.fair_value), width: 1.8 },
     ];
-    chart($("#fv-chart"), { series, band, label: "BTP-Bund spread and fair value", from: P.months.find((m, i) => P.s[i] != null) });
+    const from = P.months.find((m, i) => P.s[i] != null);
+    series.forEach((se) => { se.pts = se.pts.filter((q) => q[0] >= from); });
+    chart($("#fv-chart"), { series, band, label: "BTP-Bund spread and fair value", from });
     legend($("#fv-legend"), [...series, { label: "±1 residual s.d. (trading threshold)", color: "var(--accent-soft)", thick: true }]);
   }
 

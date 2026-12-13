@@ -72,7 +72,7 @@
         </div>
         <div class="chart-head"><div class="legend" id="fv-legend"></div></div>
         <div class="chart" id="fv-chart"><p class="loading">Loading.</p></div>
-        <p class="chart-foot">Spread: ECB convergence 10-year yields, Italy minus Germany, monthly averages. Fair value: dynamic OLS on expected debt and primary balance differentials (AMECO vintages), log EPU Italy (lagged), euro area CISS, Eurosystem share of Italian debt and three ECB regime dummies.</p>
+        <p class="chart-foot">Spread: ECB convergence 10-year yields, Italy minus Germany, monthly averages. Fair value: dynamic OLS on expected debt and primary balance differentials (AMECO vintages), log EPU Italy (lagged), euro area CISS, Eurosystem share of Italian debt and three ECB regime dummies. The real-time fair value jumps in late 2012 and in 2022: in the first months after the OMT and TPI announcements the regime dummy is estimated on one or two observations, as the pre-registered rule implies. Those jumps are kept, not smoothed.</p>
       </div>
     </div>
   </section>
@@ -101,7 +101,7 @@
     <div class="wrap">
       <h2>What the fair value is made of</h2>
       <p class="sub">Full-sample long-run estimates. With strongly persistent series a high R² says little: read the coefficients with their intervals, the diagnostics, and above all the out-of-sample section.</p>
-      <div class="two">
+      <div style="display:grid;gap:12px">
         <div class="card"><h3>Long-run coefficients (dynamic OLS)</h3><div class="table-wrap" id="coef-table"></div>
           <p class="chart-foot" id="coef-foot"></p></div>
         <div class="card"><h3>Diagnostics</h3><div class="table-wrap" id="diag-table"></div>
@@ -132,7 +132,11 @@
 
   <section class="block" id="method">
     <div class="wrap"><div class="prose">
-      <h2 style="margin-top:0">Method</h2>
+      <h2 style="margin-top:0">What the result says</h2>
+      <p>Written after the first run (13 December 2026), against the criteria fixed beforehand. The model is a description, not a timing tool. At the pre-registered 3-month horizon the gap to fair value forecasts worse than "no change" in both test periods, Clark-West does not reject, and trading the gap loses to simply holding the spread for its carry. The only positive number in the forecast table, the 6-month horizon of split A, is not the pre-registered test and does not survive split B: it is reported, not claimed.</p>
+      <p>The level fit is real but must be read with care. The euro area CISS and political uncertainty come out with the expected sign. Expected debt, the primary balance and the Eurosystem share come out with the opposite sign: after 2012 Italy's expected debt gap rose while the spread fell, because the ECB (OMT, then QE) compressed it, and the ECB bought more Italian debt precisely when spreads rose. With debt and ECB holdings rising together (variance inflation factors near 6), the fiscal block and the ECB block cannot be separated in this sample. The regime dummies carry much of the fit. This is the "wake-up call" literature in one table: fundamentals are priced, but their price depends on the regime and on the central bank.</p>
+      <p>The sentence to keep: fundamentals give an anchor, not a timing signal.</p>
+      <h2>Method</h2>
       <h3>Question and design</h3>
       <p>Two uses are kept apart. Descriptive: which part of the level of the spread lines up with fundamentals, and when it departs from them. Predictive: does that gap announce the next move better than a random walk? Only the second is a test. A null result is a result, and the pre-registration said in advance what would count as success.</p>
       <h3>Variables</h3>
