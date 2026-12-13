@@ -70,6 +70,10 @@ jobs:
         id: boe_inflation
         continue-on-error: true
         run: python collectors/boe_inflation.py
+      - name: US zero-coupon TIPS breakevens (Federal Reserve Board)
+        id: gsw_tips
+        continue-on-error: true
+        run: python collectors/fed_gsw_tips.py
       - name: US term premia, ACM (New York Fed)
         id: acm
         continue-on-error: true
