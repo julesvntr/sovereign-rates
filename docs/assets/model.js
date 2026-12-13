@@ -191,7 +191,7 @@
 
   function blocksChart() {
     const P = R.panel, b = R.full_sample.blocks;
-    const cols = { fiscal: "--fr", political: "--es", global_risk: "--c4", ecb: "--accent" };
+    const cols = { fiscal: "--ea_all", political: "--es", global_risk: "--c4", ecb: "--accent" };
     const lab = { fiscal: "Fiscal", political: "Political (EPU)", global_risk: "Global risk (CISS)", ecb: "ECB" };
     const ok = P.months.map((m, i) => R.full_sample.fair_value[i] != null);
     const series = Object.keys(cols).map((k) => {
