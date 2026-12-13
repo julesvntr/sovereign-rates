@@ -3,9 +3,10 @@
 (function () {
   "use strict";
 
-  const CURVES = ["us", "ea_aaa", "ea_all"];
-  const SHORT = { us: "US Treasury", ea_aaa: "Euro area AAA", ea_all: "Euro area all" };
-  const TABLE = { us: "US Treasury", ea_aaa: "EA AAA", ea_all: "EA all" };
+  const CURVES = ["us", "de", "uk", "jp", "it", "es", "ea_aaa", "ea_all"];
+  const SHORT = { us: "US Treasury", de: "Germany", uk: "United Kingdom", jp: "Japan", it: "Italy", es: "Spain", ea_aaa: "Euro area AAA", ea_all: "Euro area all" };
+  const DEFAULT_ON = ["us", "de", "uk", "jp"];
+  const TABLE = { us: "US", de: "Germany", uk: "UK", jp: "Japan", it: "Italy", es: "Spain", ea_aaa: "EA AAA", ea_all: "EA all" };
   const EVENTS = [
     ["2020-03-15", "Fed emergency cut to zero"],
     ["2022-03-16", "Fed first hike"],
@@ -35,7 +36,7 @@
   const niceStep = (span, target) => { const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); };
 
   let data = {}, summary = null, union = [];
-  const state = { on: new Set(CURVES), di: 0, compare: "1y", playing: null, histMode: "10Y", histRange: "max" };
+  const state = { on: new Set(DEFAULT_ON), di: 0, compare: "1y", playing: null, histMode: "10Y", histRange: "max" };
 
   async function load() {
     const get = (p) => fetch(p, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -61,36 +62,35 @@
     const by = Object.fromEntries(summary.curves.map((c) => [c.id, c]));
     const out = [];
     const chg = (a, b) => `<span>1d ${fmtBp(a)}</span><span>1m ${fmtBp(b)}</span>`;
-    for (const id of CURVES) {
+    for (const id of ["us", "de", "uk", "jp"]) {
       const c = by[id]; if (!c) continue;
-      const k = c.tenors.indexOf("10Y");
+      const k = c.tenors.indexOf("10Y"); if (k < 0) continue;
       out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${color(id)}"></i>${SHORT[id]} 10Y</div>
         <div class="val">${c.latest[k].toFixed(2)}<small>%</small></div><div class="chg">${chg(c.changes_bp["1d"][k], c.changes_bp["1m"][k])}</div></div>`);
     }
-    for (const id of ["us", "ea_aaa"]) {
+    for (const id of ["us", "de"]) {
       const s = by[id] && by[id].slopes["2Y-10Y"]; if (!s) continue;
       out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${color(id)}"></i>${SHORT[id]} 2s10s</div>
         <div class="val">${s.bp > 0 ? "+" : ""}${s.bp.toFixed(0)}<small>bp</small></div><div class="chg">${chg(s.change["1d"], s.change["1m"])}</div></div>`);
     }
-    const x = (summary.cross || []).find((s) => s.a === "ea_all" && s.b === "ea_aaa");
-    if (x) out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${color("ea_all")}"></i>EA all minus AAA, 10Y</div>
-        <div class="val">${x.bp.toFixed(0)}<small>bp</small></div><div class="note">Average sovereign premium over AAA issuers</div></div>`);
     el.innerHTML = out.join("");
     const latest = summary.curves.map((c) => c.date).sort().pop();
-    $("#asof").innerHTML = `Latest close <b>${fmtDate(latest)}</b>. Updated every weekday from the US Treasury and the ECB.`;
+    $("#asof").innerHTML = `Latest close <b>${fmtDate(latest)}</b>. Updated every weekday from the Treasury, the ECB and national central banks and ministries.`;
   }
 
   /* ---------- Curve chart ---------- */
   let CW = 900, CH = 420;
   const CM = { l: 46, r: 14, t: 16, b: 34 };
   const fit = (el, ratio, min, max) => { const w = Math.max(320, el.clientWidth || 900); return [w, Math.round(Math.min(max, Math.max(min, w * ratio)))]; };
-  const xT = (y) => CM.l + (CW - CM.l - CM.r) * Math.sqrt(y) / Math.sqrt(30);
+  let maxY = 30;
+  const xT = (y) => CM.l + (CW - CM.l - CM.r) * Math.sqrt(y) / Math.sqrt(maxY);
   let yDom = [0, 5];
 
   function curveDomain() {
     let lo = Infinity, hi = -Infinity;
     for (const id of state.on) for (const row of data[id].values) for (const v of row) if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; }
     if (!isFinite(lo)) { lo = 0; hi = 5; }
+    maxY = Math.max(30, ...[...state.on].map((id) => Math.max(...data[id].years)));
     yDom = [Math.floor((lo - 0.2) * 2) / 2, Math.ceil((hi + 0.2) * 2) / 2];
   }
   const yC = (v) => CM.t + (CH - CM.t - CM.b) * (1 - (v - yDom[0]) / (yDom[1] - yDom[0]));
@@ -122,7 +122,7 @@
     let ax = '<g class="axis">';
     for (let v = Math.ceil(yDom[0] / step) * step; v <= yDom[1] + 1e-9; v += step)
       ax += `<text x="${CM.l - 8}" y="${yC(v) + 4}" text-anchor="end">${+v.toFixed(2)}%</text>`;
-    for (const [t, y] of [...(CW < 600 ? [] : [["1M", 1 / 12]]), ["3M", .25], ["1Y", 1], ["2Y", 2], ["5Y", 5], ["10Y", 10], ["20Y", 20], ["30Y", 30]])
+    for (const [t, y] of [...(CW < 600 ? [] : [["1M", 1 / 12]]), ["3M", .25], ["1Y", 1], ["2Y", 2], ["5Y", 5], ["10Y", 10], ["20Y", 20], ["30Y", 30], ...(maxY > 30 ? [["40Y", 40]] : [])])
       ax += `<text x="${xT(y)}" y="${CH - 10}" text-anchor="middle">${t}</text>`;
     ax += "</g>";
     const zero = yDom[0] < 0 && yDom[1] > 0 ? `<line class="zero" x1="${CM.l}" x2="${CW - CM.r}" y1="${yC(0)}" y2="${yC(0)}"/>` : "";
@@ -139,7 +139,7 @@
       if (!now) continue;
       lines += `<path class="line" stroke="${col}" d="${pathFor(c, now.values)}" opacity="${now.stale ? .35 : 1}"/>`;
       c.years.forEach((y, k) => { const v = now.values[k]; if (v != null) lines += `<circle class="pt" r="3.2" fill="${col}" cx="${xT(y)}" cy="${yC(v)}"/>`; });
-      legend.push(`<span><i style="--c:${col}"></i>${SHORT[id]}${now.stale ? " (no data this day)" : ""}</span>`);
+      legend.push(`<span><i style="--c:${col}"></i>${SHORT[id]}${now.stale ? ` (last published ${fmtDate(now.date)})` : ""}</span>`);
     }
     if (cmp) legend.push(`<span><i class="dash" style="--c:var(--text-3)"></i>${state.compare === "2021" ? "31 Dec 2021, before the hikes" : fmtDate(cmp)}</span>`);
     $("#curve-legend").innerHTML = legend.join("");
@@ -192,7 +192,7 @@
   function table(win = "1d") {
     const el = $("#latest-table");
     if (!summary) { el.innerHTML = '<p class="loading">Summary not available yet.</p>'; return; }
-    const cs = summary.curves;
+    const cs = summary.curves.filter((c) => state.on.has(c.id));
     const tenors = [...new Map(cs.flatMap((c) => c.tenors.map((t, k) => [t, c.years[k]]))).entries()].sort((a, b) => a[1] - b[1]);
     let h = `<table class="data"><thead><tr><th>Maturity</th>${cs.map((c) => `<th><span style="color:${color(c.id)}">●</span> ${TABLE[c.id]}</th>`).join("")}</tr></thead><tbody>`;
     for (const [t] of tenors) {
@@ -223,14 +223,14 @@
   function histSeries() {
     const m = MODES[state.histMode], out = [];
     if (m.kind === "spread") {
-      const base = data.ea_aaa; if (!base) return out;
-      for (const id of ["us", "ea_all"]) {
-        if (!data[id] || !state.on.has(id)) continue;
-        const c = data[id], kc = c.tenors.indexOf("10Y"), kb = base.tenors.indexOf("10Y");
-        const bmap = new Map(base.dates.map((d, i) => [d, base.values[i][kb]]));
+      const base = data.de; if (!base) return out;
+      const kb = base.tenors.indexOf("10Y"), bmap = new Map(base.dates.map((d, i) => [d, base.values[i][kb]]));
+      for (const id of CURVES) {
+        if (id === "de" || !data[id] || !state.on.has(id)) continue;
+        const c = data[id], kc = c.tenors.indexOf("10Y"); if (kc < 0) continue;
         const pts = [];
         c.dates.forEach((d, i) => { const a = c.values[i][kc], b = bmap.get(d); if (a != null && b != null) pts.push([d, (a - b) * 100]); });
-        out.push({ id, label: `${SHORT[id]} minus EA AAA`, pts });
+        out.push({ id, label: `${SHORT[id]} minus Germany`, pts });
       }
       return out;
     }
@@ -322,7 +322,7 @@
       setPlaying(false); state.di = Math.max(0, idxOnOrBefore(union, d)); renderCurve();
       $("#curves").scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    const titles = { "2Y": "2-year yield", "10Y": "10-year yield", "30Y": "30-year yield", "2s10s": "2s10s slope (10Y minus 2Y)", "3m10y": "3m10y slope (10Y minus 3M)", spread: "10-year spread over the euro area AAA curve" };
+    const titles = { "2Y": "2-year yield", "10Y": "10-year yield", "30Y": "30-year yield", "2s10s": "2s10s slope (10Y minus 2Y)", "3m10y": "3m10y slope (10Y minus 3M)", spread: "10-year spread over Germany" };
     $("#history-title").textContent = titles[state.histMode] + (unitBp ? ", basis points" : ", percent");
   }
 
