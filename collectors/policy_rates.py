@@ -24,7 +24,7 @@ from policy import series_entry, write_policy
 NYFED_URL = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={start}&endDate={end}"
 ECB_URL = "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR+MRR_FR+MLFR.LEV?startPeriod={start}&format=csvdata"
 BOE_URL = ("https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes"
-           "&Datefrom=01/Jan/2015&Dateto=now&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N")
+           "&Datefrom=01/Jan/2008&Dateto=now&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N")
 BROWSER_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 META = {
@@ -71,6 +71,9 @@ def fetch_fed(today=None):
 
 
 def build_fed(rows):
+    # Before 16 Dec 2008 the FOMC set a single target, which the API reports as targetRateFrom only:
+    # it is stored as both bounds so that the band collapses to a line.
+    rows = {d: (e, lo, hi if hi is not None else lo) for d, (e, lo, hi) in rows.items()}
     pick = lambda k: {d: v[k] for d, v in rows.items()}
     return {**META["fed"], "series": {
         "lower": series_entry("Target range, lower bound", pick(1)),

@@ -20,9 +20,9 @@ import zipfile
 from common import START, http_get, parse_float
 from policy import series_entry, to_steps, write_policy
 
-URLS = [
-    "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.?startPeriod={start}&format=csv",
+URLS = [  # v1 answers from GitHub Actions; v2 and the bulk file are fallbacks
     "https://stats.bis.org/api/v1/data/WS_CBPOL/D./all?startPeriod={start}&format=csv",
+    "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.?startPeriod={start}&format=csv",
     "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip",
 ]
 SOURCE = {
@@ -118,7 +118,7 @@ def fetch():
                     body = z.read(name)
             data = parse_csv(body.decode("utf-8", "replace"))
             if data:
-                return data, url
+                return data, url.format(start=START)
             errors.append(f"{url}: no daily series")
         except Exception as e:
             errors.append(f"{url}: {e}")

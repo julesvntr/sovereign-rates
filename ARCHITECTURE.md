@@ -37,7 +37,7 @@ docs/data/policy/meetings.json: meeting calendar, edited by hand from the centra
 ```
 - Policy rates are stored as change points (`collectors/policy.py`): `[[effective date, level], ...]`, the first point being the level on the first observed day.
 - `policy_rates.py` refetches the full history at each run (a few kilobytes per bank). FRED is never used: its terms forbid storing its content.
-- `bis_policy_rates.py` tries the BIS SDMX API v2, then v1, then the flat bulk file. Japan comes from the BIS series because the Bank of Japan sets its target in statements, not as a data series.
+- `bis_policy_rates.py` tries the BIS SDMX API v1, then v2, then the flat bulk file. Japan comes from the BIS series because the Bank of Japan sets its target in statements, not as a data series.
 - `implied_path.py` turns each curve into discount factors (bootstrap for the US par curve, direct for ECB spot rates), interpolates zero rates with a monotone cubic and computes 3-month forwards starting every quarter up to two years. History is daily over the last 400 days and weekly before. UK and Japanese curves start at 5 and 1 years, too far out for a policy path, so they are not used.
 
 ## Decomposition (`docs/decomposition.html`)

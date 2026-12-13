@@ -22,6 +22,8 @@ def test_nyfed_parse_and_build():
     assert doc["series"]["upper"]["steps"] == [["2015-12-16", 0.25], ["2015-12-17", 0.5]]
     assert doc["series"]["effr"]["last_obs"] == "2015-12-18"
     assert "New York Fed" in doc["attribution"]
+    single = policy_rates.build_fed({"2008-01-02": (4.11, 4.25, None)})
+    assert single["series"]["upper"]["steps"] == [["2008-01-02", 4.25]]
 
 
 def test_ecb_parse_and_build():
