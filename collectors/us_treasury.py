@@ -5,7 +5,7 @@ the CMT (constant maturity) curve that Treasury fits on bid-side indicative quot
 auctioned securities, at about 3:30 PM New York time. They are par yields on a bond-equivalent
 (semi-annual) basis, in percent. As a work of the US federal government the data is in the public domain.
 
-One CSV per calendar year. A first run downloads every year since 2015; later runs refresh the current
+One CSV per calendar year. A first run downloads every year since 2008; later runs refresh the current
 and previous year only and merge them into docs/data/curves/us.json (a failed download keeps the old file).
 """
 import csv
@@ -13,7 +13,7 @@ import io
 import sys
 from datetime import UTC, date, datetime
 
-from common import START, build_curve, http_get, load_curve, merge_rows, parse_float, rows_of, write_curve
+from common import START, build_curve, http_get, load_curve, merge_rows, needs_backfill, parse_float, rows_of, write_curve
 
 URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
        "{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv")
@@ -51,9 +51,8 @@ def fetch_year(year):
 
 
 def years_to_fetch(existing, today):
-    first = int(START[:4])
-    if not existing or not existing.get("dates") or existing["dates"][0] > f"{first}-01-10":
-        return list(range(first, today.year + 1))
+    if needs_backfill(existing):
+        return list(range(int(START[:4]), today.year + 1))
     return [today.year - 1, today.year]
 
 

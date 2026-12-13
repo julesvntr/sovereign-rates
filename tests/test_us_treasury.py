@@ -30,8 +30,8 @@ def test_parse_older_files_without_some_columns():
 
 def test_first_run_backfills_from_2015_then_refreshes_two_years():
     today = date(2026, 12, 13)
-    assert us_treasury.years_to_fetch(None, today) == list(range(2015, 2027))
-    existing = {"dates": ["2015-01-02", "2026-12-11"]}
+    assert us_treasury.years_to_fetch(None, today) == list(range(2008, 2027))
+    existing = {"dates": ["2008-01-02", "2026-12-11"]}
     assert us_treasury.years_to_fetch(existing, today) == [2025, 2026]
 
 
@@ -40,8 +40,8 @@ def test_collect_keeps_other_years_when_one_fails():
         if year == 2025:
             raise OSError("timeout")
         return us_treasury.parse_csv(SAMPLE.replace("2025", str(year)))
-    existing = {"dates": ["2015-01-02"], "values": [[0.02] + [None] * 12]}
+    existing = {"dates": ["2008-01-02"], "values": [[0.02] + [None] * 12]}
     curve, failures = us_treasury.collect(fetch=fetch, existing=existing, today=date(2026, 6, 1))
     assert failures == [2025]
-    assert curve["dates"] == ["2015-01-02", "2026-01-02", "2026-12-31"]
+    assert curve["dates"] == ["2008-01-02", "2026-01-02", "2026-12-31"]
     assert curve["tenors"][0] == "1M" and curve["years"][-1] == 30.0

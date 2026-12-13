@@ -16,7 +16,7 @@ def test_merge_keeps_old_value_when_new_is_missing():
 
 
 def test_build_curve_sorts_drops_empty_and_old_rows():
-    rows = {"2026-01-05": [1.23456, None], "2014-12-31": [1.0, 1.0], "2026-01-02": [None, None], "2015-01-02": [0.5, 0.6]}
+    rows = {"2026-01-05": [1.23456, None], "2007-12-31": [1.0, 1.0], "2026-01-02": [None, None], "2015-01-02": [0.5, 0.6]}
     c = common.build_curve({"id": "x"}, ["1Y", "10Y"], rows, decimals=2)
     assert c["dates"] == ["2015-01-02", "2026-01-05"]
     assert c["values"][1] == [1.23, None]
@@ -35,3 +35,9 @@ def test_write_curve_writes_json_and_csv(tmp_path, monkeypatch):
 def test_parse_float():
     assert common.parse_float(" 4.18 ") == 4.18
     assert common.parse_float("") is None and common.parse_float("N/A") is None and common.parse_float("x") is None
+
+
+def test_needs_backfill():
+    assert common.needs_backfill(None)
+    assert common.needs_backfill({"dates": ["2015-01-02"]})
+    assert not common.needs_backfill({"dates": ["2008-01-02"]})

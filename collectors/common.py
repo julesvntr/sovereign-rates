@@ -13,14 +13,14 @@ import csv
 import json
 import time
 import urllib.request
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 CURVES = DATA / "curves"
 UA = {"User-Agent": "sovereign-rates-collector (github.com/julesvntr/sovereign-rates)"}
-START = "2015-01-01"
+START = "2008-01-01"  # first date kept for every daily curve: covers the 2008 crisis and the euro area crisis
 
 
 def http_get(url, timeout=60, headers=None, retries=3):
@@ -45,6 +45,13 @@ def tenor_years(tenor):
     if unit == "Y":
         return n
     raise ValueError(f"unknown tenor unit: {tenor}")
+
+
+def needs_backfill(existing, slack_days=10):
+    """True when a curve file is missing or starts later than START (plus a few days of holidays)."""
+    if not existing or not existing.get("dates"):
+        return True
+    return existing["dates"][0] > (date.fromisoformat(START) + timedelta(days=slack_days)).isoformat()
 
 
 def load_curve(curve_id):
@@ -93,7 +100,7 @@ def write_curve(curve):
 
 def parse_float(text):
     text = (text or "").strip()
-    if text in ("", ".", "NaN", "N/A", "NA"):
+    if text in ("", ".", "-", "_", "NaN", "N/A", "NA"):
         return None
     try:
         return float(text)

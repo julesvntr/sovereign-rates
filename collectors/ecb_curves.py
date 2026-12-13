@@ -16,7 +16,7 @@ import io
 import sys
 from datetime import date, timedelta
 
-from common import START, build_curve, http_get, load_curve, merge_rows, parse_float, rows_of, write_curve
+from common import START, build_curve, http_get, load_curve, merge_rows, needs_backfill, parse_float, rows_of, write_curve
 
 URL = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.{curve}.SV_C_YM.{tenors}?startPeriod={start}&format=csvdata"
 TENORS = ["3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "15Y", "20Y", "30Y"]
@@ -53,7 +53,7 @@ def fetch(curve_key, start):
 
 
 def start_for(existing):
-    if not existing or not existing.get("dates") or existing["dates"][0] > "2015-01-10":
+    if needs_backfill(existing):
         return START
     return (date.fromisoformat(existing["dates"][-1]) - timedelta(days=OVERLAP_DAYS)).isoformat()
 
