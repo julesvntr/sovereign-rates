@@ -5,7 +5,7 @@
 
   const NAMES = { FR: "France", IT: "Italy", ES: "Spain", EA: "Euro area (GDP-weighted)" };
   const PAIR = { FR: "OAT-Bund", IT: "BTP-Bund", ES: "Bonos-Bund" };
-  const COMP = { L10: "Spread level (L10)", D10: "Monthly change (D10)" };
+  const COMP = { L10: "Spread level (L10)", V3: "3-month volatility (V3)" };
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -182,13 +182,13 @@
     const from = pts[0].month, to = pts[pts.length - 1].month;
     let series, total = pts.map((p) => [p.month, p.essi]);
     if (c === "EA") series = ["FR", "IT", "ES"].map((k) => ({ label: NAMES[k], color: col(k), pts: pts.map((p) => [p.month, p.by_country[k]]) }));
-    else series = [{ label: COMP.L10, color: col(c), pts: pts.map((p) => [p.month, p.contrib.L10]) }, { label: COMP.D10, color: "var(--text-3)", pts: pts.map((p) => [p.month, p.contrib.D10]) }];
+    else series = [{ label: COMP.L10, color: col(c), pts: pts.map((p) => [p.month, p.contrib.L10]) }, { label: COMP.V3, color: "var(--text-3)", pts: pts.map((p) => [p.month, p.contrib.V3]) }];
     const exPostEnd = (pts.find((p) => !p.ex_post) || {}).month;
     const bands = exPostEnd && exPostEnd > from ? [[from, exPostEnd, "Burn-in: full-sample ranks, ex post"]] : [];
     timeChart($("#essi-chart"), {
       series, from, to, stacked: true, total, bands, episodes: epsFor(c === "EA" ? ["FR", "IT", "ES"] : [c]), max: 1, ratio: 0.38,
       fmtY: (v) => String(+v.toFixed(2)), fmtV: (v) => (v == null ? "n/a" : v.toFixed(3)), label: "Euro Sovereign Stress Index",
-      extra: (m) => { const p = pts.find((q) => q.month === m); if (!p || c === "EA") return ""; return `<div style="margin-top:4px;color:var(--text-3)">Spread ${p.spread_bp != null ? p.spread_bp.toFixed(0) + " bp" : "n/a"}, percentiles L10 ${p.z.L10.toFixed(2)}, D10 ${p.z.D10.toFixed(2)}${p.ex_post ? ", ex post" : ""}</div>`; },
+      extra: (m) => { const p = pts.find((q) => q.month === m); if (!p || c === "EA") return ""; return `<div style="margin-top:4px;color:var(--text-3)">Spread ${p.spread_bp != null ? p.spread_bp.toFixed(0) + " bp" : "n/a"}, percentiles L10 ${p.z.L10.toFixed(2)}, V3 ${p.z.V3.toFixed(2)}${p.ex_post ? ", ex post" : ""}</div>`; },
     });
     $("#essi-legend").innerHTML = series.map((s) => `<span><i style="--c:${s.color};border-top-width:8px"></i>${esc(s.label)}</span>`).join("")
       + '<span><i style="--c:var(--text)"></i>Index</span>' + (bands.length ? '<span><i style="--c:var(--border-2);border-top-width:8px"></i>Burn-in (ex post)</span>' : "");

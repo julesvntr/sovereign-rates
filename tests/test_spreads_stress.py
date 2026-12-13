@@ -91,3 +91,13 @@ def test_episode_check_reads_landmarks_only():
            {"id": "b", "title": "u", "date": "2011-11-09", "countries": ["IT"], "importance": 2}]
     out = si.episode_check(series, eps)
     assert len(out) == 1 and out[0]["peak_pm1"] == 0.9 and out[0]["percentile"] == 100.0
+
+
+def test_v3_is_rms_of_last_three_monthly_changes():
+    months = ["2020-01", "2020-02", "2020-03", "2020-04", "2020-05"]
+    ind = si.indicators(months, {"FR": [50.0, 53.0, 49.0, 49.0, None]})["FR"]
+    assert ind["V3"][:3] == [None, None, None]
+    assert math.isclose(ind["V3"][3], math.sqrt((9 + 16 + 0) / 3))
+    assert ind["V3"][4] is None
+    d10 = si.indicators(months, {"FR": [50.0, 53.0, 49.0, 49.0, None]}, vol="D10")["FR"]["V3"]
+    assert d10 == [None, 3.0, 4.0, 0.0, None]

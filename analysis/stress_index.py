@@ -3,8 +3,10 @@
 For France, Italy and Spain, two indicators built from the monthly 10-year spread over Germany (ECB
 convergence yields, the only free series with a clear licence that covers France):
   L10  the spread level, in bp;
-  D10  the absolute change of the spread from the previous month, in bp (stands in for the daily volatility
-       of the full method, which needs daily French yields).
+  V3   the 3-month realised volatility of the spread: root mean square of its last three monthly changes, in bp
+       (stands in for the 20-day volatility of the full method, which needs daily French yields). Until
+       2026-12 this slot held D10, the absolute change from the previous month: as discriminating around the
+       documented episodes, but twice as noisy month to month. D10 stays in the robustness table.
 Each indicator becomes a recursive empirical percentile, pooled across the three countries: its rank among
 every observation of the same indicator, all countries, dated up to the current month (no look-ahead).
 The country index is the quadratic form (w*z)' C (w*z) with equal weights and C the EWMA correlation of the
@@ -26,17 +28,30 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 OUT = DATA / "stress_index.json"
 COUNTRIES = ["FR", "IT", "ES"]
-INDICATORS = ["L10", "D10"]
+INDICATORS = ["L10", "V3"]
+VOL_MONTHS = 3
 LAMBDA = 0.93
 BURN_IN_MONTHS = 60
 
 
-def indicators(months, bp):
-    """{country: [spread bp or None]} -> {country: {indicator: [value or None]}} aligned on months."""
+def indicators(months, bp, vol="V3"):
+    """{country: [spread bp or None]} -> {country: {"L10": [...], "V3": [...]}} aligned on months.
+
+    vol="V3": root mean square of the last VOL_MONTHS monthly changes (None until all are available).
+    vol="D10": absolute change from the previous month (the first monthly version, kept for robustness).
+    The second indicator is always stored under the key "V3" so the rest of the pipeline is unchanged."""
     out = {}
     for c, vals in bp.items():
-        d10 = [None] + [None if a is None or b is None else abs(a - b) for a, b in zip(vals[1:], vals[:-1])]
-        out[c] = {"L10": list(vals), "D10": d10}
+        ch = [None] + [None if a is None or b is None else a - b for a, b in zip(vals[1:], vals[:-1])]
+        if vol == "D10":
+            second = [None if x is None else abs(x) for x in ch]
+        else:
+            second = []
+            for i in range(len(ch)):
+                w = ch[max(0, i - VOL_MONTHS + 1): i + 1]
+                ok = len(w) == VOL_MONTHS and all(x is not None for x in w)
+                second.append(math.sqrt(sum(x * x for x in w) / VOL_MONTHS) if ok else None)
+        out[c] = {"L10": list(vals), "V3": second}
     return out
 
 
@@ -132,11 +147,11 @@ def _country_series(months, bp, ind, countries, lam, pooled, recursive):
     return series
 
 
-def compute(months, bp, gdp=None, lam=LAMBDA, pooled=True, recursive=True, burn_in=BURN_IN_MONTHS):
+def compute(months, bp, gdp=None, lam=LAMBDA, pooled=True, recursive=True, burn_in=BURN_IN_MONTHS, vol="V3"):
     """Country and euro area indices. Values after the burn-in come from a fully recursive pass (ranks and
     correlations use only past data, from the first month on); burn-in months are shown from a full-sample
     pass and flagged ex_post, without feeding anything into the recursive values."""
-    ind = indicators(months, bp)
+    ind = indicators(months, bp, vol)
     countries = [c for c in COUNTRIES if c in ind]
     rec = _country_series(months, bp, ind, countries, lam, pooled, recursive)
     full = _country_series(months, bp, ind, countries, lam, pooled, False) if recursive else rec
@@ -176,7 +191,8 @@ def pearson(a, b):
 
 
 def robustness(months, bp, gdp, base):
-    variants = {"Country-relative ranks": {"pooled": False}, "Lambda 0.89": {"lam": 0.89}, "Lambda 0.97": {"lam": 0.97},
+    variants = {"One-month absolute change instead of 3-month volatility": {"vol": "D10"},
+                "Country-relative ranks": {"pooled": False}, "Lambda 0.89": {"lam": 0.89}, "Lambda 0.97": {"lam": 0.97},
                 "Full-sample ranks (look-ahead)": {"recursive": False}}
     ref = {p["month"]: p["essi"] for p in base.get("EA", []) if not p["ex_post"]}
     out = []
@@ -224,7 +240,7 @@ def main():
     episodes_file = DATA / "episodes.json"
     episodes = json.loads(episodes_file.read_text(encoding="utf-8"))["episodes"] if episodes_file.exists() else []
     series = compute(months, bp, gdp)
-    out = {"meta": {"version": "1.0-monthly", "frequency": "monthly", "indicators": INDICATORS, "lambda": LAMBDA,
+    out = {"meta": {"version": "1.1-monthly", "frequency": "monthly", "indicators": INDICATORS, "lambda": LAMBDA,
                     "burn_in_months": BURN_IN_MONTHS, "weights_within_country": "equal", "country_weights": "previous-year nominal GDP (Eurostat)" if gdp else "equal (GDP file missing)",
                     "generated": datetime.now(UTC).date().isoformat()},
            "series": series, "episodes": episode_check(series, episodes), "robustness": robustness(months, bp, gdp, series)}
