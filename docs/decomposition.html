@@ -85,7 +85,7 @@
         </div>
         <div class="chart-head"><div class="legend" id="us-legend"></div></div>
         <div class="chart" id="us-chart"><p class="loading">Loading.</p></div>
-        <p class="chart-foot">Source: U.S. Department of the Treasury, daily par yield and par real yield curves. Breakeven and 5y5y computed here; the 5y5y is 2 &times; 10Y &minus; 5Y, an approximation on par yields. Data: <a href="data/decomposition/us_real.csv">real yields</a>, <a href="data/decomposition/us_breakeven.csv">breakevens</a> (CSV).</p>
+        <p class="chart-foot">Source: U.S. Department of the Treasury, daily par yield and par real yield curves. Breakeven and 5y5y computed here; the 5y5y is 2 &times; 10Y &minus; 5Y, an approximation on par yields. Exact 5y5y: Federal Reserve Board. Data: <a href="data/decomposition/us_real.csv">real yields</a>, <a href="data/decomposition/us_breakeven.csv">breakevens</a>, <a href="data/decomposition/us_gsw_be5f5.csv">Fed 5y5y</a> (CSV).</p>
       </div>
     </div>
   </section>
@@ -139,7 +139,10 @@
       <h3>Breakeven inflation (US)</h3>
       <p>For each maturity of 5, 7, 10, 20 and 30 years, breakeven = Treasury nominal par yield &minus; Treasury real par yield, on days both are published. Both curves are fitted by Treasury on on-the-run securities at about 3:30 PM New York time, with the same method and the same bond-equivalent basis, so the subtraction is like for like. The real curve starts at 5 years because there is no shorter on-the-run TIPS.</p>
       <h3>Forward breakevens</h3>
-      <p>5y5y = 2 &times; rate(10Y) &minus; rate(5Y). For continuously compounded zero-coupon rates, as in the Bank of England data, this is exact. For par yields it is the usual market approximation; the error from coupon effects is a few basis points.</p>
+      <p>5y5y = 2 &times; rate(10Y) &minus; rate(5Y). For continuously compounded zero-coupon rates, as in the Bank of England data, this is exact. For par yields it is the usual market approximation. The US chart also shows the exact five-to-ten-year forward breakeven published by the Federal Reserve Board from its zero-coupon TIPS and nominal curves (Gurkaynak, Sack and Wright).</p>
+      <h3 id="checks-title">Cross-check against the Federal Reserve Board</h3>
+      <p>The Board fits its own curves on off-the-run TIPS and nominal Treasuries, with a different method (Svensson) and a different basis (zero-coupon). If the breakevens computed here were wrong, the two would drift apart. The table is recomputed after every collection. The 10-year breakevens agree to within about 5 bp on average since 2011, the expected effect of par against zero-coupon and on-the-run against off-the-run bonds. The gaps above 25 bp all fall in 2008 to 2010, when off-the-run TIPS were very illiquid and the two methods priced them differently. The 5y5y approximation on par yields is rougher, about 11 bp from the exact forward on average since 2011: use the Fed Board line when the level matters.</p>
+      <div class="table-wrap" id="checks"><p class="loading">Loading.</p></div>
       <h3>Implied inflation (UK)</h3>
       <p>Taken as published by the Bank of England: nominal minus real zero-coupon yield at 5, 10 and 20 years, from the Anderson and Sleath spline. It is checked in the tests that the published implied inflation equals nominal minus real.</p>
       <h3>Term premium</h3>
@@ -162,13 +165,14 @@
         <thead><tr><th>Series</th><th>Publisher</th><th>Licence and mention</th></tr></thead>
         <tbody>
           <tr><td>US real par yields 5Y to 30Y</td><td>U.S. Department of the Treasury, <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve">Daily Treasury Par Real Yield Curve Rates</a></td><td>Public domain</td></tr>
+          <tr><td>US zero-coupon breakevens 5Y, 10Y, 20Y and 5y5y forward (cross-check)</td><td>Federal Reserve Board, <a href="https://www.federalreserve.gov/data/tips-yield-curve-and-inflation-compensation.htm">TIPS Yield Curve and Inflation Compensation</a></td><td>Public information, source cited</td></tr>
           <tr><td>US term premium, risk-neutral yield, 1Y to 10Y</td><td>Federal Reserve Bank of New York, <a href="https://www.newyorkfed.org/research/data_indicators/term-premia-tabs">Treasury Term Premia (ACM)</a></td><td>Content from the New York Fed subject to the Terms of Use at newyorkfed.org</td></tr>
           <tr><td>US term premium 1Y to 10Y</td><td>Federal Reserve Board, <a href="https://www.federalreserve.gov/data/three-factor-nominal-term-structure-model.htm">Three-Factor Nominal Term Structure Model (Kim-Wright)</a></td><td>Public information, source cited</td></tr>
           <tr><td>UK nominal, real zero-coupon yields and implied inflation, 5Y, 10Y, 20Y</td><td>Bank of England, Interactive Database, series IUDSNZC, IUDMNZC, IUDLNZC, IUDSRZC, IUDMRZC, IUDLRZC, IUDSIZC, IUDMIZC, IUDLIZC</td><td>Contains Bank of England data licensed under the Open Government Licence v3.0</td></tr>
         </tbody>
       </table>
       <p>FRED also carries breakevens (T10YIE) and real yields (DFII10), and was used only to cross-check: its terms forbid storing or archiving its content, which this site does. Every file is collected each weekday at 23:45 UTC by the same GitHub Actions job as the curves; see the <a href="methodology.html#data">pipeline</a>.</p>
-      <p>References: Adrian, Crump and Moench (2013), "Pricing the Term Structure with Linear Regressions", <i>Journal of Financial Economics</i>; Kim and Wright (2005), "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates", FEDS 2005-33; Anderson and Sleath (2001), "New estimates of the UK real and nominal yield curves", Bank of England Working Paper 126.</p>
+      <p>References: Adrian, Crump and Moench (2013), "Pricing the Term Structure with Linear Regressions", <i>Journal of Financial Economics</i>; Kim and Wright (2005), "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates", FEDS 2005-33; G&uuml;rkaynak, Sack and Wright (2010), "The TIPS Yield Curve and Inflation Compensation", <i>American Economic Journal: Macroeconomics</i>; Anderson and Sleath (2001), "New estimates of the UK real and nominal yield curves", Bank of England Working Paper 126.</p>
     </div></div>
   </section>
 </main>

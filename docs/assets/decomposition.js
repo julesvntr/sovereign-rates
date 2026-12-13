@@ -37,7 +37,8 @@
     const files = { us: "data/curves/us.json", us_real: "data/decomposition/us_real.json", us_breakeven: "data/decomposition/us_breakeven.json",
       us_acm_tp: "data/decomposition/us_acm_tp.json", us_acm_rny: "data/decomposition/us_acm_rny.json", us_kw_tp: "data/decomposition/us_kw_tp.json",
       uk_nominal_zc: "data/decomposition/uk_nominal_zc.json", uk_real_zc: "data/decomposition/uk_real_zc.json",
-      uk_implied_inflation: "data/decomposition/uk_implied_inflation.json" };
+      uk_implied_inflation: "data/decomposition/uk_implied_inflation.json",
+      us_gsw_breakeven: "data/decomposition/us_gsw_breakeven.json", us_gsw_be5f5: "data/decomposition/us_gsw_be5f5.json" };
     const keys = Object.keys(files);
     const [s, ...cs] = await Promise.all([get("data/decomposition/summary.json"), ...keys.map((k) => get(files[k]))]);
     S = s;
@@ -60,11 +61,13 @@
   const fwd5y5y = (id) => combine(col(id, "10Y"), col(id, "5Y"), (t, f) => 2 * t - f);
 
   /* ---------- Tiles ---------- */
-  const TILE_COL = { us_real_10y: "real", us_be_10y: "be", us_be_5y5y: "fwd", us_acm_tp_10y: "tp", us_kw_tp_10y: "kw", uk_real_10y: "real", uk_ii_10y: "be", uk_ii_5y5y: "fwd" };
+  const TILE_COL = { us_real_10y: "real", us_be_10y: "be", us_be_5y5y: "fwd", us_be_5y5y_fed: "kw", us_acm_tp_10y: "tp", us_kw_tp_10y: "kw", uk_real_10y: "real", uk_ii_10y: "be", uk_ii_5y5y: "fwd" };
   function tiles() {
     const el = $("#tiles");
     if (!S || !S.measures) { el.innerHTML = ""; $("#asof").textContent = "Data is being collected. Check back shortly."; return; }
-    el.innerHTML = S.measures.map((m) => `<div class="tile"><div class="lbl"><i class="dot" style="background:${color(TILE_COL[m.key] || "nominal")}"></i>${esc(m.label)}</div>
+    // The exact Fed Board 5y5y replaces the par approximation in the tiles when it is available.
+    const hasFed = S.measures.some((m) => m.key === "us_be_5y5y_fed");
+    el.innerHTML = S.measures.filter((m) => !(hasFed && m.key === "us_be_5y5y")).map((m) => `<div class="tile"><div class="lbl"><i class="dot" style="background:${color(TILE_COL[m.key] || "nominal")}"></i>${esc(m.label)}</div>
       <div class="val">${m.value.toFixed(2)}<small>%</small></div>
       <div class="chg"><span>1m ${fmtBp(m.changes_bp["1m"])}</span><span>1y ${fmtBp(m.changes_bp["1y"])}</span></div>
       <div class="note">${esc(m.note)}. ${fmtDate(m.date)}</div></div>`).join("");
@@ -93,6 +96,16 @@
     }).join("");
     const g = S.tp_models_gap_10y;
     if (g) $("#tp-gap").innerHTML = `On ${fmtDate(g.date)} the two models put the 10-year term premium at <b>${fmtPct(g.acm)}</b> (ACM) and <b>${fmtPct(g.kw)}</b> (Kim-Wright), a gap of ${fmtBp(g.bp)}.`;
+  }
+
+  function checks() {
+    const el = $("#checks");
+    if (!el) return;
+    if (!S || !S.checks || !S.checks.length) { el.innerHTML = '<p class="loading">Not available yet.</p>'; return; }
+    el.innerHTML = `<table class="data"><thead><tr><th>Comparison</th><th>Days</th><th>Mean gap</th><th>Mean absolute gap</th><th>Since 2011</th><th>Largest gap</th><th>Latest</th></tr></thead><tbody>`
+      + S.checks.map((c) => `<tr><td>${esc(c.label)}</td><td>${c.days.toLocaleString("en-GB")}</td><td>${fmtBp(c.mean_bp)}</td><td>${c.mean_abs_bp.toFixed(1)} bp</td><td>${c.mean_abs_bp_since_2011 == null ? "n/a" : c.mean_abs_bp_since_2011.toFixed(1) + " bp"}</td>
+        <td>${fmtBp(c.max_abs_bp)} on ${fmtDate(c.max_abs_date)}</td><td>${fmtBp(c.latest_bp)} (${fmtDate(c.date)})</td></tr>`).join("")
+      + `</tbody></table>`;
   }
 
   /* ---------- Generic time-series chart ---------- */
@@ -175,7 +188,8 @@
     const last = lastOf("us_real", "us_breakeven");
     let series;
     if (st.usT === "5y5y") {
-      series = [{ label: "5y5y forward breakeven", c: "fwd", pts: fwd5y5y("us_breakeven") },
+      series = [{ label: "5y5y forward breakeven (par approximation, here)", c: "fwd", pts: fwd5y5y("us_breakeven") },
+        { label: "5y5y forward breakeven (Fed Board, exact)", c: "kw", pts: col("us_gsw_be5f5", "10Y"), w: 1.4 },
         { label: "10Y breakeven", c: "be", pts: col("us_breakeven", "10Y"), dash: true, w: 1.4 }];
     } else {
       series = [{ label: `${st.usT} nominal par yield`, c: "nominal", pts: col("us", st.usT) },
@@ -226,7 +240,7 @@
     });
   }
 
-  function renderAll() { tiles(); splits(); renderUS(); renderTP(); renderUK(); }
+  function renderAll() { tiles(); splits(); checks(); renderUS(); renderTP(); renderUK(); }
 
   async function init() {
     await load();
