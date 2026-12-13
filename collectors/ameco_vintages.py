@@ -167,7 +167,7 @@ def main():
            "codes": {"UDGG": "General government consolidated gross debt, % of GDP",
                      "UBLGIE": "Net lending/borrowing excluding interest, general government, EDP, % of GDP",
                      "UBLGE": "Net lending/borrowing, general government, EDP, % of GDP"},
-           "vintages": [stored[k] for k in sorted(stored)]}
+           "vintages": sorted(stored.values(), key=lambda v: v["use_from"])}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
     print(f"[ameco] {len(stored)} vintages ({fetched} new), {out['vintages'][0]['key']} to {out['vintages'][-1]['key']}")

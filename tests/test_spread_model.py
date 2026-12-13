@@ -216,3 +216,4 @@ def test_missing_vintages_detects_a_gap():
     vint = [{"key": k} for k in ["2011-S", "2011-A", "2012-A", "2013-S"]]
     assert sm.missing_vintages(vint) == ["2012-S"]
     assert sm.missing_vintages(vint[:2]) == []
+    assert sm.missing_vintages([{"key": "2011-A"}, {"key": "2011-S"}, {"key": "2012-A"}]) == ["2012-S"]
