@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T21:09:52+00:00",
+ "generated_at": "2026-12-13T21:25:35+00:00",
  "curves": [
   {
    "id": "us",
@@ -169,7 +169,7 @@
    },
    "ten_year": {
     "value": 4.88,
-    "percentile_since_2015": 97.9,
+    "percentile_since_2015": 98.7,
     "min": 0.52,
     "max": 5.31
    }
@@ -326,9 +326,9 @@
    },
    "ten_year": {
     "value": 3.201,
-    "percentile_since_2015": 97.0,
+    "percentile_since_2015": 82.2,
     "min": -0.815,
-    "max": 3.631
+    "max": 4.776
    }
   },
   {
@@ -483,9 +483,9 @@
    },
    "ten_year": {
     "value": 3.766,
-    "percentile_since_2015": 97.3,
+    "percentile_since_2015": 77.4,
     "min": -0.264,
-    "max": 4.192
+    "max": 5.069
    }
   }
  ],
