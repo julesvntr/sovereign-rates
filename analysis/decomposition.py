@@ -9,7 +9,7 @@ Reads docs/data/curves/us.json (nominal par) and docs/data/decomposition/*.json,
     expected short rates + term premium).
 
 5y5y forward: 2 x 10Y - 5Y. Exact for continuously compounded zero rates (UK); for US par yields it is a
-standard approximation (it ignores coupon effects, a few basis points at most).
+standard approximation. Both are compared with the Fed Board's zero-coupon breakevens (checks block).
 """
 import bisect
 import csv
@@ -100,8 +100,10 @@ def compare(key, label, a, b):
         return None
     gaps = [(a[d] - b[d]) * 100 for d in dates]
     worst = max(range(len(gaps)), key=lambda i: abs(gaps[i]))
+    recent = [abs(g) for d, g in zip(dates, gaps) if d >= "2011-01-01"]
     return {"key": key, "label": label, "since": dates[0], "date": dates[-1], "days": len(dates),
             "mean_bp": round(sum(gaps) / len(gaps), 1), "mean_abs_bp": round(sum(map(abs, gaps)) / len(gaps), 1),
+            "mean_abs_bp_since_2011": round(sum(recent) / len(recent), 1) if recent else None,
             "max_abs_bp": round(gaps[worst], 1), "max_abs_date": dates[worst], "latest_bp": round(gaps[-1], 1)}
 
 

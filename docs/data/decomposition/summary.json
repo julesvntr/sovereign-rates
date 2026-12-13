@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T22:41:41+00:00",
+ "generated_at": "2026-12-13T22:42:45+00:00",
  "measures": [
   {
    "key": "us_real_10y",
@@ -199,6 +199,7 @@
    "days": 4734,
    "mean_bp": -4.4,
    "mean_abs_bp": 7.6,
+   "mean_abs_bp_since_2011": 4.9,
    "max_abs_bp": -58.7,
    "max_abs_date": "2008-10-16",
    "latest_bp": 5.4
@@ -211,6 +212,7 @@
    "days": 4734,
    "mean_bp": -8.5,
    "mean_abs_bp": 18.7,
+   "mean_abs_bp_since_2011": 11.0,
    "max_abs_bp": -188.4,
    "max_abs_date": "2008-12-16",
    "latest_bp": 4.5
