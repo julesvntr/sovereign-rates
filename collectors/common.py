@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 CURVES = DATA / "curves"
+DECOMP = DATA / "decomposition"  # real yields, breakevens and term premia (module 3)
 UA = {"User-Agent": "sovereign-rates-collector (github.com/julesvntr/sovereign-rates)"}
 START = "2008-01-01"  # first date kept for every daily curve: covers the 2008 crisis and the euro area crisis
 
@@ -54,8 +55,9 @@ def needs_backfill(existing, slack_days=10):
     return existing["dates"][0] > (date.fromisoformat(START) + timedelta(days=slack_days)).isoformat()
 
 
-def load_curve(curve_id):
-    path = CURVES / f"{curve_id}.json"
+def load_curve(curve_id, folder=None):
+    """Read docs/data/curves/<id>.json (or <folder>/<id>.json), None if absent."""
+    path = (folder or CURVES) / f"{curve_id}.json"
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
@@ -80,18 +82,20 @@ def rows_of(curve):
     return dict(zip(curve["dates"], curve["values"]))
 
 
-def build_curve(meta, tenors, rows, decimals=3):
+def build_curve(meta, tenors, rows, decimals=3, start=START):
     """Assemble a curve dict from metadata, tenor labels and {date: [values]}; drops rows with no value at all."""
-    dates = sorted(d for d, v in rows.items() if d >= START and any(x is not None for x in v))
+    dates = sorted(d for d, v in rows.items() if d >= start and any(x is not None for x in v))
     values = [[None if x is None else round(x, decimals) for x in rows[d]] for d in dates]
     return {**meta, "tenors": list(tenors), "years": [tenor_years(t) for t in tenors],
             "dates": dates, "values": values, "updated_at": datetime.now(UTC).isoformat(timespec="seconds")}
 
 
-def write_curve(curve):
-    CURVES.mkdir(parents=True, exist_ok=True)
-    (CURVES / f"{curve['id']}.json").write_text(json.dumps(curve, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    with (CURVES / f"{curve['id']}.csv").open("w", newline="", encoding="utf-8") as f:
+def write_curve(curve, folder=None):
+    """Write <id>.json and <id>.csv to docs/data/curves (or folder)."""
+    folder = folder or CURVES
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{curve['id']}.json").write_text(json.dumps(curve, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    with (folder / f"{curve['id']}.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["date", *curve["tenors"]])
         for d, vals in zip(curve["dates"], curve["values"]):
