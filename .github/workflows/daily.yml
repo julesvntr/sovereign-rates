@@ -1,7 +1,8 @@
 name: Daily collection
 
-# US Treasury publishes the par curve around 6 PM New York time and the ECB its curves around noon CET,
-# so a run at 23:45 UTC on weekdays catches both for the same day. A missed day is filled by the next run.
+# US Treasury publishes the par curve around 6 PM New York time and the ECB and Bundesbank their curves around
+# midday in Frankfurt, so a run at 23:45 UTC on weekdays catches them for the same day. Other sources publish
+# with a lag (Spain a day, Japan up to a month, Italy about six weeks). A missed day is filled by the next run.
 on:
   schedule:
     - cron: "45 23 * * 1-5"
@@ -33,6 +34,34 @@ jobs:
         id: ecb
         continue-on-error: true
         run: python collectors/ecb_curves.py
+      - name: Germany, Bundesbank Svensson curve
+        id: de
+        continue-on-error: true
+        run: python collectors/bundesbank.py
+      - name: Spain, Banco de Espana secondary market yields
+        id: es
+        continue-on-error: true
+        run: python collectors/banco_espana.py
+      - name: Italy, Banca d'Italia benchmark BTP yields
+        id: it
+        continue-on-error: true
+        run: python collectors/banca_italia.py
+      - name: United Kingdom, Bank of England par yields
+        id: uk
+        continue-on-error: true
+        run: python collectors/bank_of_england.py
+      - name: Japan, Ministry of Finance JGB curve
+        id: jp
+        continue-on-error: true
+        run: python collectors/mof_japan.py
+      - name: Monthly 10-year yields for the euro spreads (ECB, convergence data)
+        id: irs
+        continue-on-error: true
+        run: python collectors/ecb_irs.py
+      - name: Nominal GDP weights (Eurostat)
+        id: gdp
+        continue-on-error: true
+        run: python collectors/eurostat_gdp.py
       - name: Headline figures for the site
         id: summary
         continue-on-error: true
