@@ -27,7 +27,7 @@
   const RANGE_DAYS = { "3y": 1096, "5y": 1826, "10y": 3653 };
 
   let P = {}, world = null, fwd = null, meet = null;
-  const state = { on: new Set(BANKS), range: "10y", curve: "us", phRange: "max", region: "all", sort: "size" };
+  const state = { on: new Set(BANKS), range: "10y", curve: "us", phRange: "max", region: "all", sort: "size", open: null };
 
   async function load() {
     const get = (p) => fetch(p, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -296,6 +296,22 @@
     const X = (ms) => 1 + (w - 2) * (ms - x0) / (x1 - x0), Y = (v) => 2 + (h - 4) * (1 - (v - lo) / (hi - lo));
     return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="${stepPath(steps, from, today, X, Y)}" fill="none" stroke="var(--accent)" stroke-width="1.5"/></svg>`;
   }
+  // History of one economy since 2008: step chart and the moves of the last two years.
+  function detail(r) {
+    const W = Math.max(300, Math.min(1060, ($("#world-table").clientWidth || 900) - 30)), H = Math.round(Math.max(170, Math.min(240, W * 0.26)));
+    const from = r.steps[0][0], to = r.ended ? r.last_obs : today;
+    const vals = r.steps.map((x) => x[1]);
+    let lo = Math.min(0, ...vals), hi = Math.max(...vals);
+    const st = niceStep(hi - lo || 1, 4); lo = Math.floor(lo / st) * st; hi = Math.ceil((hi + st * 0.2) / st) * st;
+    const { X, Y, g } = timeAxes(W, H, t(from), t(to), lo, hi, { yFmt: (v) => +v.toFixed(2) + "%" });
+    const moves = r.steps.slice(1).map((x, i) => ({ d: x[0], v: x[1], bp: (x[1] - r.steps[i][1]) * 100 })).filter((m) => m.d >= shiftDate(to, -730)).reverse();
+    const nx = meet && meet.banks.find((b) => b.code === r.code);
+    const next = nx && nx.meetings.find((m) => m.date >= today);
+    return `<div class="detail"><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(r.economy)} policy rate since ${from.slice(0, 4)}">${g}<path class="line" d="${stepPath(r.steps, from, to, X, Y)}" stroke="var(--accent)" stroke-width="2"/></svg></div>
+      <div class="moves"><b>Moves over the last two years</b>${moves.length ? `<ul>${moves.map((m) => `<li><span>${fmtDate(m.d)}</span><span class="${m.bp > 0 ? "up" : "down"}">${fmtBp(m.bp)}</span><span>${fmtPct(m.v)}</span></li>`).join("")}</ul>` : "<p class=\"c\">No change.</p>"}
+      ${next ? `<p class="c">Next decision: ${fmtDate(next.date)}.</p>` : ""}<p class="c">${esc(r.rate)}. ${r.origin ? "From the " + esc(r.origin) + " directly." : "Source: BIS."}</p></div></div>`;
+  }
+
   function renderWorld() {
     const el = $("#world-table");
     if (!world || !world.economies) { el.innerHTML = '<p class="loading">World policy rates not available yet.</p>'; return; }
@@ -319,26 +335,48 @@
     rows.sort(by[state.sort]);
     const stale = (r) => !r.ended && (t(today) - t(r.last_obs)) / 864e5 > 21;
     el.innerHTML = `<table class="data world"><thead><tr><th>Economy</th><th class="hide-sm">Central bank</th><th>Rate</th><th>Last move</th><th>12 months</th><th class="hide-sm">Since 2020</th></tr></thead><tbody>${rows.map((r) => `
-      <tr><th><span class="eco">${esc(r.economy)}</span><span class="c rate-def" title="${esc(r.rate)}">${esc(r.rate)}</span></th>
+      <tr class="eco-row" data-code="${r.code}" tabindex="0" aria-expanded="${state.open === r.code}"><th><span class="eco"><span class="caret" aria-hidden="true">›</span>${esc(r.economy)}</span><span class="c rate-def" title="${esc(r.rate)}">${esc(r.rate)}</span></th>
       <td class="hide-sm" style="text-align:left">${esc(r.bank)}${r.note ? `<span class="c">${esc(r.note)}</span>` : ""}</td>
       <td${r.origin ? ` title="From the ${esc(r.origin)} directly"` : ""}>${r.ended ? `<b>n/a</b><span class="c">series ended ${fmtDate(r.last_obs, { month: "short", year: "numeric" })}</span>` : `<b>${fmtPct(r.latest)}</b><span class="c${stale(r) ? " stale" : ""}">as of ${fmtDate(r.last_obs, { day: "numeric", month: "short", year: "2-digit" })}</span>`}</td>
       <td>${r.ended ? "" : r.move == null ? "<span class=\"c\">none since 2008</span>" : `<span class="${r.move > 0 ? "up" : "down"}">${fmtBp(r.move)}</span><span class="c">${fmtDate(r.last_change, { month: "short", year: "numeric" })}</span>`}</td>
       <td class="${r.chg > 0 ? "up" : r.chg < 0 ? "down" : ""}">${r.chg == null ? "n/a" : fmtBp(r.chg)}</td>
-      <td class="hide-sm">${spark(r.steps)}</td></tr>`).join("")}</tbody></table>`;
+      <td class="hide-sm">${spark(r.steps)}</td></tr>${state.open === r.code ? `<tr class="eco-detail"><td colspan="6">${detail(r)}</td></tr>` : ""}`).join("")}</tbody></table>`;
+    $$(".eco-row", el).forEach((tr) => {
+      const toggle = () => { state.open = state.open === tr.dataset.code ? null : tr.dataset.code; renderWorld(); };
+      tr.addEventListener("click", (e) => { if (!e.target.closest("a")) toggle(); });
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    });
     const lastObs = world.economies.map((e) => e.last_obs).sort().pop();
-    $("#world-foot").innerHTML = `${world.economies.length} economies. Source: Bank for International Settlements (BIS), central bank policy rates, latest observation ${fmtDate(lastObs)}. Rate definitions follow the <a href="${esc(world.doc_url)}">BIS documentation</a>. United States, euro area and United Kingdom: from the central banks directly when more recent than the BIS. An "as of" date in red is more than three weeks old.`;
+    $("#world-foot").innerHTML = `${world.economies.length} economies. Source: Bank for International Settlements (BIS), central bank policy rates, latest observation ${fmtDate(lastObs)}. Rate definitions follow the <a href="${esc(world.doc_url)}">BIS documentation</a>. United States, euro area and United Kingdom: from the central banks directly when more recent than the BIS. An "as of" date in red is more than three weeks old. Click a row for its history.${checkText()}`;
+  }
+
+  function checkText() {
+    const cs = (world && world.checks) || [];
+    if (!cs.length) return "";
+    const name = { US: "United States", XM: "euro area", GB: "United Kingdom" };
+    return " Cross-check since 2015, BIS against the central banks' own series: " + cs.map((c) =>
+      `${name[c.code]} ${c.agree} of ${c.days} days identical${c.timing ? `, ${c.timing} around a change date` : ""}${c.differ ? `, <b>${c.differ} different</b>` : ""}`).join("; ") + ".";
   }
 
   /* ---------- Calendar ---------- */
   function renderCalendar() {
     const el = $("#calendar-grid");
     if (!meet) { el.innerHTML = '<p class="loading">Calendar not available.</p>'; return; }
-    el.innerHTML = meet.banks.map((b) => {
-      const nx = (b.meetings.find((m) => m.date >= today && m.decision !== false) || {}).date;
+    const nextOf = (b) => (b.meetings.find((m) => m.date >= today && m.decision !== false) || {}).date;
+    const main = meet.banks.filter((b) => b.group !== "other"), other = meet.banks.filter((b) => b.group === "other");
+    el.innerHTML = main.map((b) => {
+      const nx = nextOf(b);
       return `<div class="card cal"><h3><i class="dot" style="background:${color(b.id)}"></i>${esc(b.name)}</h3><p class="c">${esc(b.tz)}</p><ul>${b.meetings.map((m) => `
         <li class="${m.date < today ? "past" : ""}${m.date === nx ? " next" : ""}"><span>${fmtDate(m.date, { weekday: "short", day: "numeric", month: "short" })}${m.date.slice(0, 4) !== "2027" ? " " + m.date.slice(0, 4) : ""}</span>${m.date === nx ? '<span class="pill on">Next</span>' : ""}${m.projections ? '<span class="pill">Projections</span>' : ""}${m.decision === false ? `<span class="pill">${esc(m.label || "No decision")}</span>` : ""}</li>`).join("")}</ul>
         <p class="c">${esc(b.source_note)} <a href="${esc(b.source_url)}">Official calendar</a></p></div>`;
     }).join("");
+    const o = $("#calendar-other");
+    if (!o) return;
+    o.innerHTML = other.length ? `<div class="table-wrap"><table class="data cal-other"><thead><tr><th>Central bank</th><th>2027 decisions</th></tr></thead><tbody>${other.map((b) => {
+      const nx = nextOf(b);
+      return `<tr><th>${esc(b.name)}<span class="c">${esc(b.tz)} · <a href="${esc(b.source_url)}">calendar</a></span></th><td><div class="dates">${b.meetings.map((m) =>
+        `<span class="d${m.projections ? " proj" : ""}${m.date === nx ? " nx" : ""}${m.date < today ? " past" : ""}" title="${m.projections ? "With projections or a policy report" : ""}">${fmtDate(m.date, { day: "numeric", month: "short" })}</span>`).join("")}</div><span class="c">${esc(b.source_note)}</span></td></tr>`;
+    }).join("")}</tbody></table></div><p class="chart-foot">Bold: with new projections or a monetary policy report. Outlined: next decision. ${esc(meet.not_listed || "")}</p>` : "";
   }
 
   /* ---------- Controls ---------- */

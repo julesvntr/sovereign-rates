@@ -41,6 +41,18 @@ table.world .rate-def{max-width:260px;white-space:normal}
 table.world td:nth-child(2){white-space:normal;max-width:300px}
 table.world .c.stale{color:var(--pos)}
 .spark{display:block;margin-left:auto}
+.eco-row{cursor:pointer}.eco-row:hover th,.eco-row:hover td{background:var(--surface-2)}
+.caret{display:inline-block;width:14px;color:var(--text-3);transition:transform .15s}
+.eco-row[aria-expanded="true"] .caret{transform:rotate(90deg)}
+.eco-detail td{text-align:left;white-space:normal;background:var(--surface-2)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
+.moves ul{list-style:none;padding:0;margin:6px 0;max-height:190px;overflow:auto}
+.moves li{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--border)}
+.cal-other th,.cal-other td{text-align:left!important;white-space:normal!important;vertical-align:top}
+.cal-other .dates{display:flex;flex-wrap:wrap;gap:5px}
+.cal-other .d{font-size:12.5px;padding:3px 8px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);font-variant-numeric:tabular-nums}
+.cal-other .d.proj{font-weight:650}.cal-other .d.nx{border-color:var(--accent);color:var(--accent)}.cal-other .d.past{opacity:.5}
+@media (max-width:760px){.detail{grid-template-columns:1fr}}
 .chart .lab{font:600 11px var(--font);fill:var(--text-3)}
 .prose ul{padding-left:20px}
 .prose table.data{margin:10px 0 4px}.prose .data td,.prose .data th{text-align:left;white-space:normal}
@@ -147,8 +159,9 @@ table.world .c.stale{color:var(--pos)}
   <section class="block" id="calendar">
     <div class="wrap">
       <h2>Meeting calendar 2027</h2>
-      <p class="sub">Decision days published by each central bank. Meetings with new staff projections or a full monetary policy report are flagged: they are where turns in the cycle usually happen.</p>
+      <p class="sub">Decision days published by each central bank, for the four main ones and the other central banks that have already published 2027 dates. Meetings with new staff projections or a full monetary policy report are flagged: they are where turns in the cycle usually happen.</p>
       <div class="cal-grid" id="calendar-grid"><p class="loading">Loading.</p></div>
+      <div class="card" style="margin-top:12px"><h3 style="font-size:15px;margin:0 0 8px">Other central banks</h3><div id="calendar-other"></div></div>
     </div>
   </section>
 
