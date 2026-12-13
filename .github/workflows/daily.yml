@@ -78,6 +78,18 @@ jobs:
         id: kim_wright
         continue-on-error: true
         run: python collectors/fed_kim_wright.py
+      - name: Policy rates (New York Fed, ECB, Bank of England)
+        id: policy
+        continue-on-error: true
+        run: python collectors/policy_rates.py
+      - name: Policy rates worldwide (BIS)
+        id: bis
+        continue-on-error: true
+        run: python collectors/bis_policy_rates.py
+      - name: Forward rates implied by the curves
+        id: forwards
+        continue-on-error: true
+        run: python analysis/implied_path.py
       - name: Headline figures for the site
         id: summary
         continue-on-error: true
