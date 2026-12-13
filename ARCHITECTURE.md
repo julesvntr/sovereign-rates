@@ -53,12 +53,25 @@ curves/us.json + us_real.json --decomposition.py--> us_breakeven.json, decomposi
 - `nyfed_acm.py` reads the xls with `xlrd` and checks fitted = risk-neutral + term premium on every row.
 - No euro area real yields: no free source with republication rights (OATi, BTP€i, inflation-linked Bunds).
 
+## Spread model (`docs/model.html`)
+```
+AMECO archive and current release --ameco_vintages.py--> docs/data/spread_model/inputs/ameco_vintages.json
+ECB PSPP/PEPP CSV, Eurostat gov_10q_ggdebt, policyuncertainty.com EPU workbook, ECB CISS
+                                  --spread_inputs.py--> inputs/ecb_purchases.json, gov_debt.json, epu.json, ciss.json
+inputs + spreads/irs_monthly.json --spread_model.py (+ spread_econ.py)--> spread_model/results.json, panel_it.csv
+```
+- Rules fixed in `research/btp-bund/PREREGISTRATION.md`, committed before any estimation. Changing them means a new commit and reporting every version.
+- `ameco_vintages.py` keeps one entry per spring and autumn vintage (debt `UDGG`, primary balance `UBLGIE`, overall balance `UBLGE`, IT, DE, FR, ES) and downloads only the vintages it does not have yet.
+- `spread_model.py` builds the monthly panel with real-time timing (vintage from the month after release, EPU and purchases at t-1, debt with a 5-month lag), estimates dynamic OLS, runs the recursive backtest for both splits and every allowed variant, and writes everything the page shows. A test checks that data after t never changes the forecast made at t.
+- `spread-model.yml` runs weekly (Monday 05:30 UTC) and on demand; the input `inputs_only` refreshes the data without running the model.
+
 ## Workflows
 | File | Trigger | Role |
 |---|---|---|
 | `tests.yml` | push, pull request | ruff and pytest with coverage |
 | `daily.yml` | weekdays 23:45 UTC, manual | collect, summarise, draw the card, commit `docs/data` and `docs/og.png` |
-| `pages.yml` | push to `docs/`, end of `daily.yml`, manual | deploy `docs/` to GitHub Pages |
+| `spread-model.yml` | Mondays 05:30 UTC, manual | refresh the spread model inputs, estimate, backtest, commit `docs/data/spread_model` |
+| `pages.yml` | push to `docs/`, end of `daily.yml` or `spread-model.yml`, manual | deploy `docs/` to GitHub Pages |
 
 Data commits are made by `sovereign-rates-bot` with the workflow token, which does not trigger push events: `pages.yml` therefore also listens to the end of the collection run.
 

@@ -14,6 +14,7 @@ Site: https://julesvntr.github.io/sovereign-rates/
 - **Euro area government curves** of the ECB, 3 months to 30 years since January 2015: the AAA curve and the all-issuer curve (Svensson spot rates, ECB Data Portal, reuse with acknowledgement).
 - **Site**: animated curve with a date slider and comparison dates, latest curve with 1-day to 1-year changes, history of levels, slopes (2s10s, 3m10y) and spreads, CSV downloads.
 - **Decomposition** ([page](https://julesvntr.github.io/sovereign-rates/decomposition.html)): US real yields (Treasury TIPS curve) and breakevens computed from the nominal curve, 5y5y forward breakevens, UK real yields and implied RPI inflation (Bank of England), US term premium from two models, ACM (New York Fed) and Kim-Wright (Federal Reserve Board), since 1990. Euro area linkers are left out: no free source with republication rights.
+- **Spread model** ([page](https://julesvntr.github.io/sovereign-rates/model.html)): fair value of the BTP-Bund spread from expected debt and primary balance (AMECO forecast vintages), political uncertainty (EPU), systemic stress (CISS) and ECB holdings, with an out-of-sample backtest whose rules were [pre-registered](research/btp-bund/PREREGISTRATION.md) before any estimation. Published as it came out, null or not.
 - **Methodology**: sources, licences, par against zero-coupon basis, definitions and limits ([page](https://julesvntr.github.io/sovereign-rates/methodology.html)).
 
 ## Roadmap
@@ -21,7 +22,7 @@ Site: https://julesvntr.github.io/sovereign-rates/
 2. European sovereign spreads (OAT-Bund, BTP-Bund, Bonos-Bund) with annotated episodes and a transparent composite stress index.
 3. Decomposition: done for the US and the UK; euro area linkers if a free licensed source appears.
 4. Central banks: policy rates, meeting calendar, forwards implied by the curves.
-5. A simple spread model with an honest backtest, and a short desk-style research note.
+5. A simple spread model with an honest backtest (live), and a short desk-style research note.
 
 ## How it works
 A GitHub Actions job runs every weekday at 23:45 UTC. Independent collectors (one failing does not stop the other) merge the new closes into `docs/data/curves/`, a summary step recomputes the headline figures and the social card, and the site in `docs/` is redeployed to GitHub Pages. Details: [ARCHITECTURE.md](ARCHITECTURE.md).
