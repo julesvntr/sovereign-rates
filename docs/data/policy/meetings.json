@@ -1,0 +1,60 @@
+{
+  "note": "Hand-maintained from the central banks' own published calendars. Dates are announcement days (local time). Checked 2026-12-13.",
+  "banks": [
+    {"id": "fed", "name": "Federal Reserve (FOMC)", "tz": "Washington, 2:00 PM ET",
+     "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+     "source_note": "Revised tentative 2027 schedule, press release of 12 Nov 2026. Each date is tentative until confirmed at the preceding meeting. The October meeting is dedicated to the monetary policy strategy review: no policy decision is planned.",
+     "meetings": [
+       {"date": "2027-01-27", "start": "2027-01-26"},
+       {"date": "2027-03-17", "start": "2027-03-16", "projections": true},
+       {"date": "2027-04-28", "start": "2027-04-27"},
+       {"date": "2027-06-09", "start": "2027-06-08", "projections": true},
+       {"date": "2027-07-28", "start": "2027-07-27"},
+       {"date": "2027-09-15", "start": "2027-09-14", "projections": true},
+       {"date": "2027-10-27", "start": "2027-10-26", "decision": false, "label": "Strategy meeting"},
+       {"date": "2027-11-17", "start": "2027-11-16", "projections": true}
+     ]},
+    {"id": "ecb", "name": "European Central Bank (Governing Council)", "tz": "Frankfurt, 2:15 PM CET",
+     "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+     "source_note": "Monetary policy meetings followed by a press conference (day 2). New rates usually apply from the following Wednesday.",
+     "meetings": [
+       {"date": "2026-12-17", "start": "2026-12-16", "projections": true},
+       {"date": "2027-02-04", "start": "2027-02-03"},
+       {"date": "2027-03-18", "start": "2027-03-17", "projections": true},
+       {"date": "2027-04-29", "start": "2027-04-28"},
+       {"date": "2027-06-10", "start": "2027-06-09", "projections": true},
+       {"date": "2027-07-22", "start": "2027-07-21"},
+       {"date": "2027-09-09", "start": "2027-09-08", "projections": true},
+       {"date": "2027-10-28", "start": "2027-10-27"},
+       {"date": "2027-12-16", "start": "2027-12-15", "projections": true}
+     ]},
+    {"id": "boe", "name": "Bank of England (MPC)", "tz": "London, 12:00 noon",
+     "source_url": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates",
+     "source_note": "Confirmed 2027 dates (Bank of England news release, September 2026). The Monetary Policy Report comes with the February, April, July and November decisions.",
+     "meetings": [
+       {"date": "2026-12-17"},
+       {"date": "2027-02-04", "projections": true},
+       {"date": "2027-03-18"},
+       {"date": "2027-04-29", "projections": true},
+       {"date": "2027-06-17"},
+       {"date": "2027-07-29", "projections": true},
+       {"date": "2027-09-16"},
+       {"date": "2027-11-04", "projections": true},
+       {"date": "2027-12-16"}
+     ]},
+    {"id": "boj", "name": "Bank of Japan (Policy Board)", "tz": "Tokyo, around noon",
+     "source_url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+     "source_note": "Monetary Policy Meetings, decision on day 2. The Outlook Report comes with the January, April, July and October meetings.",
+     "meetings": [
+       {"date": "2026-12-18", "start": "2026-12-17"},
+       {"date": "2027-01-22", "start": "2027-01-21", "projections": true},
+       {"date": "2027-03-18", "start": "2027-03-17"},
+       {"date": "2027-04-28", "start": "2027-04-27", "projections": true},
+       {"date": "2027-06-11", "start": "2027-06-10"},
+       {"date": "2027-07-22", "start": "2027-07-21", "projections": true},
+       {"date": "2027-09-22", "start": "2027-09-21"},
+       {"date": "2027-10-29", "start": "2027-10-28", "projections": true},
+       {"date": "2027-12-17", "start": "2027-12-16"}
+     ]}
+  ]
+}
