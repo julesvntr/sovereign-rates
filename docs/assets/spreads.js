@@ -135,7 +135,9 @@
     const d = new Date(ts(last)); d.setUTCFullYear(d.getUTCFullYear() - { "3y": 3, "5y": 5, "10y": 10 }[r]);
     const iso = d.toISOString().slice(0, last.length === 7 ? 7 : 10); return iso > first ? iso : first;
   };
-  const epsFor = (countries) => E.filter((e) => (state.epFilter === "all" || e.importance >= 3) && e.countries.some((c) => countries.includes(c) || c === "EA"));
+  // An episode belongs to one series: the euro area if listed, otherwise its first country (the one it is about).
+  const primary = (e) => (e.countries.includes("EA") || !e.countries.length ? "EA" : e.countries[0]);
+  const epsFor = (countries) => E.filter((e) => (state.epFilter === "all" || e.importance >= 3) && (primary(e) === "EA" || countries.includes(primary(e))));
 
   /* Tiles */
   function tiles() {
