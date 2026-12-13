@@ -3,7 +3,7 @@
 Reads docs/data/curves/*.json and writes docs/data/summary.json:
   - per curve: latest date and curve, changes in basis points over 1 day, 1 week, 1 month, 1 year and
     year to date at each tenor, and slopes (3M-10Y, 2Y-10Y, 5Y-30Y) with their changes;
-  - where the 10-year yield sits in its own range since 2015 (percentile);
+  - where the 10-year yield sits in its own range since the start of the series (percentile);
   - cross-curve spreads at 10 years, flagged when the two curves are not on the same basis.
 
 Changes compare with the last observation on or before the target date, so holidays and missing
@@ -18,10 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CURVES = ROOT / "docs" / "data" / "curves"
 OUT = ROOT / "docs" / "data" / "summary.json"
-ORDER = ["us", "ea_aaa", "ea_all"]
+ORDER = ["us", "de", "uk", "jp", "it", "es", "ea_aaa", "ea_all"]
 WINDOWS = {"1d": None, "1w": 7, "1m": 30, "1y": 365}
 SLOPES = [("3M", "10Y"), ("2Y", "10Y"), ("5Y", "30Y")]
-CROSS = [("us", "ea_aaa", "10Y"), ("ea_all", "ea_aaa", "10Y"), ("us", "ea_all", "10Y")]
+CROSS = [("us", "de", "10Y"), ("uk", "de", "10Y"), ("it", "de", "10Y"), ("es", "de", "10Y"), ("ea_all", "ea_aaa", "10Y")]
 
 
 def load(curve_id):
@@ -87,7 +87,7 @@ def summarize(curve):
         "tenors": curve["tenors"], "years": curve["years"], "latest": curve["values"][i],
         "ref_dates": {w: None if j is None else dates[j] for w, j in refs.items()},
         "changes_bp": changes, "slopes": slopes,
-        "ten_year": {"value": tenyr[i], "percentile_since_2015": percentile(tenyr, tenyr[i]),
+        "ten_year": {"value": tenyr[i], "percentile_since_start": percentile(tenyr, tenyr[i]),
                      "min": min(v for v in tenyr if v is not None), "max": max(v for v in tenyr if v is not None)},
     }
 

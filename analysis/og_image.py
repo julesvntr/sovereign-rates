@@ -15,7 +15,8 @@ OUT = ROOT / "docs" / "og.png"
 FONTS = ROOT / "docs" / "assets" / "fonts"
 W, H = 1200, 630
 BG, TEXT, TEXT2, GRID = (11, 16, 26), (236, 241, 247), (150, 163, 180), (34, 44, 60)
-COLORS = {"us": (96, 165, 250), "ea_aaa": (52, 211, 153), "ea_all": (251, 191, 36)}
+COLORS = {"us": (96, 165, 250), "de": (229, 231, 235), "uk": (192, 132, 252), "jp": (244, 114, 182), "ea_aaa": (52, 211, 153), "ea_all": (251, 191, 36)}
+SHOWN = ["us", "de", "uk", "jp"]
 
 
 def font(name, size, weight=None):
@@ -43,7 +44,7 @@ def draw(summary):
     d.text((64, 52), "Sovereign Rates", font=title, fill=TEXT)
     d.text((66, 128), "Daily government yield curves from free official data", font=body, fill=TEXT2)
 
-    curves = summary["curves"]
+    curves = [c for c in summary["curves"] if c["id"] in SHOWN] or summary["curves"][:4]
     vals = [v for c in curves for v in c["latest"] if v is not None]
     lo, hi = math.floor(min(vals) - 0.25), math.ceil(max(vals) + 0.25)
     x0, x1, y0, y1 = 96, 760, 540, 210
@@ -54,18 +55,18 @@ def draw(summary):
     for t, yr in (("3M", 0.25), ("2Y", 2), ("5Y", 5), ("10Y", 10), ("30Y", 30)):
         d.text((xpos(yr, x0, x1) - 14, y0 + 14), t, font=small, fill=TEXT2)
     for c in curves:
-        pts = [(xpos(y, x0, x1), ypos(v)) for y, v in zip(c["years"], c["latest"]) if v is not None]
+        pts = [(xpos(y, x0, x1), ypos(v)) for y, v in zip(c["years"], c["latest"]) if v is not None and y <= 30]
         d.line(pts, fill=COLORS.get(c["id"], TEXT), width=5, joint="curve")
 
-    y = 236
+    y = 214
     for c in curves:
         col = COLORS.get(c["id"], TEXT)
-        d.rounded_rectangle((820, y, 1136, y + 92), radius=14, outline=GRID, width=2)
-        d.ellipse((842, y + 22, 856, y + 36), fill=col)
-        d.text((868, y + 16), c["name"], font=small, fill=TEXT2)
+        d.rounded_rectangle((820, y, 1136, y + 76), radius=14, outline=GRID, width=2)
+        d.ellipse((842, y + 16, 856, y + 30), fill=col)
+        d.text((868, y + 10), c["name"], font=small, fill=TEXT2)
         ten = c["ten_year"]["value"]
-        d.text((842, y + 44), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("inter-latin.woff2", 30, 680), fill=TEXT)
-        y += 108
+        d.text((842, y + 36), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("inter-latin.woff2", 30, 680), fill=TEXT)
+        y += 88
     d.text((820, 572), f"As of {max(c['date'] for c in curves)}", font=small, fill=TEXT2)
     return img
 

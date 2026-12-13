@@ -36,7 +36,7 @@ def test_slopes_and_their_changes():
 
 def test_percentile_of_ten_year():
     s = summary.summarize(US)
-    assert s["ten_year"]["percentile_since_2015"] == 40.0
+    assert s["ten_year"]["percentile_since_start"] == 40.0
     assert s["ten_year"]["min"] == 4.0 and s["ten_year"]["max"] == 4.3
 
 
@@ -48,4 +48,4 @@ def test_cross_spread_flags_basis_and_uses_common_date():
 def test_build_skips_missing_curves():
     out = summary.build([US, None, EA])
     assert [c["id"] for c in out["curves"]] == ["us", "ea_aaa"]
-    assert len(out["cross"]) == 1
+    assert len(out["cross"]) == 0
