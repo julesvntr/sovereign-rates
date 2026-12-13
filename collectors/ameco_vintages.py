@@ -20,6 +20,7 @@ import io
 import json
 import re
 import sys
+import time
 import zipfile
 from datetime import UTC, datetime
 from html import unescape
@@ -105,6 +106,20 @@ def parse_zip(raw):
     return out
 
 
+def download(url, pause=15, waits=(60, 180, 420)):
+    """The Commission site answers 429 to bursts: space the downloads and back off before giving up."""
+    for wait in (*waits, None):
+        time.sleep(pause)
+        try:
+            return http_get(url, timeout=300, retries=1)
+        except Exception as e:
+            if wait is None:
+                raise
+            print(f"[ameco] {e}, retrying in {wait}s", file=sys.stderr)
+            time.sleep(wait)
+    raise RuntimeError("unreachable")
+
+
 def entry(season, year, url, values):
     month = SEASON_MONTH[season]
     use_y, use_m = (year, month + 1) if month < 12 else (year + 1, 1)
@@ -133,7 +148,7 @@ def main():
         if key in stored and complete(stored[key]["values"]):
             continue
         try:
-            values = parse_zip(http_get(url, timeout=300))
+            values = parse_zip(download(url))
         except Exception as e:
             print(f"[ameco] {key}: {e}", file=sys.stderr)
             continue

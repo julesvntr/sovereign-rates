@@ -210,3 +210,9 @@ def test_epu_parser_reads_header_by_name():
     buf = io.BytesIO(); wb.save(buf)
     out = si.parse_epu(buf.getvalue())
     assert out["IT"] == {"1997-01": 110.0} and out["FR"] == {"1997-01": 95.0}
+
+
+def test_missing_vintages_detects_a_gap():
+    vint = [{"key": k} for k in ["2011-S", "2011-A", "2012-A", "2013-S"]]
+    assert sm.missing_vintages(vint) == ["2012-S"]
+    assert sm.missing_vintages(vint[:2]) == []

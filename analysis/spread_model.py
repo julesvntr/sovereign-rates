@@ -431,6 +431,25 @@ def summarise_backtest(bt):
                      "k": [r["k"] for r in rows], "f3": [r["f3"] for r in rows]}}
 
 
+def missing_vintages(vintages):
+    """Spring and autumn keys between the first and the last stored vintage that are absent. A gap would make the
+    step function hold an older forecast for too long, so the model refuses to run."""
+    keys = {v["key"] for v in vintages}
+    first, last = min(keys), max(keys)
+    out = []
+    for y in range(int(first[:4]), int(last[:4]) + 1):
+        for k in (f"{y}-S", f"{y}-A"):
+            if (k in keys) or not (order(first) <= order(k) <= order(last)):
+                continue
+            out.append(k)
+    return out
+
+
+def order(key):
+    """'2011-S' -> 4022, '2011-A' -> 4023: chronological order of vintage keys."""
+    return int(key[:4]) * 2 + (0 if key.endswith("S") else 1)
+
+
 def load_inputs():
     names = {"irs": DATA / "spreads" / "irs_monthly.json", "ameco": INPUTS / "ameco_vintages.json",
              "purchases": INPUTS / "ecb_purchases.json", "debt": INPUTS / "gov_debt.json",
@@ -440,6 +459,9 @@ def load_inputs():
         if not p.exists():
             raise FileNotFoundError(f"missing input {p.relative_to(ROOT)}")
         out[k] = json.loads(p.read_text(encoding="utf-8"))
+    gaps = missing_vintages(out["ameco"]["vintages"])
+    if gaps or out["ameco"]["vintages"][0]["key"] != "2011-S":
+        raise FileNotFoundError(f"incomplete AMECO vintages (missing {', '.join(gaps) or 'spring 2011'})")
     return out
 
 
