@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate decomposition: real yields, breakevens and term premia</title>
+<meta name="description" content="What a government yield is made of: US TIPS real yields and breakevens, UK index-linked gilts and implied inflation, and the US term premium from the ACM and Kim-Wright models, daily from official sources.">
+<link rel="canonical" href="https://julesvntr.github.io/sovereign-rates/decomposition.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sovereign Rates">
+<meta property="og:title" content="Rate decomposition: real yields, breakevens and term premia">
+<meta property="og:description" content="US and UK real yields and inflation compensation, and the US term premium from two models, daily from official sources.">
+<meta property="og:url" content="https://julesvntr.github.io/sovereign-rates/decomposition.html">
+<meta property="og:image" content="https://julesvntr.github.io/sovereign-rates/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Latest government yield curves with their 10-year levels">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Jules Ventre">
+<meta name="theme-color" content="#0b101a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<script src="assets/decomposition.js" defer></script>
+<style>
+.splits { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.split h3 { font-size: 14.5px; margin: 0 0 12px; color: var(--text-2); font-weight: 560; }
+.split-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 8px; }
+.split-total b { font-size: 24px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.bar-track { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-2); gap: 2px; }
+.seg-bar { display: block; height: 100%; }
+.split-parts { margin-top: 10px; display: grid; gap: 4px; font-size: 13.5px; }
+.split-parts div { display: flex; align-items: center; gap: 8px; }
+.split-parts i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.split-parts span { color: var(--text-2); flex: 1; }
+.split-parts b { font-variant-numeric: tabular-nums; }
+.formula { font-family: var(--serif); font-size: 17px; color: var(--text); margin: 6px 0 14px; }
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--text-2); margin: 14px 0 0; font-size: 14px; }
+.prose table.data { margin: 10px 0 4px; }
+.prose .data td, .prose .data th { text-align: left; white-space: normal; }
+@media (min-width: 900px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 23c3-7 6-10 10-11.5S23 10 26 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 26c3-4 6-6 10-7s7-1.5 10-2" fill="none" stroke="#9fd8c4" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></svg>Sovereign Rates</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./#curves">Curves</a><a href="./#latest">Latest</a><a href="./#history">History</a><a href="decomposition.html" aria-current="page">Decomposition</a><a href="methodology.html">Methodology</a>
+    </nav>
+    <div class="tools">
+      <a class="icon-btn" href="https://github.com/julesvntr/sovereign-rates" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Decomposition</p>
+      <h1>What a government yield is made of.</h1>
+      <p class="lead">A nominal yield can be split two ways. Into a real yield and compensation for inflation, read from inflation-linked bonds. Or into the expected path of short rates and a term premium, which needs a model. Both splits, daily, for the US and the UK, with the limits stated.</p>
+      <p class="asof" id="asof">Loading the latest data.</p>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <section class="block" id="split">
+    <div class="wrap">
+      <h2>The US 10-year yield, split two ways</h2>
+      <p class="sub">The two bars are not two halves of the same number: the first uses traded TIPS and par yields, the second a model fitted on zero-coupon yields. They answer different questions.</p>
+      <div class="splits" id="splits"><p class="loading">Loading.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="us-inflation">
+    <div class="wrap">
+      <h2>US real yields and breakevens</h2>
+      <p class="formula">nominal yield = real yield + breakeven inflation</p>
+      <p class="sub">The breakeven is the inflation rate at which a nominal Treasury and a TIPS of the same maturity return the same. It is computed here as the Treasury nominal par yield minus the Treasury real par yield, same day, same maturity. The 5y5y forward is the breakeven for the five years starting in five years, the measure central banks watch for anchoring.</p>
+      <div class="card">
+        <div class="controls">
+          <div class="seg" id="us-tenor" role="group" aria-label="Maturity"><button data-v="5Y">5Y</button><button data-v="10Y">10Y</button><button data-v="30Y">30Y</button><button data-v="5y5y">5y5y forward</button></div>
+          <div class="seg" id="us-range" role="group" aria-label="Period"><button data-v="1y">1Y</button><button data-v="3y">3Y</button><button data-v="5y">5Y</button><button data-v="max">Since 2008</button></div>
+        </div>
+        <div class="chart-head"><div class="legend" id="us-legend"></div></div>
+        <div class="chart" id="us-chart"><p class="loading">Loading.</p></div>
+        <p class="chart-foot">Source: U.S. Department of the Treasury, daily par yield and par real yield curves. Breakeven and 5y5y computed here; the 5y5y is 2 &times; 10Y &minus; 5Y, an approximation on par yields. Data: <a href="data/decomposition/us_real.csv">real yields</a>, <a href="data/decomposition/us_breakeven.csv">breakevens</a> (CSV).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="term-premium">
+    <div class="wrap">
+      <h2>The US term premium, two models</h2>
+      <p class="formula">yield = average expected short rate + term premium</p>
+      <p class="sub">The term premium is the extra yield investors ask for holding a long bond rather than rolling short ones. It is not observed: it comes out of a model, and models disagree. ACM (New York Fed) uses only yields; Kim-Wright (Federal Reserve Board) adds survey forecasts of short rates. <span id="tp-gap"></span></p>
+      <div class="card">
+        <div class="controls">
+          <div class="seg" id="tp-mode" role="group" aria-label="View"><button data-v="split">ACM split</button><button data-v="models">ACM against Kim-Wright</button></div>
+          <div class="seg" id="tp-tenor" role="group" aria-label="Maturity"><button data-v="2Y">2Y</button><button data-v="5Y">5Y</button><button data-v="10Y">10Y</button></div>
+          <div class="seg" id="tp-range" role="group" aria-label="Period"><button data-v="1y">1Y</button><button data-v="5y">5Y</button><button data-v="2008">Since 2008</button><button data-v="max">Since 1990</button></div>
+        </div>
+        <div class="chart-head"><div class="legend" id="tp-legend"></div></div>
+        <div class="chart" id="tp-chart"><p class="loading">Loading.</p></div>
+        <p class="chart-foot">Zero-coupon basis. Content from the New York Fed subject to the Terms of Use at newyorkfed.org; Kim-Wright: Federal Reserve Board staff research series, not an official statistic. Figures derived here are not endorsed by either. Data: <a href="data/decomposition/us_acm_tp.csv">ACM term premium</a>, <a href="data/decomposition/us_acm_rny.csv">ACM risk-neutral yield</a>, <a href="data/decomposition/us_kw_tp.csv">Kim-Wright term premium</a> (CSV).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="uk">
+    <div class="wrap">
+      <h2>UK real yields and implied inflation</h2>
+      <p class="sub">The Bank of England fits nominal and real zero-coupon curves on conventional and index-linked gilts; implied inflation is the difference. Index-linked gilts pay RPI, which has run above CPI, so this is RPI inflation compensation, not a forecast of the 2% CPI target. The September 2022 spike in real yields is the mini-budget and the forced selling by pension LDI funds.</p>
+      <div class="card">
+        <div class="controls">
+          <div class="seg" id="uk-tenor" role="group" aria-label="Maturity"><button data-v="5Y">5Y</button><button data-v="10Y">10Y</button><button data-v="20Y">20Y</button><button data-v="5y5y">5y5y forward</button></div>
+          <div class="seg" id="uk-range" role="group" aria-label="Period"><button data-v="1y">1Y</button><button data-v="3y">3Y</button><button data-v="5y">5Y</button><button data-v="max">Since 2008</button></div>
+        </div>
+        <div class="chart-head"><div class="legend" id="uk-legend"></div></div>
+        <div class="chart" id="uk-chart"><p class="loading">Loading.</p></div>
+        <p class="chart-foot">Contains Bank of England data licensed under the Open Government Licence v3.0. Spot rates, continuously compounded. Data: <a href="data/decomposition/uk_nominal_zc.csv">nominal</a>, <a href="data/decomposition/uk_real_zc.csv">real</a>, <a href="data/decomposition/uk_implied_inflation.csv">implied inflation</a> (CSV).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="euro">
+    <div class="wrap">
+      <h2>Why there is no euro area panel</h2>
+      <div class="card note">
+        <p>French OATi and OAT&euro;i, Italian BTP&euro;i and German inflation-linked Bunds trade every day, but no free source with clear republication rights publishes their real yields. The Banque de France publishes holdings of OATi, not yields. The Bundesbank's "expected real interest rates" subtract survey forecasts from Consensus Economics, a third-party dataset excluded from its reuse terms, and are a different concept from a market breakeven. Euro inflation swaps are commercial data. Rather than publish numbers whose licence does not allow it, the euro area is left out until a clean source exists.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="method">
+    <div class="wrap"><div class="prose">
+      <h2 style="margin-top:0">Method</h2>
+      <h3>Breakeven inflation (US)</h3>
+      <p>For each maturity of 5, 7, 10, 20 and 30 years, breakeven = Treasury nominal par yield &minus; Treasury real par yield, on days both are published. Both curves are fitted by Treasury on on-the-run securities at about 3:30 PM New York time, with the same method and the same bond-equivalent basis, so the subtraction is like for like. The real curve starts at 5 years because there is no shorter on-the-run TIPS.</p>
+      <h3>Forward breakevens</h3>
+      <p>5y5y = 2 &times; rate(10Y) &minus; rate(5Y). For continuously compounded zero-coupon rates, as in the Bank of England data, this is exact. For par yields it is the usual market approximation; the error from coupon effects is a few basis points.</p>
+      <h3>Implied inflation (UK)</h3>
+      <p>Taken as published by the Bank of England: nominal minus real zero-coupon yield at 5, 10 and 20 years, from the Anderson and Sleath spline. It is checked in the tests that the published implied inflation equals nominal minus real.</p>
+      <h3>Term premium</h3>
+      <p><b>ACM</b> (Adrian, Crump and Moench, 2013): a five-factor affine model whose factors are principal components of zero-coupon Treasury yields, estimated by three-step linear regressions. For each maturity the file gives the fitted yield, the risk-neutral yield (the average short rate expected over the life of the bond) and the term premium, and the collector checks that fitted = risk-neutral + term premium on every row. <b>Kim-Wright</b> (2005): a three-factor arbitrage-free affine model estimated on zero-coupon yields and on survey forecasts of the short rate, which anchor the expectations component. Both series are kept from 1990.</p>
+      <p>The two models often differ by tens of basis points, and they behave differently. Kim-Wright's survey anchor keeps its expected path close to forecasters' views and gives a smooth term premium: since 2008 the daily changes of its 10-year term premium have been less than half as volatile as those of ACM, which puts more of each day's yield move into the term premium. Neither is the truth: the gap is a measure of model uncertainty.</p>
+
+      <h2 id="limits">Limits</h2>
+      <ul>
+        <li><b>A breakeven is not expected inflation.</b> It is expected inflation plus an inflation risk premium (positive when investors fear inflation) minus a TIPS liquidity premium (TIPS trade less than nominals, so they yield more and the breakeven is pushed down). In March 2020 the US 10-year breakeven fell below 1% largely because TIPS were sold for liquidity, not because inflation expectations collapsed.</li>
+        <li><b>Indexation details.</b> TIPS principal follows non-seasonally adjusted CPI-U with a three-month lag and has a floor at par at maturity. Short breakevens are distorted by the lag, by seasonality and, when deflation is possible, by the value of the floor.</li>
+        <li><b>RPI, not CPI, in the UK.</b> RPI has historically run around one percentage point above CPI. RPI is due to be aligned with CPIH in February 2030, which the Bank of England says is likely to affect the fit of its curve around that date: long UK implied inflation mixes two inflation measures.</li>
+        <li><b>UK demand distortions.</b> Pension funds hedging inflation-linked liabilities are the dominant buyers of long linkers, which has kept UK real yields low and implied inflation high relative to fundamentals; the LDI sell-off of 2022 shows how violently that can unwind.</li>
+        <li><b>The term premium is a model output.</b> It is not traded and cannot be checked against a price. Estimates change with the model, the sample and revisions: both series are research products that their publishers can revise without notice, and Kim-Wright is updated less often than ACM, so its last point can be a week or more old.</li>
+        <li><b>Bases differ across panels.</b> US breakevens are on par yields; ACM, Kim-Wright and the Bank of England series are zero-coupon. Levels are comparable within a panel, only roughly across panels.</li>
+        <li><b>Euro area missing.</b> See above: no free real-yield source with republication rights was found for OATi, BTP&euro;i or inflation-linked Bunds.</li>
+      </ul>
+
+      <h2 id="sources">Sources and licences</h2>
+      <table class="data">
+        <thead><tr><th>Series</th><th>Publisher</th><th>Licence and mention</th></tr></thead>
+        <tbody>
+          <tr><td>US real par yields 5Y to 30Y</td><td>U.S. Department of the Treasury, <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve">Daily Treasury Par Real Yield Curve Rates</a></td><td>Public domain</td></tr>
+          <tr><td>US term premium, risk-neutral yield, 1Y to 10Y</td><td>Federal Reserve Bank of New York, <a href="https://www.newyorkfed.org/research/data_indicators/term-premia-tabs">Treasury Term Premia (ACM)</a></td><td>Content from the New York Fed subject to the Terms of Use at newyorkfed.org</td></tr>
+          <tr><td>US term premium 1Y to 10Y</td><td>Federal Reserve Board, <a href="https://www.federalreserve.gov/data/three-factor-nominal-term-structure-model.htm">Three-Factor Nominal Term Structure Model (Kim-Wright)</a></td><td>Public information, source cited</td></tr>
+          <tr><td>UK nominal, real zero-coupon yields and implied inflation, 5Y, 10Y, 20Y</td><td>Bank of England, Interactive Database, series IUDSNZC, IUDMNZC, IUDLNZC, IUDSRZC, IUDMRZC, IUDLRZC, IUDSIZC, IUDMIZC, IUDLIZC</td><td>Contains Bank of England data licensed under the Open Government Licence v3.0</td></tr>
+        </tbody>
+      </table>
+      <p>FRED also carries breakevens (T10YIE) and real yields (DFII10), and was used only to cross-check: its terms forbid storing or archiving its content, which this site does. Every file is collected each weekday at 23:45 UTC by the same GitHub Actions job as the curves; see the <a href="methodology.html#data">pipeline</a>.</p>
+      <p>References: Adrian, Crump and Moench (2013), "Pricing the Term Structure with Linear Regressions", <i>Journal of Financial Economics</i>; Kim and Wright (2005), "An Arbitrage-Free Three-Factor Term Structure Model and the Recent Behavior of Long-Term Yields and Distant-Horizon Forward Rates", FEDS 2005-33; Anderson and Sleath (2001), "New estimates of the UK real and nominal yield curves", Bank of England Working Paper 126.</p>
+    </div></div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Built by Jules Ventre. Data on this page: U.S. Department of the Treasury (public domain); content from the New York Fed subject to the Terms of Use at newyorkfed.org; Federal Reserve Board; contains Bank of England data licensed under the Open Government Licence v3.0.</span>
+    <span><a href="methodology.html">Methodology</a> · <a href="https://github.com/julesvntr/sovereign-rates">Source code</a> · <a href="methodology.html#data">Data files</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
