@@ -40,6 +40,19 @@ docs/data/policy/meetings.json: meeting calendar, edited by hand from the centra
 - `bis_policy_rates.py` tries the BIS SDMX API v2, then v1, then the flat bulk file. Japan comes from the BIS series because the Bank of Japan sets its target in statements, not as a data series.
 - `implied_path.py` turns each curve into discount factors (bootstrap for the US par curve, direct for ECB spot rates), interpolates zero rates with a monotone cubic and computes 3-month forwards starting every quarter up to two years. History is daily over the last 400 days and weekly before. UK and Japanese curves start at 5 and 1 years, too far out for a policy path, so they are not used.
 
+## Decomposition (`docs/decomposition.html`)
+```
+home.treasury.gov (real curve) --us_real.py--> docs/data/decomposition/us_real.json
+BoE IADB (9 zero-coupon series) --boe_inflation.py--> uk_nominal_zc.json, uk_real_zc.json, uk_implied_inflation.json
+newyorkfed.org ACMTermPremium.xls --nyfed_acm.py--> us_acm_tp.json, us_acm_rny.json (from 1990)
+federalreserve.gov feds200533.csv --fed_kim_wright.py--> us_kw_tp.json (from 1990)
+curves/us.json + us_real.json --decomposition.py--> us_breakeven.json, decomposition/summary.json
+```
+- Same file format as the curves, written with `write_curve(curve, DECOMP)`; term premia keep `start=1990-01-01`.
+- Breakeven = nominal par minus real par, same day and maturity (both Treasury curves, same basis). 5y5y forwards = 2 x 10Y minus 5Y, computed in the browser and in the summary.
+- `nyfed_acm.py` reads the xls with `xlrd` and checks fitted = risk-neutral + term premium on every row.
+- No euro area real yields: no free source with republication rights (OATi, BTP€i, inflation-linked Bunds).
+
 ## Workflows
 | File | Trigger | Role |
 |---|---|---|
@@ -50,6 +63,6 @@ docs/data/policy/meetings.json: meeting calendar, edited by hand from the centra
 Data commits are made by `sovereign-rates-bot` with the workflow token, which does not trigger push events: `pages.yml` therefore also listens to the end of the collection run.
 
 ## Conventions
-- Python 3.12, standard library for collection, Pillow for the social card only.
+- Python 3.12, standard library for collection except `xlrd` for the ACM workbook, Pillow for the social card only.
 - Small, independent collectors sharing `common.py`; a new country is one new collector writing the same format.
 - The site has no build step and no external library: plain HTML, CSS and SVG drawn by `docs/assets/curves.js`.

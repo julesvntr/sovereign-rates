@@ -13,12 +13,13 @@ Site: https://julesvntr.github.io/sovereign-rates/
 - **US Treasury par curve**, 1 month to 30 years, every business day since January 2015 (U.S. Department of the Treasury, public domain).
 - **Euro area government curves** of the ECB, 3 months to 30 years since January 2015: the AAA curve and the all-issuer curve (Svensson spot rates, ECB Data Portal, reuse with acknowledgement).
 - **Site**: animated curve with a date slider and comparison dates, latest curve with 1-day to 1-year changes, history of levels, slopes (2s10s, 3m10y) and spreads, CSV downloads.
+- **Decomposition** ([page](https://julesvntr.github.io/sovereign-rates/decomposition.html)): US real yields (Treasury TIPS curve) and breakevens computed from the nominal curve, 5y5y forward breakevens, UK real yields and implied RPI inflation (Bank of England), US term premium from two models, ACM (New York Fed) and Kim-Wright (Federal Reserve Board), since 1990. Euro area linkers are left out: no free source with republication rights.
 - **Methodology**: sources, licences, par against zero-coupon basis, definitions and limits ([page](https://julesvntr.github.io/sovereign-rates/methodology.html)).
 
 ## Roadmap
 1. Country curves: Germany, France, Italy, Spain, United Kingdom, Japan, from sources whose licence allows republication.
 2. European sovereign spreads (OAT-Bund, BTP-Bund, Bonos-Bund) with annotated episodes and a transparent composite stress index.
-3. Decomposition: real yields and breakevens, term premium (New York Fed ACM model).
+3. Decomposition: done for the US and the UK; euro area linkers if a free licensed source appears.
 4. Central banks: policy rates, meeting calendar, forwards implied by the curves.
 5. A simple spread model with an honest backtest, and a short desk-style research note.
 
@@ -44,6 +45,9 @@ python -m http.server -d docs
 | Source | Series | Licence |
 |---|---|---|
 | U.S. Department of the Treasury | Daily Treasury Par Yield Curve Rates | Public domain |
+| Federal Reserve Bank of New York | ACM Treasury term premia | Content from the New York Fed subject to the Terms of Use at newyorkfed.org |
+| Federal Reserve Board | Kim-Wright three-factor model term premia | Public information, source cited |
+| Bank of England | Nominal and real zero-coupon gilt yields, implied inflation (IADB) | Open Government Licence v3.0 |
 | European Central Bank | YC dataset, AAA (`G_N_A`) and all-issuer (`G_N_C`) spot rates | Free reuse with source acknowledgement |
 
 Code under the MIT licence. Data remains under the terms of its publishers.
