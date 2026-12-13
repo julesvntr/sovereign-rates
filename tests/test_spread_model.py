@@ -168,6 +168,10 @@ def test_ameco_parse_zip_and_titles():
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("AMECO16.TXT", "\r\n".join(lines))
     vals = av.parse_zip(buf.getvalue())
+    outer = io.BytesIO()
+    with zipfile.ZipFile(outer, "w") as z:
+        z.writestr("ameco16.zip", buf.getvalue())
+    assert av.parse_zip(outer.getvalue()) == vals
     assert av.complete(vals) and vals["ITA"]["UDGG"] == {"1995": 2.0, "2012": 3.0} and "1994" not in vals["ITA"]["UDGG"]
     assert av.parse_title("AMECO &ndash; Spring 2026") == ("Spring", 2026)
     assert av.parse_title("Winter 2017") is None

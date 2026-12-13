@@ -78,12 +78,17 @@ def current_link(html):
     return None
 
 
-def parse_zip(raw):
-    """AMECO ZIP bytes -> {country: {code: {year: value}}} for the kept countries and codes."""
+def parse_zip(raw, depth=0):
+    """AMECO ZIP bytes -> {country: {code: {year: value}}} for the kept countries and codes. Some vintages (autumn
+    2020 and 2021) wrap one ZIP per chapter inside the archive: nested ZIPs are opened too."""
     wanted = {f"{c}.1.0.319.0.{v}": (c, v) for c in COUNTRIES for v in CODES}
     out = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         for name in z.namelist():
+            if name.upper().endswith(".ZIP") and depth < 2:
+                for c, series in parse_zip(z.read(name), depth + 1).items():
+                    out.setdefault(c, {}).update(series)
+                continue
             if not name.upper().endswith(".TXT"):
                 continue
             text = z.read(name).decode("latin-1")
