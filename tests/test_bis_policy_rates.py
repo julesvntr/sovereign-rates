@@ -41,3 +41,27 @@ def test_economy_list_has_no_duplicates_and_covers_big_economies():
     assert len(codes) == len(set(codes))
     for c in ("US", "XM", "GB", "JP", "CN", "IN", "RU", "BR", "CA", "SE", "CH", "KR"):
         assert c in codes
+
+
+def test_compare_steps_separates_timing_from_real_differences():
+    from policy import compare_steps
+    ref = [["2015-01-01", 0.5], ["2016-03-16", 0.25]]
+    other = [["2015-01-01", 0.5], ["2016-03-14", 0.25], ["2016-06-01", 1.0]]
+    dates = ["2015-06-01", "2016-03-14", "2016-03-15", "2016-04-01", "2016-06-01", "2016-07-01"]
+    res = compare_steps(ref, other, dates)
+    assert res["days"] == 6 and res["agree"] == 2 and res["timing"] == 3 and res["differ"] == 1
+
+
+def test_cross_check_uses_bis_definitions():
+    origin = {
+        "fed": {"series": {"lower": {"steps": [["2015-01-01", 0.0], ["2015-12-17", 0.25]]},
+                           "upper": {"steps": [["2015-01-01", 0.25], ["2015-12-17", 0.5]]}}},
+        "ecb": {"series": {"mro": {"steps": [["2015-01-01", 0.05], ["2016-03-16", 0.0]]},
+                           "dfr": {"steps": [["2015-01-01", -0.2], ["2024-09-18", 3.5]]}}},
+    }
+    bis_data = {"US": {"2015-06-01": 0.125, "2016-01-04": 0.375},
+                "XM": {"2015-06-01": 0.05, "2016-06-01": 0.0, "2024-10-01": 3.5}}
+    checks = {c["code"]: c for c in bis.cross_check(bis_data, origin)}
+    assert checks["US"]["agree"] == 2 and checks["US"]["differ"] == 0
+    assert checks["XM"]["agree"] == 3 and checks["XM"]["differ"] == 0
+    assert "GB" not in checks

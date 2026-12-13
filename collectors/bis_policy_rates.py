@@ -18,7 +18,7 @@ import sys
 import zipfile
 
 from common import START, http_get, parse_float
-from policy import series_entry, to_steps, write_policy
+from policy import compare_steps, level_on, load_policy, series_entry, to_steps, write_policy
 
 URLS = [  # v1 answers from GitHub Actions; v2 and the bulk file are fallbacks
     "https://stats.bis.org/api/v1/data/WS_CBPOL/D./all?startPeriod={start}&format=csv",
@@ -139,6 +139,36 @@ def build_world(by_code, url):
     return {"id": "world", **SOURCE, "fetched_from": url, "economies": economies, "missing": missing}
 
 
+def cross_check(by_code, origin=None):
+    """BIS series against the central banks' own files, day by day since 2015, on the BIS observation days.
+
+    Fed: midpoint of the target range. Euro area: MRO fixed rate until 17 Sep 2024, deposit facility rate after,
+    as in the BIS definition. UK: Bank Rate.
+    """
+    origin = origin if origin is not None else {k: load_policy(k) for k in ("fed", "ecb", "boe")}
+    checks = []
+    for code, bank in (("US", "fed"), ("XM", "ecb"), ("GB", "boe")):
+        doc, daily = origin.get(bank), by_code.get(code)
+        if not doc or not daily:
+            continue
+        s = doc["series"]
+        if bank == "fed":
+            ds = sorted({d for d, _ in s["lower"]["steps"]} | {d for d, _ in s["upper"]["steps"]})
+            ref = to_steps({d: (level_on(s["lower"]["steps"], d) + level_on(s["upper"]["steps"], d)) / 2 for d in ds})
+            label = "Fed funds target range midpoint (New York Fed)"
+        elif bank == "ecb":
+            mro, dfr = s.get("mro", {}).get("steps", []), s["dfr"]["steps"]
+            ds = sorted({d for d, _ in mro} | {d for d, _ in dfr} | {"2024-09-18"})
+            ref = to_steps({d: (level_on(mro, d) if d < "2024-09-18" else level_on(dfr, d)) for d in ds})
+            label = "MRO rate to 17 Sep 2024, deposit facility rate after (ECB)"
+        else:
+            ref, label = s["bank_rate"]["steps"], "Bank Rate (Bank of England)"
+        dates = sorted(d for d, v in daily.items() if v is not None and d >= "2015-01-01")
+        res = compare_steps(ref, to_steps(daily), dates)
+        checks.append({"code": code, "bank": bank, "reference": label, **res})
+    return checks
+
+
 def build_boj(daily):
     return {"id": "boj", "name": "Bank of Japan", "bank": "Bank of Japan (Policy Board)", "country": "Japan",
             "source": SOURCE["source"] + ", series for Japan, compiled from Bank of Japan decisions",
@@ -155,7 +185,11 @@ def main():
         print(f"[bis] failed, previous files kept: {e}", file=sys.stderr)
         sys.exit(1)
     world = build_world(by_code, url)
+    world["checks"] = cross_check(by_code)
     write_policy(world)
+    for c in world["checks"]:
+        flag = "OK" if c["differ"] == 0 else "CHECK"
+        print(f"[bis] cross-check {c['code']} vs {c['bank']}: {c['agree']}/{c['days']} days agree, {c['timing']} timing, {c['differ']} differ {flag} {c['examples']}")
     print(f"[bis] {len(world['economies'])} economies from {url}; missing: {', '.join(world['missing']) or 'none'}")
     if by_code.get("JP"):
         write_policy(build_boj(by_code["JP"]))

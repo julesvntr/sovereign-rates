@@ -64,3 +64,30 @@ def write_policy(doc, name=None):
 def load_policy(name):
     path = POLICY / f"{name}.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def compare_steps(ref, other, dates, timing_days=5):
+    """Compare two step series on the given dates (differences above 1 bp).
+
+    Returns {"days", "agree", "timing", "differ", "examples"}: a difference within timing_days of a change in
+    either series counts as timing (effective date versus announcement date), the rest as a real difference.
+    """
+    from datetime import date as _d
+
+    changes = sorted({d for d, _ in ref[1:]} | {d for d, _ in other[1:]})
+    near = lambda iso: any(abs((_d.fromisoformat(iso) - _d.fromisoformat(c)).days) <= timing_days for c in changes)
+    out = {"days": 0, "agree": 0, "timing": 0, "differ": 0, "examples": []}
+    for iso in dates:
+        a, b = level_on(ref, iso), level_on(other, iso)
+        if a is None or b is None:
+            continue
+        out["days"] += 1
+        if abs(a - b) <= 0.011:
+            out["agree"] += 1
+        elif near(iso):
+            out["timing"] += 1
+        else:
+            out["differ"] += 1
+            if len(out["examples"]) < 5:
+                out["examples"].append([iso, b, a])
+    return out
