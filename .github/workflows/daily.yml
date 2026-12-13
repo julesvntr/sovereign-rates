@@ -62,10 +62,30 @@ jobs:
         id: gdp
         continue-on-error: true
         run: python collectors/eurostat_gdp.py
+      - name: US Treasury real yield curve (TIPS)
+        id: us_real
+        continue-on-error: true
+        run: python collectors/us_real.py
+      - name: UK nominal and real gilt yields, implied inflation (Bank of England)
+        id: boe_inflation
+        continue-on-error: true
+        run: python collectors/boe_inflation.py
+      - name: US term premia, ACM (New York Fed)
+        id: acm
+        continue-on-error: true
+        run: python collectors/nyfed_acm.py
+      - name: US term premia, Kim-Wright (Federal Reserve Board)
+        id: kim_wright
+        continue-on-error: true
+        run: python collectors/fed_kim_wright.py
       - name: Headline figures for the site
         id: summary
         continue-on-error: true
         run: python analysis/summary.py
+      - name: Breakevens and decomposition figures
+        id: decomposition
+        continue-on-error: true
+        run: python analysis/decomposition.py
       - name: Social preview card (docs/og.png)
         id: og
         continue-on-error: true
