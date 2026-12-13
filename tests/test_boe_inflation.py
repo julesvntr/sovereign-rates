@@ -22,6 +22,6 @@ def test_collect_keeps_old_value_when_new_is_missing():
     assert curves["uk_implied_inflation"]["license"].startswith("Contains Bank of England data")
 
 
-def test_url_lists_all_nine_series_from_2015():
+def test_url_lists_all_nine_series_from_start():
     u = boe_inflation.url()
-    assert "Datefrom=01/Jan/2015" in u and u.count("ZC") == 9
+    assert "Datefrom=01/Jan/" + boe_inflation.START[:4] in u and u.count("ZC") == 9

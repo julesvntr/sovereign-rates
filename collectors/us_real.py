@@ -5,7 +5,7 @@ monotone convex spline on indicative bid-side prices of the most recently auctio
 3:30 PM New York time and reads real par yields at 5, 7, 10, 20 and 30 years, bond-equivalent basis,
 in percent. The curve starts at 5 years: there is no on-the-run TIPS shorter than that. Public domain.
 
-Same layout as the nominal collector: one CSV per year, full backfill from 2015 on the first run, then
+Same layout as the nominal collector: one CSV per year, full backfill from START (common.py) on the first run, then
 the current and previous year. Written to docs/data/decomposition/us_real.json; breakevens are computed
 from it by analysis/decomposition.py.
 """
@@ -14,7 +14,7 @@ import io
 import sys
 from datetime import UTC, date, datetime
 
-from common import DECOMP, START, build_curve, http_get, load_curve, merge_rows, parse_float, rows_of, write_curve
+from common import DECOMP, START, build_curve, http_get, load_curve, merge_rows, needs_backfill, parse_float, rows_of, write_curve
 
 URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
        "{year}/all?type=daily_treasury_real_yield_curve&field_tdr_date_value={year}&page&_format=csv")
@@ -50,9 +50,8 @@ def fetch_year(year):
 
 
 def years_to_fetch(existing, today):
-    first = int(START[:4])
-    if not existing or not existing.get("dates") or existing["dates"][0] > f"{first}-01-10":
-        return list(range(first, today.year + 1))
+    if needs_backfill(existing):
+        return list(range(int(START[:4]), today.year + 1))
     return [today.year - 1, today.year]
 
 

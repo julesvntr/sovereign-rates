@@ -102,16 +102,16 @@ def build(c):
         if s:
             measures.append({"key": key, "label": label, "note": note, **s})
 
-    add("us_real_10y", "US 10Y real yield (TIPS)", column(c.get("us_real"), "10Y"), "Treasury real par yield", "2015-01-01")
-    add("us_be_10y", "US 10Y breakeven", column(c.get("us_breakeven"), "10Y"), "Nominal minus TIPS, CPI-U", "2015-01-01")
+    add("us_real_10y", "US 10Y real yield (TIPS)", column(c.get("us_real"), "10Y"), "Treasury real par yield")
+    add("us_be_10y", "US 10Y breakeven", column(c.get("us_breakeven"), "10Y"), "Nominal minus TIPS, CPI-U")
     if c.get("us_breakeven"):
-        add("us_be_5y5y", "US 5y5y forward breakeven", forward_5y5y(c["us_breakeven"]), "2 x 10Y minus 5Y, par approximation", "2015-01-01")
+        add("us_be_5y5y", "US 5y5y forward breakeven", forward_5y5y(c["us_breakeven"]), "2 x 10Y minus 5Y, par approximation")
     add("us_acm_tp_10y", "US 10Y term premium (ACM)", column(c.get("us_acm_tp"), "10Y"), "NY Fed model, since 1990")
     add("us_kw_tp_10y", "US 10Y term premium (Kim-Wright)", column(c.get("us_kw_tp"), "10Y"), "Fed Board model, since 1990")
-    add("uk_real_10y", "UK 10Y real yield", column(c.get("uk_real_zc"), "10Y"), "Index-linked gilts, zero-coupon", "2015-01-01")
-    add("uk_ii_10y", "UK 10Y implied inflation", column(c.get("uk_implied_inflation"), "10Y"), "RPI, not CPI", "2015-01-01")
+    add("uk_real_10y", "UK 10Y real yield", column(c.get("uk_real_zc"), "10Y"), "Index-linked gilts, zero-coupon")
+    add("uk_ii_10y", "UK 10Y implied inflation", column(c.get("uk_implied_inflation"), "10Y"), "RPI, not CPI")
     if c.get("uk_implied_inflation"):
-        add("uk_ii_5y5y", "UK 5y5y implied RPI inflation", forward_5y5y(c["uk_implied_inflation"]), "2 x 10Y minus 5Y, zero-coupon", "2015-01-01")
+        add("uk_ii_5y5y", "UK 5y5y implied RPI inflation", forward_5y5y(c["uk_implied_inflation"]), "2 x 10Y minus 5Y, zero-coupon")
 
     splits = []
     nom, rea, be = column(c.get("us"), "10Y"), column(c.get("us_real"), "10Y"), column(c.get("us_breakeven"), "10Y")

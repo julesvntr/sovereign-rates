@@ -8,7 +8,7 @@ at the same maturity, so it is RPI inflation compensation: index-linked gilts pa
 Contains Bank of England data licensed under the Open Government Licence v3.0 (IADB terms). The Bank's
 zip files of full curves are not used: their reuse is not clearly covered by the OGL.
 
-The whole window since 2015 is about 3,000 rows and nine series, so every run downloads it in one request
+The whole window since START (common.py) is a few thousand rows and nine series, so every run downloads it in one request
 and merges it over the existing files (a failed download keeps them). Three files are written to
 docs/data/decomposition/: uk_nominal_zc, uk_real_zc and uk_implied_inflation, each at 5, 10 and 20 years.
 """
@@ -27,7 +27,7 @@ SERIES = {
     "uk_implied_inflation": ["IUDSIZC", "IUDMIZC", "IUDLIZC"],
 }
 COMMON = {
-    "issuer": "UK Debt Management Office (gilts)",
+    "issuer": "HM Treasury (gilts)",
     "source_url": "https://www.bankofengland.co.uk/statistics/yield-curves",
     "license": "Contains Bank of England data licensed under the Open Government Licence v3.0",
 }
