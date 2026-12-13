@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>European sovereign spreads and stress index: Sovereign Rates</title>
+<meta name="description" content="OAT-Bund, BTP-Bund and Bonos-Bund spreads since 1999 with annotated episodes, and a transparent Euro Sovereign Stress Index built from free official data.">
+<link rel="canonical" href="https://julesvntr.github.io/sovereign-rates/spreads.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sovereign Rates">
+<meta property="og:title" content="European sovereign spreads and stress index: Sovereign Rates">
+<meta property="og:description" content="OAT-Bund, BTP-Bund and Bonos-Bund spreads since 1999 with annotated episodes, and a transparent Euro Sovereign Stress Index built from free official data.">
+<meta property="og:url" content="https://julesvntr.github.io/sovereign-rates/spreads.html">
+<meta property="og:image" content="https://julesvntr.github.io/sovereign-rates/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Latest US Treasury and euro area government yield curves with their 10-year levels">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Jules Ventre">
+<meta name="theme-color" content="#0b101a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<script src="assets/spreads.js" defer></script>
+<style>
+  tr.flash td { background: var(--accent-soft); transition: background .3s; }
+  .epn { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid var(--text-2); font-size: 10px; font-weight: 700; color: var(--text-2); vertical-align: 1px; }
+  #episodes td, #validation td { vertical-align: top; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 23c3-7 6-10 10-11.5S23 10 26 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 26c3-4 6-6 10-7s7-1.5 10-2" fill="none" stroke="#9fd8c4" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></svg>Sovereign Rates</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./">Curves</a><a href="spreads.html" aria-current="page">Spreads</a><a href="decomposition.html">Decomposition</a><a href="methodology.html">Methodology</a>
+    </nav>
+    <div class="tools">
+      <a class="icon-btn" href="https://github.com/julesvntr/sovereign-rates" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">European sovereign spreads</p>
+      <h1>How much more France, Italy and Spain pay than Germany.</h1>
+      <p class="lead">Ten-year spreads over the Bund since 1999, annotated with the episodes that moved them, and a transparent stress index built only from free official data.</p>
+      <p class="asof" id="asof">Loading.</p>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <section class="block" id="monthly">
+    <div class="wrap">
+      <h2>Spreads since 1999</h2>
+      <p class="sub">Monthly averages of the 10-year yield minus Germany's, from the ECB convergence data: the only free series with a clear licence that covers France, on one basis for all three countries. Numbered markers are landmark episodes; hover for the event, click to read it below.</p>
+      <div class="card">
+        <div class="controls">
+          <div class="seg" id="m-range" role="group" aria-label="Period"><button data-v="5y">5Y</button><button data-v="10y">10Y</button><button data-v="max">Since 1999</button></div>
+          <div><span class="ctl-label">Episodes</span><div class="seg" id="ep-filter" role="group" aria-label="Episodes shown"><button data-v="3">Landmarks</button><button data-v="all">All</button></div></div>
+        </div>
+        <div class="chart-head"><div class="legend" id="monthly-legend"></div></div>
+        <div class="chart" id="monthly-chart"><p class="loading">Loading.</p></div>
+        <p class="chart-foot">Source: ECB statistics, long-term interest rates for convergence purposes (monthly average secondary market yields of 10-year government bonds). Spread = country minus Germany, basis points.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="daily">
+    <div class="wrap">
+      <h2>Daily spreads: Italy and Spain</h2>
+      <p class="sub">Daily 10-year yields from the Banca d'Italia (benchmark BTP) and the Banco de España (average of the day's transactions), against the Bundesbank's fitted 10-year Bund rate. No free daily French series can be republished, so OAT-Bund stays monthly. Italian data are published about six weeks late.</p>
+      <div class="card">
+        <div class="controls">
+          <div class="seg" id="d-range" role="group" aria-label="Period"><button data-v="3y">3Y</button><button data-v="5y">5Y</button><button data-v="max">Since 2008</button></div>
+        </div>
+        <div class="chart-head"><div class="legend" id="daily-legend"></div></div>
+        <div class="chart" id="daily-chart"><p class="loading">Loading.</p></div>
+        <p class="chart-foot">The legs are not on one basis: a benchmark bond yield (Italy) or a transaction average (Spain) against a zero-coupon fitted rate (Germany). Expect a few basis points of difference from press figures, and small jumps when the Italian benchmark rolls.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="stress">
+    <div class="wrap">
+      <h2>Euro Sovereign Stress Index</h2>
+      <p class="sub">One number between 0 and 1 that separates a priced risk premium from stress: it rises when spreads are high and moving at the same time. Recursive, so a past value only uses what was known then. Built on the design of the ECB's CISS.</p>
+      <div class="card">
+        <div class="controls">
+          <div class="seg" id="essi-seg" role="group" aria-label="Series"><button data-v="EA">Euro area</button><button data-v="FR">France</button><button data-v="IT">Italy</button><button data-v="ES">Spain</button></div>
+        </div>
+        <div class="chart-head"><div class="legend" id="essi-legend"></div></div>
+        <div class="chart" id="essi-chart"><p class="loading">Loading.</p></div>
+        <p class="chart-foot" id="essi-note"></p>
+        <p class="chart-foot">Euro area: each area is a country's weighted contribution. Country view: each area is a component's exact contribution to the index (they sum to it).</p>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Does it catch the episodes?</h3><div class="table-wrap" id="validation"></div>
+          <p class="chart-foot">Index at each landmark episode in the chronology, its peak within one month, and where that peak sits in the series' own history. The index is not fitted to these dates: misses stay in the table.</p></div>
+        <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Robustness</h3><div class="table-wrap" id="robust"></div>
+          <p class="chart-foot">Euro area index, months after the burn-in, re-run with other choices. The full-sample variant uses future data and shows how much look-ahead would change the picture.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="method">
+    <div class="wrap"><div class="prose">
+      <h2 style="margin-top:0">Method</h2>
+      <h3>Components</h3>
+      <p>For France, Italy and Spain, two indicators from the monthly 10-year spread over Germany: the level of the spread (L10, priced credit and redenomination risk) and its absolute change from the previous month (D10, stress and repricing). A spread can sit at 150 bp calmly or jump 30 bp in a month; the second is stress, the first is not.</p>
+      <h3>Normalisation</h3>
+      <p>Each indicator becomes its empirical percentile among every observation of that indicator, pooled across the three countries, dated up to the current month. Ranks are robust to the fat tails of spreads (a z-score would be dominated by 2011-2012) and put both indicators on one scale. Pooling means 150 bp scores the same in Rome or Paris, so Italy scores structurally higher; the country-relative variant in the robustness table answers "stressed by its own standards".</p>
+      <h3>Aggregation</h3>
+      <p>Country index = (w &middot; z)&prime; C (w &middot; z), with equal weights w and C the exponentially weighted correlation of the two percentiles around 0.5 (lambda 0.93). When both indicators are high and move together the index approaches the square of their average; when one is high alone it stays lower. The quadratic form splits exactly into the contribution of each component. The euro area index weights the countries by nominal GDP of the previous year (Eurostat).</p>
+      <h3>No look-ahead, burn-in</h3>
+      <p>Ranks and correlations are computed recursively from January 1999. The first five years are too short for stable ranks: they are shown with full-sample ranks, shaded and flagged ex post, and never feed the values that follow. The 2011-2012 crisis is therefore measured out of sample. A unit test checks that truncating the data leaves every past value unchanged.</p>
+      <h3>Why monthly</h3>
+      <p>The full design uses daily 2-year and 10-year spreads with 20-day volatility. France has no free daily yield series with a republication licence (the Banque de France TEC are sourced from Euronext), and the free Italian and Spanish daily series have no 2-year point. The monthly version is the one that is honest with the data available; the daily version will follow if a French daily source can be licensed.</p>
+      <h3>Limits</h3>
+      <ul>
+        <li>No liquidity or CDS component: bid-ask spreads and CDS are not free. Stress driven by illiquidity rather than price moves can be understated.</li>
+        <li>The Bund is not a perfect risk-free rate: scarcity and safe-haven demand widen spreads for reasons unrelated to the other sovereign, and a Bund sell-off can make spreads understate stress elsewhere.</li>
+        <li>Central bank purchases (PSPP, PEPP, the TPI backstop) compress spreads: a low index in 2015-2021 reflects the ECB balance sheet as much as lower risk. The index measures market stress, not solvency.</li>
+        <li>Ranks saturate: in an extreme episode both indicators approach 1, so raw spreads are always shown next to the index.</li>
+        <li>Monthly averages smooth intra-month spikes (June 2024 shows less than the daily move did).</li>
+        <li>Three countries only: the euro area index is a large-issuer index, not the ECB's measure.</li>
+      </ul>
+    </div></div>
+  </section>
+
+  <section class="block" id="chronology">
+    <div class="wrap">
+      <h2>Chronology</h2>
+      <p class="sub">Episodes that moved euro sovereign spreads, with public sources. Levels quoted in the press differ by benchmark and time of day: read the levels in the charts above, which come from the site's own series.</p>
+      <div class="card"><div class="table-wrap" id="episodes"></div></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
+    <span><a href="methodology.html">Methodology</a> · <a href="https://github.com/julesvntr/sovereign-rates">Source code</a> · <a href="methodology.html#data">Data files</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
