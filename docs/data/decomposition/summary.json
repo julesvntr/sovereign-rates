@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T21:47:18+00:00",
+ "generated_at": "2026-12-13T22:38:09+00:00",
  "measures": [
   {
    "key": "us_real_10y",
@@ -47,6 +47,22 @@
    "percentile": 29.7,
    "min": 0.43,
    "max": 3.02,
+   "since": "2008-01-02"
+  },
+  {
+   "key": "us_be_5y5y_fed",
+   "label": "US 5y5y breakeven (Fed Board)",
+   "note": "Zero-coupon curve, exact forward",
+   "date": "2026-12-04",
+   "value": 2.055,
+   "changes_bp": {
+    "1d": 0.4,
+    "1m": -19.4,
+    "1y": -31.0
+   },
+   "percentile": 28.5,
+   "min": 0.823,
+   "max": 3.595,
    "since": "2008-01-02"
   },
   {
@@ -174,8 +190,36 @@
   "kw": 0.905,
   "bp": -27.6
  },
+ "checks": [
+  {
+   "key": "us_be_10y_vs_fed",
+   "label": "10Y breakeven: Treasury par (here) minus Fed Board zero-coupon",
+   "since": "2008-01-02",
+   "date": "2026-12-04",
+   "days": 4734,
+   "mean_bp": -4.4,
+   "mean_abs_bp": 7.6,
+   "max_abs_bp": -58.7,
+   "max_abs_date": "2008-10-16",
+   "latest_bp": 5.4
+  },
+  {
+   "key": "us_be_5y5y_vs_fed",
+   "label": "5y5y breakeven: par approximation (here) minus Fed Board exact forward",
+   "since": "2008-01-02",
+   "date": "2026-12-04",
+   "days": 4734,
+   "mean_bp": -8.5,
+   "mean_abs_bp": 18.7,
+   "max_abs_bp": -188.4,
+   "max_abs_date": "2008-12-16",
+   "latest_bp": 4.5
+  }
+ ],
  "latest": {
   "us_real": "2026-12-11",
+  "us_gsw_breakeven": "2026-12-04",
+  "us_gsw_be5f5": "2026-12-04",
   "us_acm_tp": "2026-12-10",
   "us_acm_rny": "2026-12-10",
   "us_kw_tp": "2026-12-04",
