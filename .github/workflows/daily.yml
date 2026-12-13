@@ -98,6 +98,14 @@ jobs:
         id: decomposition
         continue-on-error: true
         run: python analysis/decomposition.py
+      - name: Euro area sovereign spreads
+        id: spreads
+        continue-on-error: true
+        run: python analysis/spreads.py
+      - name: Euro Sovereign Stress Index
+        id: stress
+        continue-on-error: true
+        run: python analysis/stress_index.py
       - name: Social preview card (docs/og.png)
         id: og
         continue-on-error: true
