@@ -7,7 +7,7 @@ on:
     paths: ["docs/**"]
   # data commits pushed by the collection use GITHUB_TOKEN and do not trigger push events
   workflow_run:
-    workflows: ["Daily collection"]
+    workflows: ["Daily collection", "Spread model"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
