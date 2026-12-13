@@ -42,3 +42,10 @@ def test_build_splits_ten_year_yields():
     assert split["us_10y_acm"]["total"][1] == 4.3
     assert out["tp_models_gap_10y"]["bp"] == 20.0
     assert {m["key"] for m in out["measures"]} >= {"us_real_10y", "us_be_10y", "us_be_5y5y", "us_acm_tp_10y", "us_kw_tp_10y"}
+
+
+def test_compare_gaps_in_bp():
+    out = decomposition.compare("k", "l", {"2026-01-02": 2.1, "2026-01-05": 2.0, "2026-01-06": 9}, {"2026-01-02": 2.0, "2026-01-05": 2.05})
+    assert out["days"] == 2 and out["mean_bp"] == 2.5 and out["mean_abs_bp"] == 7.5
+    assert out["max_abs_bp"] == 10.0 and out["max_abs_date"] == "2026-01-02" and out["latest_bp"] == -5.0
+    assert decomposition.compare("k", "l", {}, {"2026-01-02": 1}) is None

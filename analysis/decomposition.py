@@ -93,6 +93,18 @@ def latest_common(*series):
     return max(common) if common else None
 
 
+def compare(key, label, a, b):
+    """Gap a minus b on common dates, in bp: mean, mean absolute, largest absolute, and the latest."""
+    dates = sorted(set(a) & set(b))
+    if not dates:
+        return None
+    gaps = [(a[d] - b[d]) * 100 for d in dates]
+    worst = max(range(len(gaps)), key=lambda i: abs(gaps[i]))
+    return {"key": key, "label": label, "since": dates[0], "date": dates[-1], "days": len(dates),
+            "mean_bp": round(sum(gaps) / len(gaps), 1), "mean_abs_bp": round(sum(map(abs, gaps)) / len(gaps), 1),
+            "max_abs_bp": round(gaps[worst], 1), "max_abs_date": dates[worst], "latest_bp": round(gaps[-1], 1)}
+
+
 def build(c):
     """c: {id: curve or None} with us, us_real, us_breakeven, us_acm_tp, us_acm_rny, us_kw_tp, uk_*."""
     measures = []
@@ -106,6 +118,7 @@ def build(c):
     add("us_be_10y", "US 10Y breakeven", column(c.get("us_breakeven"), "10Y"), "Nominal minus TIPS, CPI-U")
     if c.get("us_breakeven"):
         add("us_be_5y5y", "US 5y5y forward breakeven", forward_5y5y(c["us_breakeven"]), "2 x 10Y minus 5Y, par approximation")
+    add("us_be_5y5y_fed", "US 5y5y breakeven (Fed Board)", column(c.get("us_gsw_be5f5"), "10Y"), "Zero-coupon curve, exact forward")
     add("us_acm_tp_10y", "US 10Y term premium (ACM)", column(c.get("us_acm_tp"), "10Y"), "NY Fed model, since 1990")
     add("us_kw_tp_10y", "US 10Y term premium (Kim-Wright)", column(c.get("us_kw_tp"), "10Y"), "Fed Board model, since 1990")
     add("uk_real_10y", "UK 10Y real yield", column(c.get("uk_real_zc"), "10Y"), "Index-linked gilts, zero-coupon")
@@ -127,8 +140,13 @@ def build(c):
     kw = column(c.get("us_kw_tp"), "10Y")
     d = latest_common(tp, kw) if tp and kw else None
     gap = {"date": d, "acm": tp[d], "kw": kw[d], "bp": round((tp[d] - kw[d]) * 100, 1)} if d else None
+    checks = [ch for ch in (
+        compare("us_be_10y_vs_fed", "10Y breakeven: Treasury par (here) minus Fed Board zero-coupon", be, column(c.get("us_gsw_breakeven"), "10Y")),
+        compare("us_be_5y5y_vs_fed", "5y5y breakeven: par approximation (here) minus Fed Board exact forward",
+                forward_5y5y(c["us_breakeven"]) if c.get("us_breakeven") else {}, column(c.get("us_gsw_be5f5"), "10Y")),
+    ) if ch]
     return {"generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "measures": measures,
-            "splits": splits, "tp_models_gap_10y": gap,
+            "splits": splits, "tp_models_gap_10y": gap, "checks": checks,
             "latest": {k: v["dates"][-1] for k, v in c.items() if v and v.get("dates")}}
 
 
@@ -143,7 +161,7 @@ def write(curve):
 
 
 def main():
-    ids = ["us_real", "us_acm_tp", "us_acm_rny", "us_kw_tp", "uk_nominal_zc", "uk_real_zc", "uk_implied_inflation"]
+    ids = ["us_real", "us_gsw_breakeven", "us_gsw_be5f5", "us_acm_tp", "us_acm_rny", "us_kw_tp", "uk_nominal_zc", "uk_real_zc", "uk_implied_inflation"]
     c = {i: load(DECOMP / f"{i}.json") for i in ids}
     c["us"] = load(CURVES / "us.json")
     if c["us"] and c["us_real"]:
