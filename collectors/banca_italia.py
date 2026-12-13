@@ -6,11 +6,10 @@ site shows the date of the last observation next to every Italian figure.
 
 Reuse: Banca d'Italia statistics are released under CC BY 4.0. Mention: "Source: Banca d'Italia",
 and that the data were reshaped (one column per maturity).
-The export is a zip holding one CSV. Writes docs/data/curves/it.json.
+The export is a zip holding one wide CSV (one column per series). Writes docs/data/curves/it.json.
 """
 import csv
 import io
-import re
 import sys
 import zipfile
 from datetime import datetime
@@ -26,8 +25,10 @@ META = {
     "license": "CC BY 4.0 (Source: Banca d'Italia; reshaped into one column per maturity)",
     "basis": "Yield of the benchmark BTP (gross, annual compounding), %",
 }
-DATE_COLS = ("TIME_PERIOD", "DATA_OSS", "DATE", "OBS_DATE", "DATA")
-VALUE_COLS = ("OBS_VALUE", "VALORE", "VALUE", "OBS")
+# Series of table BMK0200 (wide CSV, one column per series, ';' separated, dates YYYY/MM/DD):
+# MFN_BMK.D.020.922.0.EUR.2nn is the benchmark BTP yield at nn years.
+SERIES = {"MFN_BMK.D.020.922.0.EUR.203": "3Y", "MFN_BMK.D.020.922.0.EUR.205": "5Y",
+          "MFN_BMK.D.020.922.0.EUR.210": "10Y", "MFN_BMK.D.020.922.0.EUR.230": "30Y"}
 
 
 def read_zip(blob):
@@ -44,61 +45,33 @@ def read_zip(blob):
     return out
 
 
-def parse_date(text):
-    text = text.strip()
-    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%Y%m%d", "%d-%m-%Y"):
-        try:
-            return datetime.strptime(text, fmt).date().isoformat()
-        except ValueError:
-            continue
-    return None
-
-
-def tenor_of(text):
-    """Find the BTP maturity in a series key or description: '10 years', '10 anni', '10Y', 'BTP10', ..."""
-    t = text.upper()
-    for n in ("30", "10", "5", "3"):
-        if re.search(rf"(?<!\d){n}\s*(YEARS?|ANNI|Y\b|YR)", t) or re.search(rf"BTP\D{{0,3}}{n}(?!\d)", t):
-            return f"{n}Y"
-    return None
-
-
-def parse_long(text):
-    """Long CSV (one observation per row) -> {ISO date: [values]}; maturity read from the other columns."""
-    sample = text[:4096]
-    delim = ";" if sample.count(";") > sample.count(",") else ","
-    reader = csv.DictReader(io.StringIO(text), delimiter=delim)
-    fields = [f.strip() for f in (reader.fieldnames or [])]
-    up = {f.upper(): f for f in fields}
-    dcol = next((up[c] for c in DATE_COLS if c in up), None)
-    vcol = next((up[c] for c in VALUE_COLS if c in up), None)
-    if not dcol or not vcol:
-        raise ValueError(f"unrecognised columns: {fields}")
+def parse_wide(text):
+    """BMK0200 CSV -> {ISO date: [values in TENORS order]}. Fails loudly if a BTP series is missing."""
+    reader = csv.reader(io.StringIO(text), delimiter=";")
+    header = [h.strip() for h in next(reader, [])]
+    if not header or header[0] != "DATA_OSS":
+        raise ValueError(f"unexpected header: {header[:3]}")
+    col = {SERIES[h]: i for i, h in enumerate(header) if h in SERIES}
+    missing = [t for t in TENORS if t not in col]
+    if missing:
+        raise ValueError(f"BTP series not found for {missing}; header: {header}")
     out = {}
     for row in reader:
-        row = {(k or "").strip(): (v or "") for k, v in row.items()}
-        d = parse_date(row.get(dcol, ""))
-        if not d:
+        try:
+            d = datetime.strptime(row[0].strip(), "%Y/%m/%d").date().isoformat()
+        except (ValueError, IndexError):
             continue
-        tenor = tenor_of(" ".join(v for k, v in row.items() if k not in (dcol, vcol)))
-        if tenor not in TENORS:
-            continue
-        out.setdefault(d, [None] * len(TENORS))[TENORS.index(tenor)] = parse_float(row.get(vcol))
+        vals = [parse_float(row[col[t]]) if col[t] < len(row) else None for t in TENORS]
+        if any(v is not None for v in vals):
+            out[d] = vals
     return out
 
 
 def fetch():
     members = read_zip(http_get(URL, timeout=180))
     rows = {}
-    for name, text in members:
-        lines = text.splitlines()
-        print(f"[bancaditalia] {name}: {len(lines)} lines; header: {lines[0][:300] if lines else ''}")
-        for line in lines[1:3]:
-            print(f"[bancaditalia]   {line[:300]}")
-        try:
-            rows = merge_rows(rows, parse_long(text))
-        except ValueError as e:
-            print(f"[bancaditalia] {name}: {e}", file=sys.stderr)
+    for _, text in members:
+        rows = merge_rows(rows, parse_wide(text))
     return rows
 
 

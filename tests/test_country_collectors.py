@@ -78,15 +78,22 @@ def zip_of(name, text):
     return buf.getvalue()
 
 
-def test_banca_italia_long_format_with_maturity_in_description():
-    text = ("SERIES_KEY;DESCRIPTION;TIME_PERIOD;OBS_VALUE\n"
-            "BMK.D.BTP10;Yield of benchmark BTP 10 years;2026-10-30;3.912\n"
-            "BMK.D.BTP3;Yield of benchmark BTP 3 years;2026-10-30;2.511\n"
-            "BMK.D.CCT;CCT;2026-10-30;2.9\n")
-    members = banca_italia.read_zip(zip_of("BMK0200.csv", text))
-    rows = banca_italia.parse_long(members[0][1])
-    assert rows["2026-10-30"] == [2.511, None, 3.912, None]
-    assert banca_italia.tenor_of("BTP 30 anni") == "30Y" and banca_italia.tenor_of("CCT") is None
+def test_banca_italia_wide_format():
+    text = ('"DATA_OSS";"MFN_BMK.D.001A.922.0.EUR.9";"MFN_BMK.D.020.922.0.EUR.203";"MFN_BMK.D.020.922.0.EUR.205";'
+            '"MFN_BMK.D.020.922.0.EUR.210";"MFN_BMK.D.020.922.0.EUR.230"\n'
+            '"2026/10/31";"";"";"";"";""\n"2026/10/30";"";"3.68465";"4.0186";"4.64316";"5.07215"\n')
+    members = banca_italia.read_zip(zip_of("x-TIMESERIES-MULTICUBE.csv", text))
+    rows = banca_italia.parse_wide(members[0][1])
+    assert rows == {"2026-10-30": [3.68465, 4.0186, 4.64316, 5.07215]}
+
+
+def test_banca_italia_fails_loudly_on_missing_series():
+    try:
+        banca_italia.parse_wide('"DATA_OSS";"OTHER"\n"2026/10/30";"1"\n')
+    except ValueError as e:
+        assert "3Y" in str(e)
+    else:
+        raise AssertionError("expected ValueError")
 
 
 def test_ecb_irs_build():
