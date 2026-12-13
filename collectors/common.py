@@ -1,0 +1,101 @@
+"""Helpers shared by the collectors: paths, HTTP, and reading, merging and writing curve files.
+
+Every curve lives in docs/data/curves/<id>.json with one layout, whatever the source:
+
+    {"id", "name", "source", "source_url", "license", "basis",
+     "tenors": ["3M", "1Y", ...], "years": [0.25, 1.0, ...],
+     "dates": ["2015-01-02", ...], "values": [[y_3m, y_1y, ...], ...], "updated_at"}
+
+Yields are in percent; a missing point is null. Dates are sorted and unique.
+A CSV copy (<id>.csv) is written next to it for readers who want the raw table.
+"""
+import csv
+import json
+import time
+import urllib.request
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "docs" / "data"
+CURVES = DATA / "curves"
+UA = {"User-Agent": "sovereign-rates-collector (github.com/julesvntr/sovereign-rates)"}
+START = "2015-01-01"
+
+
+def http_get(url, timeout=60, headers=None, retries=3):
+    """GET url with the collector's User-Agent and return the body as bytes, retrying transient errors."""
+    req = urllib.request.Request(url, headers={**UA, **(headers or {})})
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception:
+            if attempt == retries - 1:
+                raise
+            time.sleep(5 * (attempt + 1))
+    raise RuntimeError("unreachable")
+
+
+def tenor_years(tenor):
+    """'3M' -> 0.25, '10Y' -> 10.0."""
+    n, unit = float(tenor[:-1]), tenor[-1].upper()
+    if unit == "M":
+        return round(n / 12, 4)
+    if unit == "Y":
+        return n
+    raise ValueError(f"unknown tenor unit: {tenor}")
+
+
+def load_curve(curve_id):
+    path = CURVES / f"{curve_id}.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def merge_rows(old, new):
+    """Merge two {date: [values]} maps; a new non-null value wins over an old one, an old value survives a new null."""
+    out = dict(old)
+    for d, vals in new.items():
+        prev = out.get(d)
+        if prev is None:
+            out[d] = list(vals)
+        else:
+            out[d] = [n if n is not None else p for n, p in zip(vals, prev)]
+    return out
+
+
+def rows_of(curve):
+    """Curve dict -> {date: [values]}."""
+    if not curve:
+        return {}
+    return dict(zip(curve["dates"], curve["values"]))
+
+
+def build_curve(meta, tenors, rows, decimals=3):
+    """Assemble a curve dict from metadata, tenor labels and {date: [values]}; drops rows with no value at all."""
+    dates = sorted(d for d, v in rows.items() if d >= START and any(x is not None for x in v))
+    values = [[None if x is None else round(x, decimals) for x in rows[d]] for d in dates]
+    return {**meta, "tenors": list(tenors), "years": [tenor_years(t) for t in tenors],
+            "dates": dates, "values": values, "updated_at": datetime.now(UTC).isoformat(timespec="seconds")}
+
+
+def write_curve(curve):
+    CURVES.mkdir(parents=True, exist_ok=True)
+    (CURVES / f"{curve['id']}.json").write_text(json.dumps(curve, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    with (CURVES / f"{curve['id']}.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["date", *curve["tenors"]])
+        for d, vals in zip(curve["dates"], curve["values"]):
+            w.writerow([d, *("" if v is None else v for v in vals)])
+
+
+def parse_float(text):
+    text = (text or "").strip()
+    if text in ("", ".", "NaN", "N/A", "NA"):
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        return None
