@@ -28,7 +28,7 @@
   <div class="bar">
     <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 23c3-7 6-10 10-11.5S23 10 26 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 26c3-4 6-6 10-7s7-1.5 10-2" fill="none" stroke="#9fd8c4" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></svg>Sovereign Rates</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="./#curves">Curves</a><a href="./#latest">Latest</a><a href="./#history">History</a><a href="decomposition.html">Decomposition</a><a href="methodology.html" aria-current="page">Methodology</a>
+      <a href="./">Curves</a><a href="spreads.html">Spreads</a><a href="decomposition.html">Decomposition</a><a href="methodology.html" aria-current="page">Methodology</a>
     </nav>
     <div class="tools">
       <a class="icon-btn" href="https://github.com/julesvntr/sovereign-rates" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -43,17 +43,23 @@
     <h1>How every number on this site is built</h1>
     <p class="lead">Sources, definitions, the pipeline and the limits. Every curve is the official series as published, with no smoothing, interpolation or adjustment added here.</p>
   </div></section>
-  <div class="wrap prose">
+  <div class="wrap"><div class="prose">
     <h2 id="sources">Sources and licences</h2>
     <table class="data">
-      <thead><tr><th>Curve</th><th>Publisher and series</th><th>Coverage</th><th>Licence</th></tr></thead>
+      <thead><tr><th>Series</th><th>Publisher and series</th><th>Coverage kept</th><th>Licence and required mention</th></tr></thead>
       <tbody>
-        <tr><th>United States</th><td>U.S. Department of the Treasury, <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">Daily Treasury Par Yield Curve Rates</a></td><td>1M to 30Y, 13 maturities (2M from Oct 2018, 4M from Oct 2022), US business days</td><td>Public domain, work of the US federal government</td></tr>
-        <tr><th>Euro area AAA</th><td>European Central Bank, Data Portal, dataset YC, key <code>YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_*</code></td><td>3M to 30Y, 11 maturities kept, TARGET2 business days</td><td>Free reuse with source acknowledgement (ECB reuse policy)</td></tr>
-        <tr><th>Euro area all issuers</th><td>Same dataset, key <code>YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_*</code></td><td>Same as above</td><td>Same as above</td></tr>
+        <tr><th>United States</th><td>U.S. Department of the Treasury, <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">Daily Treasury Par Yield Curve Rates</a></td><td>1M to 30Y, daily since 2008</td><td>Public domain. Source: U.S. Department of the Treasury</td></tr>
+        <tr><th>Euro area AAA and all issuers</th><td>European Central Bank, Data Portal, dataset YC (<code>G_N_A</code> and <code>G_N_C</code>, spot rates)</td><td>3M to 30Y, daily since 2008</td><td>Free reuse. Source: ECB statistics</td></tr>
+        <tr><th>Germany</th><td>Deutsche Bundesbank, dataset BBSIS, term structure of listed Federal securities (Svensson method)</td><td>1Y to 30Y, daily since 2008</td><td>Free reuse. Source: Deutsche Bundesbank</td></tr>
+        <tr><th>United Kingdom</th><td>Bank of England, Interactive Database, nominal par yields (IUDSNPY, IUDMNPY, IUDLNPY)</td><td>5Y, 10Y, 20Y, daily since 2008</td><td>Contains Bank of England data licensed under the Open Government Licence v3.0</td></tr>
+        <tr><th>Japan</th><td>Ministry of Finance Japan, JGB interest rates (jgbcme)</td><td>1Y to 40Y, daily since 2008, published with a lag of up to a month</td><td>Public Data License 1.0. Source: Ministry of Finance Japan</td></tr>
+        <tr><th>Italy</th><td>Banca d'Italia, Infostat, table BMK0200, benchmark BTP yields on the MTS market</td><td>3Y, 5Y, 10Y, 30Y, daily since 2008, published about six weeks late</td><td>CC BY 4.0. Source: Banca d'Italia, reshaped (one column per maturity)</td></tr>
+        <tr><th>Spain</th><td>Banco de España, daily interest rates (ead002), secondary market yields on State debt</td><td>3M, 1Y, 3Y, 5Y, 10Y, 15Y, daily since 2008</td><td>Free reuse without alteration. Source: Banco de España</td></tr>
+        <tr><th>Euro spreads, monthly</th><td>European Central Bank, long-term interest rates for convergence purposes (dataset IRS), Germany, France, Italy, Spain</td><td>10Y, monthly since 1999</td><td>Free reuse. Source: ECB statistics</td></tr>
+        <tr><th>GDP weights</th><td>Eurostat, nama_10_gdp, GDP at current prices</td><td>Annual since 1999</td><td>CC BY 4.0. Source: Eurostat</td></tr>
       </tbody>
     </table>
-    <p>Only sources whose terms clearly allow republication are used. National series (Bundesbank, Banque de France, Banca d'Italia, Bank of England, Japan Ministry of Finance) will be added once their reuse terms are checked.</p>
+    <p>Only sources whose terms clearly allow republication are used. FRED is not used as a stored source: its terms forbid storing or archiving its content, and every series it carries is available from the original publisher. France has no free daily yield series that can be republished: the Banque de France TEC are sourced from Euronext, outside the Banque de France reuse terms. French spreads are therefore monthly (ECB convergence data). Logos and names of the publishers are used only to cite them, never to suggest endorsement.</p>
 
     <h3>US Treasury par curve</h3>
     <p>Treasury reads indicative bid-side prices of the most recently auctioned bills, notes and bonds in the over-the-counter market at or near 3:30 PM New York time, fits a monotone convex spline through them and reads off the yield at fixed maturities. A par yield is the coupon at which a bond of that maturity would price at 100. Yields are on a bond-equivalent basis: semi-annual compounding, as US coupons are paid twice a year. The 30-year point has a gap from February 2002 to February 2006, before the window used here.</p>
@@ -61,26 +67,38 @@
     <h3>ECB euro area curves</h3>
     <p>Every TARGET2 business day the ECB fits a Svensson model (Nelson-Siegel with a second hump term, six parameters) on euro-denominated fixed-coupon bonds issued by euro area central governments, with residual maturities from 3 months to 30 years. The AAA curve uses only issuers rated AAA by Fitch, the reference agency of the ECB; its composition changes when ratings change, so a jump can reflect a country entering or leaving the sample, not the market. The all-issuer curve includes every euro area central government, weighted by the bonds in the sample, and therefore embeds an average credit and liquidity premium. The series kept here are spot (zero-coupon) rates, continuously compounded.</p>
 
+    <h3>Country curves</h3>
+    <p><b>Germany</b>: the Bundesbank fits a Svensson curve every business day on listed Federal securities and publishes zero-coupon yields by residual maturity. The fitted 10-year rate is also the Bund leg of the daily spreads, as it has no jump when the benchmark bond rolls. <b>United Kingdom</b>: par yields from the Bank of England's gilt curve at 5, 10 and 20 years, the maturities the free database carries. <b>Japan</b>: constant-maturity JGB yields published by the Ministry of Finance from 1 to 40 years. <b>Italy</b>: yields of the benchmark BTPs at 3, 5, 10 and 30 years on the MTS wholesale market; a benchmark roll can create a small jump. <b>Spain</b>: averages of the day's outright transactions in each maturity bucket, computed by the Banco de España; a thin day can be missing or noisy.</p>
+
     <h2 id="basis">Par against spot: why the curves are not strictly comparable</h2>
+    <p>The curves come in four constructions: par yields (United States, United Kingdom), fitted zero-coupon rates (euro area, Germany), constant-maturity yields (Japan) and yields of actual bonds (benchmark BTPs, Spanish transaction averages). The site never converts one into another; it states the basis next to every comparison.</p>
     <p>A par yield and a zero-coupon rate measure different things. A zero rate discounts one cash flow at one date. A par yield is the single rate that prices all the coupons and the principal of a bond at 100, so it is a weighted average of the zero rates up to its maturity. When the curve slopes upward, zero rates sit above par yields at long maturities; when it inverts, below. Compounding conventions add a second, smaller gap: a continuously compounded rate <i>r</i> equals a semi-annual rate of 2(e<sup><i>r</i>/2</sup> &minus; 1), which is a few basis points higher at today's levels (3.20% continuous is about 3.23% semi-annual).</p>
-    <p>The site shows each curve as published and flags the mismatch wherever two curves are compared. The US minus euro AAA spread at 10 years is therefore an approximate measure, typically off by a handful of basis points, and should not be read to the basis point. Converting the ECB curve to par yields is possible from its Svensson parameters and is on the roadmap.</p>
+    <p>The site shows each curve as published and flags the mismatch wherever two curves are compared. A cross-country spread such as US minus Germany at 10 years is therefore an approximate measure, typically off by a handful of basis points, and should not be read to the basis point. Converting the ECB curve to par yields is possible from its Svensson parameters and is on the roadmap.</p>
 
     <h2 id="figures">Headline figures</h2>
     <ul>
       <li><b>Changes</b> compare the latest close with the last available close on or before the target date (1 day, 7 days, 30 days, 365 days, or 31 December of the previous year for year to date). Holidays never move a window forward and no later data is used.</li>
       <li><b>Slopes</b>: 2s10s is the 10-year yield minus the 2-year yield, 3m10y the 10-year minus the 3-month, 5s30s the 30-year minus the 5-year, all in basis points. A negative slope is an inverted curve.</li>
-      <li><b>Percentile</b> of the 10-year yield: share of daily closes since January 2015 at or below the latest one.</li>
-      <li><b>All-issuer minus AAA</b>: difference between the two ECB curves at 10 years, on the same basis. It is a market average, not a country spread; country spreads (OAT-Bund, BTP-Bund, Bonos-Bund) come in the next module.</li>
+      <li><b>Percentile</b> of the 10-year yield: share of daily closes since January 2008 at or below the latest one.</li>
+      <li><b>Euro spreads and the stress index</b>: definitions, method, validation and limits on the <a href="spreads.html#method">spreads page</a>.</li>
     </ul>
 
     <h2 id="data">Pipeline and data files</h2>
-    <p>A GitHub Actions workflow runs every weekday at 23:45 UTC, after Treasury publishes (around 6 PM New York time) and well after the ECB (around noon Frankfurt time). Each collector is independent: one failing source does not stop the other and keeps its previous file. The US collector refreshes the current and previous year of Treasury CSV files; the ECB collector refetches the last ten days, as recent observations can be revised. New values are merged into the existing history, which is committed to the repository, so every past state of the data stays in git.</p>
+    <p>A GitHub Actions workflow runs every weekday at 23:45 UTC, after Treasury publishes (around 6 PM New York time) and well after the ECB and the Bundesbank (around midday Frankfurt time). Each collector is independent: one failing source does not stop the others and keeps its previous file. Collectors refetch the last days of each series, as recent observations can be revised. New values are merged into the existing history, which is committed to the repository, so every past state of the data stays in git.</p>
     <table class="data">
       <thead><tr><th>File</th><th>Content</th></tr></thead>
       <tbody>
         <tr><td><a href="data/curves/us.csv">data/curves/us.csv</a>, <a href="data/curves/us.json">us.json</a></td><td>US par yields, one row per day, one column per maturity, percent</td></tr>
         <tr><td><a href="data/curves/ea_aaa.csv">data/curves/ea_aaa.csv</a>, <a href="data/curves/ea_aaa.json">ea_aaa.json</a></td><td>Euro area AAA spot rates</td></tr>
         <tr><td><a href="data/curves/ea_all.csv">data/curves/ea_all.csv</a>, <a href="data/curves/ea_all.json">ea_all.json</a></td><td>Euro area all-issuer spot rates</td></tr>
+        <tr><td><a href="data/curves/de.csv">data/curves/de.csv</a>, <a href="data/curves/de.json">de.json</a></td><td>German Svensson zero-coupon yields</td></tr>
+        <tr><td><a href="data/curves/uk.csv">data/curves/uk.csv</a>, <a href="data/curves/uk.json">uk.json</a></td><td>UK par yields</td></tr>
+        <tr><td><a href="data/curves/jp.csv">data/curves/jp.csv</a>, <a href="data/curves/jp.json">jp.json</a></td><td>JGB constant-maturity yields</td></tr>
+        <tr><td><a href="data/curves/it.csv">data/curves/it.csv</a>, <a href="data/curves/it.json">it.json</a></td><td>Benchmark BTP yields</td></tr>
+        <tr><td><a href="data/curves/es.csv">data/curves/es.csv</a>, <a href="data/curves/es.json">es.json</a></td><td>Spanish secondary market yields</td></tr>
+        <tr><td><a href="data/spreads.json">data/spreads.json</a></td><td>Daily and monthly 10-year spreads over Germany, basis points</td></tr>
+        <tr><td><a href="data/stress_index.json">data/stress_index.json</a></td><td>Euro Sovereign Stress Index by country and for the euro area, with components, contributions, validation and robustness</td></tr>
+        <tr><td><a href="data/episodes.json">data/episodes.json</a></td><td>Chronology of spread episodes with sources</td></tr>
         <tr><td><a href="data/summary.json">data/summary.json</a></td><td>Latest curves, changes, slopes, percentiles and cross-curve spreads used by the home page</td></tr>
       </tbody>
     </table>
@@ -92,19 +110,19 @@
     <h2 id="limits">Limits</h2>
     <ul>
       <li>Fitted curves are models, not traded prices. Treasury quotes are indicative bids; the Svensson fit smooths out individual bonds, so a cheap or rich bond does not show.</li>
-      <li>Close times differ: about 3:30 PM New York for Treasury against end of day Frankfurt for the ECB, five to six hours apart. On a day with a large move in between, the cross-curve spread mixes two moments.</li>
+      <li>Close times differ: about 3:30 PM New York for Treasury, end of day in Frankfurt for the ECB and the Bundesbank, Tokyo for Japan. On a day with a large move in between, the cross-curve spread mixes two moments.</li>
       <li>The euro AAA curve changes composition with ratings, and the all-issuer curve changes weight as debt stocks change. Long-run comparisons of either carry that drift.</li>
-      <li>Holidays differ between the US and the TARGET2 calendar. On a day one market is closed, the chart carries forward its last close and marks it.</li>
+      <li>Holidays and publication lags differ across markets. On a day a curve has no new value, the chart carries forward its last close and says when it was published.</li>
       <li>The policy events marked on the history chart are dates of decisions or of the event itself, added by hand for reading the chart.</li>
     </ul>
 
     <h2>Code</h2>
     <p>Python collectors with a shared module, unit tests and ruff linting in CI; a static site with no external library or tracker. Source: <a href="https://github.com/julesvntr/sovereign-rates">github.com/julesvntr/sovereign-rates</a>.</p>
-  </div>
+  </div></div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <span>Built by Jules Ventre. Data: U.S. Department of the Treasury (public domain) and European Central Bank (reuse with acknowledgement).</span>
+    <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
     <span><a href="methodology.html">Methodology</a> · <a href="https://github.com/julesvntr/sovereign-rates">Source code</a> · <a href="methodology.html#data">Data files</a></span>
   </div>
 </footer>
