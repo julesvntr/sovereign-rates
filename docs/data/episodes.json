@@ -1,0 +1,618 @@
+{
+  "meta": {
+    "title": "Euro area sovereign spread episodes (10-year yield spread vs Bund)",
+    "version": "1.0",
+    "as_of": "2026-12-13",
+    "spreads": {
+      "FR": "OAT-Bund (France 10y minus Germany 10y)",
+      "IT": "BTP-Bund (Italy 10y minus Germany 10y)",
+      "ES": "Bonos-Bund (Spain 10y minus Germany 10y)"
+    },
+    "fields": {
+      "id": "Stable slug, used as anchor in the site",
+      "date": "Event date (ISO 8601). For multi-day episodes, the trigger or peak day",
+      "end_date": "Optional, last day of a shaded episode band",
+      "countries": "ISO 3166-1 alpha-2 codes of the spreads to annotate; EA = euro area wide",
+      "category": "political | fiscal | rating | ecb | market",
+      "importance": "1 = minor, 2 = notable, 3 = landmark (use 3 for default chart labels)",
+      "title": "Short label for chart annotations (max ~40 characters)",
+      "description": "One to three sentences, English, neutral desk tone",
+      "spread_bp_approx": "Approximate 10y spread level in basis points around the event, from press reports. Indicative only: the site must recompute levels from its own collected series and display those",
+      "confidence": "high = date and level confirmed by several sources; medium = date confirmed, level approximate or single source",
+      "sources": "Public pages for the date and the trigger. Links only, no data republished from them"
+    },
+    "notes": [
+      "Spread levels are rounded press figures (closing or intraday depending on the source) and differ by benchmark choice. Never display them as data: annotate the chart at the date, read the level off the site's own series.",
+      "Episode bands (end_date) are editorial choices, documented in the stress index methodology note."
+    ]
+  },
+  "episodes": [
+    {
+      "id": "2010-05-smp",
+      "date": "2010-05-10",
+      "countries": ["EA"],
+      "category": "ecb",
+      "importance": 2,
+      "title": "ECB launches the SMP",
+      "description": "After the first Greek bailout, the ECB starts the Securities Markets Programme to buy government bonds in dysfunctional market segments, alongside the creation of the EFSF. First direct ECB intervention in sovereign markets.",
+      "spread_bp_approx": null,
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB press release, 10 May 2010", "url": "https://www.ecb.europa.eu/press/pr/date/2010/html/pr100510.en.html"}
+      ]
+    },
+    {
+      "id": "2011-08-smp-italy-spain",
+      "date": "2011-08-08",
+      "countries": ["IT", "ES"],
+      "category": "ecb",
+      "importance": 2,
+      "title": "SMP extended to Italy and Spain",
+      "description": "Contagion reaches Italy and Spain in July 2011. On 7 August the ECB signals it will actively implement the SMP, and starts buying BTPs and Bonos the next day, after a letter from Trichet and Draghi asked Rome for reforms. Both spreads retreat sharply from the high 300s.",
+      "spread_bp_approx": {"IT": 390, "ES": 400},
+      "confidence": "medium",
+      "sources": [
+        {"label": "ECB statement, 7 August 2011", "url": "https://www.ecb.europa.eu/press/pr/date/2011/html/pr110807.en.html"}
+      ]
+    },
+    {
+      "id": "2011-11-italy-peak",
+      "date": "2011-11-09",
+      "countries": ["IT"],
+      "category": "market",
+      "importance": 3,
+      "title": "BTP-Bund record, Italy 10y above 7%",
+      "description": "Italian 10-year yields break 7% and the BTP-Bund spread hits its euro-era record near 575bp intraday after LCH raises margins on Italian bonds. Berlusconi resigns on 12 November; Mario Monti's technocratic government takes office on 16 November.",
+      "spread_bp_approx": {"IT": 550},
+      "confidence": "high",
+      "sources": [
+        {"label": "Wikipedia, European debt crisis (Italy)", "url": "https://en.wikipedia.org/wiki/European_debt_crisis"},
+        {"label": "Wikipedia, Monti Cabinet", "url": "https://en.wikipedia.org/wiki/Monti_Cabinet"}
+      ]
+    },
+    {
+      "id": "2011-11-france-peak",
+      "date": "2011-11-17",
+      "countries": ["FR"],
+      "category": "market",
+      "importance": 3,
+      "title": "OAT-Bund euro-era record",
+      "description": "Contagion hits the core: the OAT-Bund spread reaches its euro-era high in mid-November 2011 as investors question France's AAA rating and its exposure to periphery banks.",
+      "spread_bp_approx": {"FR": 190},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Idéal Investisseur, OAT-Bund spread history (cites 225bp peak on 17 Nov 2011 on its series)", "url": "https://www.ideal-investisseur.fr/en/markets/oat-bund-spread.html"}
+      ]
+    },
+    {
+      "id": "2011-12-ltro",
+      "date": "2011-12-08",
+      "countries": ["EA"],
+      "category": "ecb",
+      "importance": 2,
+      "title": "ECB announces 3-year LTROs",
+      "description": "The ECB announces two three-year refinancing operations (allotted 21 December 2011 and 29 February 2012, about EUR 1 trillion gross). Banks use part of the liquidity to buy domestic sovereign debt, compressing spreads in early 2012.",
+      "spread_bp_approx": null,
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB press release, 8 December 2011", "url": "https://www.ecb.europa.eu/press/pr/date/2011/html/pr111208_1.en.html"}
+      ]
+    },
+    {
+      "id": "2012-01-sp-downgrades",
+      "date": "2012-01-13",
+      "countries": ["FR", "IT", "ES"],
+      "category": "rating",
+      "importance": 2,
+      "title": "S&P strips France of AAA",
+      "description": "S&P downgrades nine euro area sovereigns in one action: France loses its AAA (to AA+), Italy falls to BBB+ and Spain to A. The market reaction is muted, largely priced in after the LTRO.",
+      "spread_bp_approx": null,
+      "confidence": "high",
+      "sources": [
+        {"label": "Wikipedia, European debt crisis", "url": "https://en.wikipedia.org/wiki/European_debt_crisis"}
+      ]
+    },
+    {
+      "id": "2012-06-spain-bank-aid",
+      "date": "2012-06-09",
+      "countries": ["ES"],
+      "category": "fiscal",
+      "importance": 2,
+      "title": "Spain requests bank rescue",
+      "description": "The Eurogroup agrees to lend up to EUR 100bn to recapitalise Spanish banks. The doom loop between banks and sovereign keeps pushing Bonos yields higher over the following weeks.",
+      "spread_bp_approx": {"ES": 500},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, 2008-2014 Spanish financial crisis", "url": "https://en.wikipedia.org/wiki/2008%E2%80%932014_Spanish_financial_crisis"}
+      ]
+    },
+    {
+      "id": "2012-07-spain-peak",
+      "date": "2012-07-24",
+      "countries": ["ES", "IT"],
+      "category": "market",
+      "importance": 3,
+      "title": "Bonos-Bund record, Spain 10y near 7.6%",
+      "description": "Spanish 10-year yields reach about 7.6% and the Bonos-Bund spread its euro-era record above 600bp, with Bund yields near record lows on safe-haven flows. Italy trades above 500bp.",
+      "spread_bp_approx": {"ES": 640, "IT": 530},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, European debt crisis", "url": "https://en.wikipedia.org/wiki/European_debt_crisis"}
+      ]
+    },
+    {
+      "id": "2012-07-whatever-it-takes",
+      "date": "2012-07-26",
+      "countries": ["EA"],
+      "category": "ecb",
+      "importance": 3,
+      "title": "Draghi: \"Whatever it takes\"",
+      "description": "In a London speech, Mario Draghi says the ECB is ready to do whatever it takes to preserve the euro, explicitly naming convertibility risk premia. Periphery spreads start a lasting decline without a bond being bought.",
+      "spread_bp_approx": {"ES": 600, "IT": 500},
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB speech, 26 July 2012", "url": "https://www.ecb.europa.eu/press/key/date/2012/html/sp120726.en.html"}
+      ]
+    },
+    {
+      "id": "2012-09-omt",
+      "date": "2012-09-06",
+      "countries": ["EA"],
+      "category": "ecb",
+      "importance": 3,
+      "title": "ECB announces OMT",
+      "description": "Outright Monetary Transactions: potentially unlimited purchases of 1-3 year sovereign bonds, conditional on an ESM programme. Never activated, OMT acts as a backstop and anchors the decline in spreads through 2013-2014.",
+      "spread_bp_approx": {"ES": 440, "IT": 380},
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB press release, 6 September 2012", "url": "https://www.ecb.europa.eu/press/pr/date/2012/html/pr120906_1.en.html"}
+      ]
+    },
+    {
+      "id": "2013-02-italy-hung-parliament",
+      "date": "2013-02-25",
+      "countries": ["IT"],
+      "category": "political",
+      "importance": 1,
+      "title": "Italian election: hung parliament",
+      "description": "The general election produces no majority, with the Five Star Movement emerging as a major force. BTP-Bund widens by around 50bp before Enrico Letta forms a grand coalition in April.",
+      "spread_bp_approx": {"IT": 340},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, 2013 Italian general election", "url": "https://en.wikipedia.org/wiki/2013_Italian_general_election"}
+      ]
+    },
+    {
+      "id": "2015-01-pspp",
+      "date": "2015-01-22",
+      "countries": ["EA"],
+      "category": "ecb",
+      "importance": 3,
+      "title": "ECB launches QE (PSPP)",
+      "description": "The ECB announces its expanded asset purchase programme including government bonds, EUR 60bn a month from March 2015. The central bank becomes the largest holder of euro area government debt, compressing term premia and spreads for years.",
+      "spread_bp_approx": {"IT": 130, "ES": 120},
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB press release, 22 January 2015", "url": "https://www.ecb.europa.eu/press/pr/date/2015/html/pr150122_1.en.html"}
+      ]
+    },
+    {
+      "id": "2017-04-french-election",
+      "date": "2017-04-24",
+      "countries": ["FR"],
+      "category": "political",
+      "importance": 2,
+      "title": "Macron-Le Pen runoff priced out risk",
+      "description": "Redenomination fears around a possible Le Pen victory had pushed the OAT-Bund spread to about 80bp in February 2017. After the first round on 23 April puts Emmanuel Macron ahead, the spread falls sharply the next day.",
+      "spread_bp_approx": {"FR": 50},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, 2017 French presidential election", "url": "https://en.wikipedia.org/wiki/2017_French_presidential_election"}
+      ]
+    },
+    {
+      "id": "2018-05-italy-government-crisis",
+      "date": "2018-05-29",
+      "countries": ["IT"],
+      "category": "political",
+      "importance": 3,
+      "title": "Italy: Lega-M5S, euro exit fears",
+      "description": "After the populist coalition contract and President Mattarella's veto of a eurosceptic finance minister, markets price redenomination risk. Italian 2-year yields jump by about 180bp intraday on 29 May, one of the largest daily moves on record; BTP-Bund reaches about 300bp.",
+      "spread_bp_approx": {"IT": 300},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, 2018 Italian government formation", "url": "https://en.wikipedia.org/wiki/2018_Italian_government_formation"}
+      ]
+    },
+    {
+      "id": "2018-06-spain-no-confidence",
+      "date": "2018-06-01",
+      "countries": ["ES"],
+      "category": "political",
+      "importance": 1,
+      "title": "Rajoy ousted, Sánchez takes over",
+      "description": "Mariano Rajoy loses a no-confidence vote after a corruption ruling, and Pedro Sánchez becomes prime minister. Limited market impact, a sign of how far Spain had decoupled from Italy.",
+      "spread_bp_approx": {"ES": 120},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, 2018 vote of no confidence in the government of Mariano Rajoy", "url": "https://en.wikipedia.org/wiki/2018_vote_of_no_confidence_in_the_government_of_Mariano_Rajoy"}
+      ]
+    },
+    {
+      "id": "2018-09-italy-deficit-target",
+      "date": "2018-09-27",
+      "countries": ["IT"],
+      "category": "fiscal",
+      "importance": 2,
+      "title": "Italy sets 2.4% deficit target",
+      "description": "The Conte government targets a 2.4% of GDP deficit for three years, well above previous commitments. The spread widens by around 30bp the next day and opens a standoff with Brussels.",
+      "spread_bp_approx": {"IT": 270},
+      "confidence": "medium",
+      "sources": [
+        {"label": "CNBC, 23 October 2018 (context on the 2.4% target)", "url": "https://www.cnbc.com/2018/10/23/eu-rejects-italys-budget-plan-for-2019.html"}
+      ]
+    },
+    {
+      "id": "2018-10-commission-rejects-budget",
+      "date": "2018-10-23",
+      "countries": ["IT"],
+      "category": "fiscal",
+      "importance": 3,
+      "title": "EU rejects Italy's budget",
+      "description": "For the first time, the European Commission rejects a member state's draft budgetary plan. BTP-Bund trades above 300bp from mid-October to November; Moody's cuts Italy to Baa3 on 19 October.",
+      "spread_bp_approx": {"IT": 320},
+      "confidence": "medium",
+      "sources": [
+        {"label": "CNBC, 23 October 2018", "url": "https://www.cnbc.com/2018/10/23/eu-rejects-italys-budget-plan-for-2019.html"}
+      ]
+    },
+    {
+      "id": "2018-12-italy-budget-deal",
+      "date": "2018-12-19",
+      "countries": ["IT"],
+      "category": "fiscal",
+      "importance": 2,
+      "title": "Italy-EU budget deal at 2.04%",
+      "description": "Rome cuts its 2019 deficit target to 2.04% of GDP and the Commission drops the excessive deficit procedure. The spread falls back towards 250bp.",
+      "spread_bp_approx": {"IT": 260},
+      "confidence": "medium",
+      "sources": [
+        {"label": "CNBC, 19 December 2018", "url": "https://www.cnbc.com/2018/12/19/italy-and-eu-reach-budget-deal.html"}
+      ]
+    },
+    {
+      "id": "2019-09-conte-two",
+      "date": "2019-09-05",
+      "countries": ["IT"],
+      "category": "political",
+      "importance": 1,
+      "title": "Conte II replaces Lega coalition",
+      "description": "Salvini's attempt to force an early election in August backfires; a PD-M5S government takes office. With ECB easing expectations, BTP-Bund falls to its lowest level since 2018.",
+      "spread_bp_approx": {"IT": 150},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, Second Conte government", "url": "https://en.wikipedia.org/wiki/Conte_II_Cabinet"}
+      ]
+    },
+    {
+      "id": "2020-03-lagarde-not-here",
+      "date": "2020-03-12",
+      "countries": ["IT"],
+      "category": "ecb",
+      "importance": 3,
+      "title": "Lagarde: \"not here to close spreads\"",
+      "description": "As Covid-19 hits Italy first, Christine Lagarde says the ECB is not there to close spreads. BTP-Bund widens by about 60bp in a day, the largest daily jump since 2011.",
+      "spread_bp_approx": {"IT": 260},
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB press conference, 12 March 2020", "url": "https://www.ecb.europa.eu/press/pressconf/2020/html/ecb.is200312~f857a21b6c.en.html"}
+      ]
+    },
+    {
+      "id": "2020-03-pepp",
+      "date": "2020-03-18",
+      "countries": ["EA"],
+      "category": "ecb",
+      "importance": 3,
+      "title": "ECB launches PEPP",
+      "description": "At an evening emergency meeting the ECB announces the EUR 750bn Pandemic Emergency Purchase Programme, with flexibility to deviate from the capital key across countries. Spreads peak around this date and compress through 2020.",
+      "spread_bp_approx": {"IT": 280, "ES": 150, "FR": 65},
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB press release, 18 March 2020", "url": "https://www.ecb.europa.eu/press/pr/date/2020/html/ecb.pr200318_1~3949d6f266.en.html"}
+      ]
+    },
+    {
+      "id": "2020-07-ngeu",
+      "date": "2020-07-21",
+      "countries": ["EA"],
+      "category": "fiscal",
+      "importance": 2,
+      "title": "EU agrees Next Generation EU",
+      "description": "The European Council agrees a EUR 750bn recovery fund financed by joint EU borrowing, with Italy and Spain the largest recipients. Seen as a step towards fiscal risk sharing, it supports periphery spreads.",
+      "spread_bp_approx": {"IT": 160, "ES": 85},
+      "confidence": "high",
+      "sources": [
+        {"label": "European Council conclusions, 21 July 2020", "url": "https://www.consilium.europa.eu/en/press/press-releases/2020/07/21/european-council-conclusions-17-21-july-2020/"}
+      ]
+    },
+    {
+      "id": "2021-02-draghi-government",
+      "date": "2021-02-13",
+      "countries": ["IT"],
+      "category": "political",
+      "importance": 2,
+      "title": "Draghi government sworn in",
+      "description": "Former ECB president Mario Draghi forms a national unity government. With PEPP purchases ongoing, BTP-Bund trades near 90-100bp, its lowest since 2015.",
+      "spread_bp_approx": {"IT": 95},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, Draghi government", "url": "https://en.wikipedia.org/wiki/Draghi_Cabinet"}
+      ]
+    },
+    {
+      "id": "2022-06-ecb-emergency-meeting",
+      "date": "2022-06-15",
+      "countries": ["IT", "ES"],
+      "category": "ecb",
+      "importance": 3,
+      "title": "ECB emergency meeting on fragmentation",
+      "description": "Days after signalling rate hikes and the end of net asset purchases, the ECB holds an ad hoc meeting as BTP-Bund breaks 240bp and Italian 10y yields top 4%. It announces flexible PEPP reinvestments and tasks staff with a new anti-fragmentation instrument.",
+      "spread_bp_approx": {"IT": 240, "ES": 130},
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB statement, 15 June 2022", "url": "https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.pr220615~2aa3900e0a.en.html"}
+      ]
+    },
+    {
+      "id": "2022-07-tpi-draghi-resigns",
+      "date": "2022-07-21",
+      "countries": ["IT", "EA"],
+      "category": "ecb",
+      "importance": 3,
+      "title": "TPI created, Draghi resigns",
+      "description": "On the same day the ECB hikes by 50bp, its first hike since 2011, and creates the Transmission Protection Instrument, while Mario Draghi resigns as prime minister. Italy heads to a snap election on 25 September, won by Giorgia Meloni's right-wing coalition.",
+      "spread_bp_approx": {"IT": 240},
+      "confidence": "high",
+      "sources": [
+        {"label": "ECB press release on the TPI, 21 July 2022", "url": "https://www.ecb.europa.eu/press/pr/date/2022/html/ecb.pr220721~973e6e7273.en.html"}
+      ]
+    },
+    {
+      "id": "2022-10-italy-post-election-peak",
+      "date": "2022-10-03",
+      "end_date": "2022-10-31",
+      "countries": ["IT"],
+      "category": "market",
+      "importance": 2,
+      "title": "BTP-Bund near 250bp after election",
+      "description": "With the ECB hiking aggressively and the UK gilt crisis in the background, BTP-Bund peaks around 240-250bp in early October 2022 before the Meloni government signals fiscal continuity.",
+      "spread_bp_approx": {"IT": 245},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Il Sole 24 Ore (cites 240bp in October 2022)", "url": "https://en.ilsole24ore.com/art/spread-knocks-down-wall-60-points-one-year-and-halved-AIjehct"}
+      ]
+    },
+    {
+      "id": "2024-06-france-dissolution",
+      "date": "2024-06-09",
+      "end_date": "2024-07-07",
+      "countries": ["FR"],
+      "category": "political",
+      "importance": 3,
+      "title": "Macron dissolves the Assembly",
+      "description": "After the European election, President Macron calls a snap legislative election. The OAT-Bund spread jumps from below 50bp to about 80bp within a week, its widest since 2017. The 7 July second round produces a hung parliament with no majority.",
+      "spread_bp_approx": {"FR": 80},
+      "confidence": "high",
+      "sources": [
+        {"label": "Wikipedia, 2024 French legislative election", "url": "https://en.wikipedia.org/wiki/2024_French_legislative_election"},
+        {"label": "ABN AMRO, France: more than fundamentals priced in (regime shift since June 2024)", "url": "https://www.abnamro.com/research/en/our-research/rates-strategist-france-more-than-fundamentals-priced-in"}
+      ]
+    },
+    {
+      "id": "2024-12-barnier-censured",
+      "date": "2024-12-04",
+      "countries": ["FR"],
+      "category": "political",
+      "importance": 3,
+      "title": "Barnier government censured",
+      "description": "Michel Barnier's government falls on a censure motion over its 2025 social security budget, the first successful one since 1962. The spread had touched about 90bp in late November; the 2025 budget is left unpassed and a special law rolls over the 2024 one.",
+      "spread_bp_approx": {"FR": 85},
+      "confidence": "high",
+      "sources": [
+        {"label": "Wikipedia, Barnier government", "url": "https://en.wikipedia.org/wiki/Barnier_government"}
+      ]
+    },
+    {
+      "id": "2024-12-moodys-france",
+      "date": "2024-12-13",
+      "countries": ["FR"],
+      "category": "rating",
+      "importance": 2,
+      "title": "Moody's cuts France to Aa3",
+      "description": "Moody's downgrades France from Aa2 to Aa3 in an unscheduled action late on the day François Bayrou is appointed prime minister, citing political fragmentation and weaker public finances.",
+      "spread_bp_approx": {"FR": 80},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Tech Times (Moody's Aa2 to Aa3, December 2024)", "url": "https://www.techtimes.com/articles/328349/20260930/french-borrowing-costs-cross-2012-threshold-54-billion-budget-vote-nears.htm"}
+      ]
+    },
+    {
+      "id": "2025-02-france-2025-budget",
+      "date": "2025-02-05",
+      "countries": ["FR"],
+      "category": "fiscal",
+      "importance": 1,
+      "title": "France passes 2025 budget",
+      "description": "Bayrou uses article 49.3 and survives the censure motions, with Socialist abstention; the 2025 budget is adopted the next day. The spread eases back towards 70-75bp.",
+      "spread_bp_approx": {"FR": 75},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Wikipedia, Bayrou government", "url": "https://en.wikipedia.org/wiki/Bayrou_government"}
+      ]
+    },
+    {
+      "id": "2025-09-bayrou-falls",
+      "date": "2025-09-08",
+      "countries": ["FR", "IT"],
+      "category": "political",
+      "importance": 3,
+      "title": "Bayrou loses confidence vote",
+      "description": "François Bayrou loses the confidence vote he called on his EUR 44bn savings plan (194 for, 364 against). French 10-year yields converge with Italy's for the first time in the euro era, a symbolic reversal of the 2011 hierarchy. Fitch cuts France to A+ on 12 September.",
+      "spread_bp_approx": {"FR": 80, "IT": 80},
+      "confidence": "high",
+      "sources": [
+        {"label": "Wikipedia, Bayrou government", "url": "https://en.wikipedia.org/wiki/Bayrou_government"},
+        {"label": "Wikipedia, Second Lecornu government (timeline)", "url": "https://en.wikipedia.org/wiki/Second_Lecornu_government"}
+      ]
+    },
+    {
+      "id": "2025-10-lecornu-resigns",
+      "date": "2025-10-06",
+      "countries": ["FR"],
+      "category": "political",
+      "importance": 2,
+      "title": "Lecornu I resigns after 14 hours",
+      "description": "Sébastien Lecornu resigns hours after naming his cabinet, before being reappointed on 10 October. S&P cuts France to A+ in an unscheduled action on 17 October and Moody's moves its Aa3 outlook to negative on 24 October.",
+      "spread_bp_approx": {"FR": 85},
+      "confidence": "high",
+      "sources": [
+        {"label": "Wikipedia, Second Lecornu government", "url": "https://en.wikipedia.org/wiki/Second_Lecornu_government"},
+        {"label": "Euronews, 16 October 2025", "url": "https://www.euronews.com/2025/10/16/french-government-on-the-brink-of-collapse-as-pm-lecornu-faces-two-no-confidence-votes"}
+      ]
+    },
+    {
+      "id": "2026-01-btp-bund-low",
+      "date": "2026-01-15",
+      "countries": ["IT"],
+      "category": "market",
+      "importance": 2,
+      "title": "BTP-Bund near 60bp",
+      "description": "After a string of rating upgrades in 2025 and a stable government, BTP-Bund falls to about 60bp, half its level a year earlier and far below France's risk premium a few months before.",
+      "spread_bp_approx": {"IT": 60},
+      "confidence": "high",
+      "sources": [
+        {"label": "Il Sole 24 Ore, 15 January 2026", "url": "https://en.ilsole24ore.com/art/spread-knocks-down-wall-60-points-one-year-and-halved-AIjehct"}
+      ]
+    },
+    {
+      "id": "2026-02-france-2026-budget",
+      "date": "2026-02-02",
+      "countries": ["FR"],
+      "category": "fiscal",
+      "importance": 2,
+      "title": "France adopts 2026 budget",
+      "description": "After several uses of article 49.3, the Lecornu government survives two final censure motions and the 2026 budget is adopted, with a deficit target relaxed to 5% of GDP. The OAT-Bund spread is back near 55-60bp.",
+      "spread_bp_approx": {"FR": 58},
+      "confidence": "high",
+      "sources": [
+        {"label": "Al Jazeera, 2 February 2026", "url": "https://www.aljazeera.com/news/2026/2/2/france-adopts-2026-budget-after-two-no-confidence-votes-fail"},
+        {"label": "Tech Times, 30 September 2026 (spread near 55bp at start of 2026)", "url": "https://www.techtimes.com/articles/328349/20260930/french-borrowing-costs-cross-2012-threshold-54-billion-budget-vote-nears.htm"}
+      ]
+    },
+    {
+      "id": "2026-09-ecb-hike",
+      "date": "2026-09-10",
+      "countries": ["EA"],
+      "category": "ecb",
+      "importance": 2,
+      "title": "ECB resumes hiking",
+      "description": "Facing higher energy prices and inflation, the ECB raises its key rates by 25bp. Global yields rise, with the 10-year Bund at its highest since 2009, exposing high-deficit sovereigns.",
+      "spread_bp_approx": {"FR": 85},
+      "confidence": "medium",
+      "sources": [
+        {"label": "iFRAP, Peur sur la dette négociable française ?, 5 October 2026", "url": "https://www.ifrap.org/budget-et-fiscalite/peur-sur-la-dette-negociable-francaise"}
+      ]
+    },
+    {
+      "id": "2026-10-france-2027-budget",
+      "date": "2026-10-01",
+      "countries": ["FR"],
+      "category": "fiscal",
+      "importance": 3,
+      "title": "France 2027 budget, spread above 150bp",
+      "description": "The 2027 budget is presented with a EUR 54bn effort, after the deficit target for 2026 slipped to 5.4% of GDP and the debt agency announced EUR 340bn of 2027 issuance. The OAT-Bund spread, around 70bp in June, breaks 100bp in late September and reaches about 158bp on 2 October; the OAT records its worst quarter since the euro's creation.",
+      "spread_bp_approx": {"FR": 158},
+      "confidence": "high",
+      "sources": [
+        {"label": "Boursier.com via Fortuneo, 2 October 2026", "url": "https://bourse.fortuneo.fr/actualites/taux-l-oat-flirte-a-nouveau-avec-les-5-le-spread-au-plus-haut-depuis-2011-7925906"},
+        {"label": "FIRSTonline, 30 September 2026", "url": "https://www.firstonline.info/en/francia-alla-vigilia-della-manovra-lo-spread-oat-bund-sale-oltre-120-punti-base-il-massimo-dal-2012-ma-il-fardello-dei-rendimenti-pesa-ovunque/"}
+      ]
+    },
+    {
+      "id": "2026-10-spain-snap-election-called",
+      "date": "2026-10-05",
+      "countries": ["ES"],
+      "category": "political",
+      "importance": 1,
+      "title": "Sánchez calls snap election",
+      "description": "Pedro Sánchez calls an early general election for 29 November after his housing decrees are struck down in parliament. Bonos-Bund widens to around 65bp, near a one-year high but far from French levels.",
+      "spread_bp_approx": {"ES": 65},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Khaleej Times, 5 October 2026", "url": "https://www.khaleejtimes.com/europe/spain-pm-pedro-sanchez-early-elections-november-29-2026"},
+        {"label": "Funds Society, November 2026", "url": "https://www.fundssociety.com/en/news/markets/four-reflections-on-the-snap-election-and-spanish-debt/"}
+      ]
+    },
+    {
+      "id": "2026-10-oat-above-5pct",
+      "date": "2026-10-22",
+      "countries": ["FR"],
+      "category": "market",
+      "importance": 3,
+      "title": "OAT 10y above 5%, spread near 175bp",
+      "description": "The French 10-year yield trades above 5% intraday on 21 October for the first time since 2002, and the OAT-Bund spread peaks around 175bp the next day, its widest since late 2011, with France yielding more than Italy and Greece. Moody's affirms Aa3 with a negative outlook on 23 October.",
+      "spread_bp_approx": {"FR": 175, "IT": 125},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Saxo, 22 October 2026", "url": "https://www.home.saxo/fr-fr/content/articles/macro/oat-10y-22102026"},
+        {"label": "CrossVol Research, 25 October 2026", "url": "https://newsletter.crossvolresearch.com/p/france-bond-crisis-oat-bund-spread-october-2026"}
+      ]
+    },
+    {
+      "id": "2026-11-sp-outlook-negative",
+      "date": "2026-11-27",
+      "countries": ["FR"],
+      "category": "rating",
+      "importance": 2,
+      "title": "S&P moves France outlook to negative",
+      "description": "S&P affirms France at A+ but moves the outlook to negative, citing budget risks, political gridlock and a technical recession in Q2-Q3 2026. The spread has eased from its October peak but remains near 140-155bp.",
+      "spread_bp_approx": {"FR": 145},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Il Sole 24 Ore, 29 November 2026", "url": "https://en.ilsole24ore.com/art/france-recession-and-instability-sp-issues-negative-outlook-AJ7KEqVC"},
+        {"label": "Idéal Investisseur, daily OAT-Bund table Nov-Dec 2026", "url": "https://www.ideal-investisseur.fr/en/markets/oat-bund-spread.html"}
+      ]
+    },
+    {
+      "id": "2026-11-spain-election",
+      "date": "2026-11-29",
+      "countries": ["ES"],
+      "category": "political",
+      "importance": 2,
+      "title": "Spain swings right",
+      "description": "The People's Party wins the snap election and Vox becomes kingmaker; Sánchez concedes. Spanish equities rally the next day and Bonos-Bund stays contained, in contrast with France.",
+      "spread_bp_approx": {"ES": 65},
+      "confidence": "medium",
+      "sources": [
+        {"label": "Euronews, 30 November 2026", "url": "https://www.euronews.com/2026/11/30/spains-benchmark-stock-index-rises-as-right-wing-parties-win-election-majority"},
+        {"label": "Al Jazeera, 30 November 2026", "url": "https://www.aljazeera.com/news/2026/11/30/spain-swings-right-as-vox-comes-within-reach-of-power"}
+      ]
+    },
+    {
+      "id": "2026-12-lecornu-survives-censure",
+      "date": "2026-12-11",
+      "countries": ["FR"],
+      "category": "political",
+      "importance": 2,
+      "title": "Lecornu survives 2027 budget censure",
+      "description": "Two censure motions on the 2027 social security budget fail as the Rassemblement national declines to vote them; Lecornu immediately triggers article 49.3 again on the revenue sections. The spread has retraced to about 125-135bp, still double its level at the start of the year.",
+      "spread_bp_approx": {"FR": 130},
+      "confidence": "high",
+      "sources": [
+        {"label": "Toute l'Europe, 11 December 2026", "url": "https://www.touteleurope.eu/economie-et-social/budget-2027-de-la-securite-sociale-un-49-3-declenche-sur-la-partie-recettes-apres-le-rejet-de-deux-motions-de-censure-des-partis-de-gauche-qui-retentent-le-coup/"},
+        {"label": "Le Temps", "url": "https://www.letemps.ch/en/world/france/lecornu-government-survives-no-confidence-votes-thanks-to-the-temporary-goodwill-of-the-national-rally"}
+      ]
+    }
+  ]
+}
