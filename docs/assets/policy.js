@@ -79,7 +79,7 @@
       out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${color(k)}"></i>${SHORT[k]}</div>
         <div class="val">${levelText(k)}</div>
         <div class="chg">${mv ? `<span>Last move ${fmtBp(mv.bp)}, ${fmtDate(mv.date, { month: "short", year: "numeric" })}</span>` : ""}</div>
-        <div class="note">${nx ? `Next decision ${fmtDate(nx.date, { day: "numeric", month: "short" })}` : ""}${priced != null ? ` · 12m priced ${fmtBp(priced)}` : ""}</div></div>`);
+        <div class="note">${nx ? `Next decision ${fmtDate(nx.date, { day: "numeric", month: "short" })}` : ""}${priced != null ? `; 12m priced ${fmtBp(priced)}` : ""}</div></div>`);
     }
     $("#pol-tiles").innerHTML = out.join("");
     const obs = BANKS.filter((k) => P[k]).map((k) => P[k].series[P[k].headline].last_obs).sort();
@@ -374,7 +374,7 @@
     if (!o) return;
     o.innerHTML = other.length ? `<div class="table-wrap"><table class="data cal-other"><thead><tr><th>Central bank</th><th>2027 decisions</th></tr></thead><tbody>${other.map((b) => {
       const nx = nextOf(b);
-      return `<tr><th>${esc(b.name)}<span class="c">${esc(b.tz)} · <a href="${esc(b.source_url)}">calendar</a></span></th><td><div class="dates">${b.meetings.map((m) =>
+      return `<tr><th>${esc(b.name)}<span class="c">${esc(b.tz)}, <a href="${esc(b.source_url)}">calendar</a></span></th><td><div class="dates">${b.meetings.map((m) =>
         `<span class="d${m.projections ? " proj" : ""}${m.date === nx ? " nx" : ""}${m.date < today ? " past" : ""}" title="${m.projections ? "With projections or a policy report" : ""}">${fmtDate(m.date, { day: "numeric", month: "short" })}</span>`).join("")}</div><span class="c">${esc(b.source_note)}</span></td></tr>`;
     }).join("")}</tbody></table></div><p class="chart-foot">Bold: with new projections or a monetary policy report. Outlined: next decision. ${esc(meet.not_listed || "")}</p>` : "";
   }

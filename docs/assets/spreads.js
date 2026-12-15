@@ -210,7 +210,7 @@
   function episodes() {
     const rows = E.slice().reverse().map((e) => `<tr id="ep-${esc(e.id)}"><td>${fmtDate(e.date)}${e.end_date ? " to " + fmtDate(e.end_date) : ""}</td>
       <td style="text-align:left;white-space:normal"><b>${e.importance === 3 ? `<span class="epn">${e.n}</span> ` : ""}${esc(e.title)}</b><br><span style="color:var(--text-2)">${esc(e.description)}</span>
-      <br><span style="font-size:12px">${(e.sources || []).map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(" · ")}</span></td>
+      <br><span style="font-size:12px">${(e.sources || []).map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(", ")}</span></td>
       <td>${e.countries.join(", ")}</td><td>${esc(e.category)}</td></tr>`).join("");
     $("#episodes").innerHTML = `<table class="data"><thead><tr><th>Date</th><th style="text-align:left">Episode</th><th>Spreads</th><th>Type</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
