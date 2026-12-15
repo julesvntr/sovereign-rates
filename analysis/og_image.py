@@ -1,6 +1,6 @@
 """Social preview card (docs/og.png, 1200x630) drawn from the latest curves in docs/data/summary.json.
 
-Shows the three latest curves on one maturity axis and the 10-year level of each, so a link shared on
+Shows the latest US, German, UK and Japanese curves on one maturity axis and the 10-year level of each, so a link shared on
 LinkedIn carries the current picture. Falls back to the default font if the web fonts cannot be read.
 """
 import json
@@ -61,7 +61,7 @@ def draw(summary):
     y = 214
     for c in curves:
         col = COLORS.get(c["id"], TEXT)
-        d.rounded_rectangle((820, y, 1136, y + 76), radius=14, outline=GRID, width=2)
+        d.line((820, y, 1136, y), fill=GRID, width=2)
         d.ellipse((842, y + 16, 856, y + 30), fill=col)
         d.text((868, y + 10), c["name"], font=small, fill=TEXT2)
         ten = c["ten_year"]["value"]
