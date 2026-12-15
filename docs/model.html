@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://julesvntr.github.io/sovereign-rates/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Latest US Treasury and euro area government yield curves with their 10-year levels">
+<meta property="og:image:alt" content="Latest US, German, UK and Japanese government yield curves with their 10-year levels">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Jules Ventre">
 <meta name="theme-color" content="#0b101a" media="(prefers-color-scheme: dark)">
@@ -133,7 +133,7 @@
   <section class="block" id="method">
     <div class="wrap"><div class="prose">
       <h2 style="margin-top:0">What the result says</h2>
-      <p>Written after the first run (13 December 2026), against the criteria fixed beforehand. The model is a description, not a timing tool. At the pre-registered 3-month horizon the gap to fair value forecasts worse than "no change" in both test periods, Clark-West does not reject, and trading the gap loses to simply holding the spread for its carry. The only positive number in the forecast table, the 6-month horizon of split A, is not the pre-registered test and does not survive split B: it is reported, not claimed.</p>
+      <p>Written after the first run (13 December 2026), against the criteria fixed beforehand. The model is a description, not a timing tool. At the pre-registered 3-month horizon the gap to fair value forecasts worse than "no change" in both test periods, Clark-West does not reject, and trading the gap loses to holding the spread for its carry. The only positive number in the forecast table, the 6-month horizon of split A, is not the pre-registered test and does not survive split B: it is reported, not claimed.</p>
       <p>The level fit is real but must be read with care. The euro area CISS and political uncertainty come out with the expected sign. Expected debt, the primary balance and the Eurosystem share come out with the opposite sign: after 2012 Italy's expected debt gap rose while the spread fell, because the ECB (OMT, then QE) compressed it, and the ECB bought more Italian debt precisely when spreads rose. With debt and ECB holdings rising together (variance inflation factors near 6), the fiscal block and the ECB block cannot be separated in this sample. The regime dummies carry much of the fit. This is the "wake-up call" literature in one table: fundamentals are priced, but their price depends on the regime and on the central bank.</p>
       <p>The sentence to keep: fundamentals give an anchor, not a timing signal.</p>
       <h2>Method</h2>
@@ -141,10 +141,10 @@
       <p>Two uses are kept apart. Descriptive: which part of the level of the spread lines up with fundamentals, and when it departs from them. Predictive: does that gap announce the next move better than a random walk? Only the second is a test. A null result is a result, and the pre-registration said in advance what would count as success.</p>
       <h3>Variables</h3>
       <ul>
-        <li><b>Expected fiscal position.</b> Debt and primary balance in % of GDP, Italy minus Germany, year-ahead forecasts from each Commission forecast vintage (AMECO archive, spring and autumn since 2011). A vintage is used from the month after its release and held until the next one: no interpolation, which would use the next vintage. Forecasts rather than outcomes limit reverse causality (a wider spread raises interest costs and the deficit).</li>
-        <li><b>Political uncertainty.</b> The newspaper-based Economic Policy Uncertainty index for Italy (Baker, Bloom and Davis), in logs, lagged one month.</li>
-        <li><b>Global risk.</b> The ECB's new Composite Indicator of Systemic Stress for the euro area, monthly average. The VIX and corporate spread indices are not used: their licences forbid republication.</li>
-        <li><b>ECB.</b> Cumulative PSPP and PEPP net purchases of Italian public securities over Italian debt (debt taken with its publication lag), and dummies for the SMP period and the OMT and TPI regimes, at their announcement dates only.</li>
+        <li><b>Expected fiscal position:</b> Debt and primary balance in % of GDP, Italy minus Germany, year-ahead forecasts from each Commission forecast vintage (AMECO archive, spring and autumn since 2011). A vintage is used from the month after its release and held until the next one: no interpolation, which would use the next vintage. Forecasts rather than outcomes limit reverse causality (a wider spread raises interest costs and the deficit).</li>
+        <li><b>Political uncertainty:</b> The newspaper-based Economic Policy Uncertainty index for Italy (Baker, Bloom and Davis), in logs, lagged one month.</li>
+        <li><b>Global risk:</b> The ECB's new Composite Indicator of Systemic Stress for the euro area, monthly average. The VIX and corporate spread indices are not used: their licences forbid republication.</li>
+        <li><b>ECB:</b> Cumulative PSPP and PEPP net purchases of Italian public securities over Italian debt (debt taken with its publication lag), and dummies for the SMP period and the OMT and TPI regimes, at their announcement dates only.</li>
       </ul>
       <h3>Estimation</h3>
       <p>Dynamic OLS (Stock and Watson 1993) with two leads and lags of the differenced regressors, Newey-West standard errors. Unit-root, KPSS and Engle-Granger tests, an error-correction model, Bai-Perron break dates and variance inflation factors are reported whatever they say.</p>
