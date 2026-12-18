@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-12-17T03:38:19+00:00",
+ "generated_at": "2026-12-18T02:48:04+00:00",
  "measures": [
   {
    "key": "us_real_10y",
    "label": "US 10Y real yield (TIPS)",
    "note": "Treasury real par yield",
-   "date": "2026-12-16",
-   "value": 2.81,
+   "date": "2026-12-17",
+   "value": 2.86,
    "changes_bp": {
-    "1d": 4.0,
-    "1m": -11.0,
-    "1y": 89.0
+    "1d": 5.0,
+    "1m": -3.0,
+    "1y": 94.0
    },
-   "percentile": 99.0,
+   "percentile": 99.1,
    "min": -1.19,
    "max": 3.15,
    "since": "2008-01-02"
@@ -21,14 +21,14 @@
    "key": "us_be_10y",
    "label": "US 10Y breakeven",
    "note": "Nominal minus TIPS, CPI-U",
-   "date": "2026-12-16",
-   "value": 2.09,
+   "date": "2026-12-17",
+   "value": 2.13,
    "changes_bp": {
-    "1d": 2.0,
-    "1m": -11.0,
-    "1y": -14.0
+    "1d": 4.0,
+    "1m": -8.0,
+    "1y": -11.0
    },
-   "percentile": 42.6,
+   "percentile": 47.4,
    "min": 0.04,
    "max": 3.02,
    "since": "2008-01-02"
@@ -37,14 +37,14 @@
    "key": "us_be_5y5y",
    "label": "US 5y5y forward breakeven",
    "note": "2 x 10Y minus 5Y, par approximation",
-   "date": "2026-12-16",
-   "value": 2.11,
+   "date": "2026-12-17",
+   "value": 2.15,
    "changes_bp": {
-    "1d": 0.0,
-    "1m": -4.0,
-    "1y": -10.0
+    "1d": 4.0,
+    "1m": -1.0,
+    "1y": -7.0
    },
-   "percentile": 32.1,
+   "percentile": 37.2,
    "min": 0.43,
    "max": 3.02,
    "since": "2008-01-02"
@@ -69,14 +69,14 @@
    "key": "us_acm_tp_10y",
    "label": "US 10Y term premium (ACM)",
    "note": "NY Fed model, since 1990",
-   "date": "2026-12-15",
-   "value": 0.545,
+   "date": "2026-12-16",
+   "value": 0.608,
    "changes_bp": {
-    "1d": 0.8,
-    "1m": -17.7,
-    "1y": -22.4
+    "1d": 6.3,
+    "1m": -12.5,
+    "1y": -14.0
    },
-   "percentile": 35.8,
+   "percentile": 37.4,
    "min": -1.666,
    "max": 4.201,
    "since": "1990-01-02"
@@ -101,14 +101,14 @@
    "key": "uk_real_10y",
    "label": "UK 10Y real yield",
    "note": "Index-linked gilts, zero-coupon",
-   "date": "2026-12-14",
-   "value": 1.977,
+   "date": "2026-12-15",
+   "value": 1.945,
    "changes_bp": {
-    "1d": 1.2,
-    "1m": -13.6,
-    "1y": 37.8
+    "1d": -3.3,
+    "1m": -16.9,
+    "1y": 37.0
    },
-   "percentile": 98.2,
+   "percentile": 97.9,
    "min": -3.42,
    "max": 2.805,
    "since": "2008-01-02"
@@ -117,14 +117,14 @@
    "key": "uk_ii_10y",
    "label": "UK 10Y implied inflation",
    "note": "RPI, not CPI",
-   "date": "2026-12-14",
-   "value": 3.032,
+   "date": "2026-12-15",
+   "value": 3.031,
    "changes_bp": {
-    "1d": -2.3,
-    "1m": -17.7,
-    "1y": 3.1
+    "1d": -0.1,
+    "1m": -17.8,
+    "1y": 3.4
    },
-   "percentile": 29.9,
+   "percentile": 29.8,
    "min": 1.18,
    "max": 4.522,
    "since": "2008-01-02"
@@ -133,14 +133,14 @@
    "key": "uk_ii_5y5y",
    "label": "UK 5y5y implied RPI inflation",
    "note": "2 x 10Y minus 5Y, zero-coupon",
-   "date": "2026-12-14",
-   "value": 2.902,
+   "date": "2026-12-15",
+   "value": 2.91,
    "changes_bp": {
-    "1d": -1.7,
-    "1m": -7.4,
-    "1y": -14.4
+    "1d": 0.9,
+    "1m": -6.5,
+    "1y": -12.6
    },
-   "percentile": 6.7,
+   "percentile": 7.0,
    "min": 2.41,
    "max": 4.231,
    "since": "2008-01-02"
@@ -149,37 +149,37 @@
  "splits": [
   {
    "key": "us_10y_inflation",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "total": [
     "US 10Y nominal par yield",
-    4.9
+    4.99
    ],
    "parts": [
     [
      "Real yield (TIPS)",
-     2.81
+     2.86
     ],
     [
      "Breakeven inflation",
-     2.09
+     2.13
     ]
    ]
   },
   {
    "key": "us_10y_acm",
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "total": [
     "US 10Y fitted zero-coupon yield (ACM)",
-    4.849
+    4.921
    ],
    "parts": [
     [
      "Expected short rates (risk-neutral yield)",
-     4.304
+     4.313
     ],
     [
      "Term premium",
-     0.545
+     0.608
     ]
    ]
   }
@@ -219,16 +219,16 @@
   }
  ],
  "latest": {
-  "us_real": "2026-12-16",
+  "us_real": "2026-12-17",
   "us_gsw_breakeven": "2026-12-11",
   "us_gsw_be5f5": "2026-12-11",
-  "us_acm_tp": "2026-12-15",
-  "us_acm_rny": "2026-12-15",
+  "us_acm_tp": "2026-12-16",
+  "us_acm_rny": "2026-12-16",
   "us_kw_tp": "2026-12-11",
-  "uk_nominal_zc": "2026-12-14",
-  "uk_real_zc": "2026-12-14",
-  "uk_implied_inflation": "2026-12-14",
-  "us": "2026-12-16",
-  "us_breakeven": "2026-12-16"
+  "uk_nominal_zc": "2026-12-15",
+  "uk_real_zc": "2026-12-15",
+  "uk_implied_inflation": "2026-12-15",
+  "us": "2026-12-17",
+  "us_breakeven": "2026-12-17"
  }
 }
