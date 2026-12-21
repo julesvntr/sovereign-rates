@@ -24,7 +24,8 @@ def font(name, size, weight=None):
         f = ImageFont.truetype(str(FONTS / name), size)
         if weight:
             try:
-                f.set_variation_by_axes([weight])
+                axes = f.get_variation_axes()
+                f.set_variation_by_axes([weight if a.get("name") in (b"Weight", "Weight") else a["default"] for a in axes])
             except Exception:
                 pass
         return f
@@ -40,7 +41,7 @@ def xpos(years, x0, x1):
 def draw(summary):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    title, body, small = font("source-serif-4-latin.woff2", 58, 620), font("inter-latin.woff2", 26, 500), font("inter-latin.woff2", 20, 500)
+    title, body, small = font("ibm-plex-serif-latin-600.woff2", 58), font("ibm-plex-sans-latin.woff2", 26, 500), font("ibm-plex-sans-latin.woff2", 20, 500)
     d.text((64, 52), "Sovereign Rates", font=title, fill=TEXT)
     d.text((66, 128), "Daily government yield curves from free official data", font=body, fill=TEXT2)
 
@@ -65,7 +66,7 @@ def draw(summary):
         d.ellipse((842, y + 16, 856, y + 30), fill=col)
         d.text((868, y + 10), c["name"], font=small, fill=TEXT2)
         ten = c["ten_year"]["value"]
-        d.text((842, y + 36), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("inter-latin.woff2", 30, 680), fill=TEXT)
+        d.text((842, y + 36), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("ibm-plex-sans-latin.woff2", 30, 680), fill=TEXT)
         y += 88
     d.text((820, 572), f"As of {max(c['date'] for c in curves)}", font=small, fill=TEXT2)
     return img
