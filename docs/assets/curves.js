@@ -57,7 +57,8 @@
 
   /* ---------- Head of the note: headline, key points, benchmark table ---------- */
   const RUN = { us: "UST", de: "Bund", uk: "Gilt", jp: "JGB", it: "BTP", es: "Bonos", ea_aaa: "EA AAA", ea_all: "EA all" };
-  const sgn = (v, d = 0) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+  const sgn = (v, d = 0) => { const r = +v.toFixed(d); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(d); };
+  const num = (v, d = 2) => { const r = +v.toFixed(d); return (r < 0 ? "−" : "") + Math.abs(r).toFixed(d); }; // typographic minus, no sign for positives
   const pt = (c, t, w = "1d") => { const k = c ? c.tenors.indexOf(t) : -1; return k < 0 ? null : { v: c.latest[k], chg: c.changes_bp[w] ? c.changes_bp[w][k] : null }; };
   const slopeOf = (c, a, b, w = "1d") => {
     const s = c && c.slopes && c.slopes[`${a}-${b}`];
@@ -87,10 +88,10 @@
     if (cross.it) points.push(`BTP-Bund 10y at ${cross.it.bp.toFixed(0)} bp on ${day(cross.it.date)}, the latest Italian publication${cross.es ? `; Bonos-Bund at ${cross.es.bp.toFixed(0)} bp on ${day(cross.es.date)}` : ""}.`);
     for (const id of ["us", "jp"]) {
       const c = by[id], t = c && c.ten_year, y = pt(c, "10Y", "1y");
-      if (t && y) points.push(`${RUN[id]} 10y ${sgn(y.chg)} bp over a year, at the ${t.percentile_since_start.toFixed(0)}th percentile of its range since 2008 (${t.min.toFixed(2)}% to ${t.max.toFixed(2)}%).`);
+      if (t && y) points.push(`${RUN[id]} 10y ${sgn(y.chg)} bp over a year, at the ${t.percentile_since_start.toFixed(0)}th percentile of its range since 2008 (${num(t.min)}% to ${num(t.max)}%).`);
     }
     $("#points").innerHTML = points.map((p) => `<li>${esc(p)}</li>`).join("");
-    const rows = ["us", "de", "uk", "jp", "it", "es"].filter((id) => by[id]).map((id) => { const p = pt(by[id], "10Y"); return p ? `<tr><td>${RUN[id]}</td><td>${p.v.toFixed(2)}</td><td>${p.chg == null ? "" : sgn(p.chg, 1)}</td><td class="d">${day(by[id].date)}</td></tr>` : ""; });
+    const rows = ["us", "de", "uk", "jp", "it", "es"].filter((id) => by[id]).map((id) => { const p = pt(by[id], "10Y"); return p ? `<tr><td>${RUN[id]}</td><td>${num(p.v)}</td><td>${p.chg == null ? "" : sgn(p.chg, 1)}</td><td class="d">${day(by[id].date)}</td></tr>` : ""; });
     $("#bench").innerHTML = `<thead><tr><th scope="col">Issuer</th><th scope="col">%</th><th scope="col">1d bp</th><th scope="col">as of</th></tr></thead><tbody>${rows.join("")}</tbody>`;
   }
 
@@ -224,7 +225,7 @@
     for (const id of ids) {
       const c = by[id];
       h += `<tr><th scope="row">${RUN[id]}</th>`;
-      for (const t of T) { const p = pt(c, t, win); h += p ? `<td>${p.v.toFixed(id === "us" || id === "de" ? 2 : 3)}</td><td class="chg">${p.chg == null ? "" : sgn(p.chg, 1)}</td>` : "<td>–</td><td></td>"; }
+      for (const t of T) { const p = pt(c, t, win); h += p ? `<td>${num(p.v, id === "us" || id === "de" ? 2 : 3)}</td><td class="chg">${p.chg == null ? "" : sgn(p.chg, 1)}</td>` : "<td>–</td><td></td>"; }
       const a = slopeOf(c, "2Y", "10Y", win), b = slopeOf(c, "5Y", "30Y", win);
       const sl = (s) => (s ? `${sgn(s.v)}${s.chg != null ? ` <span class="c" style="display:inline">${sgn(s.chg, 1)}</span>` : ""}` : "–");
       h += `<td>${sl(a)}</td><td>${sl(b)}</td><td>${cross[id] ? sgn(cross[id].bp) : "–"}</td><td class="d">${day(c.date)}</td></tr>`;
