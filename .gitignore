@@ -6,3 +6,4 @@ __pycache__/
 .ruff_cache/
 .venv/
 research/btp-bund/note/note.html
+.DS_Store
