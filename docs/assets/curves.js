@@ -1,4 +1,4 @@
-/* Home page: headline tiles, animated yield curve, latest-curve table and history chart.
+/* Home page: head of the note, animated yield curve, run table and history chart.
    Reads docs/data/curves/*.json and docs/data/summary.json. No library: plain SVG. */
 (function () {
   "use strict";
@@ -55,27 +55,43 @@
     return { i, date: c.dates[i], values: c.values[i], stale: daysBetween(c.dates[i], iso) > 5 };
   }
 
-  /* ---------- Tiles ---------- */
-  function tiles() {
-    const el = $("#tiles");
-    if (!summary) { el.innerHTML = ""; return; }
+  /* ---------- Head of the note: headline, key points, benchmark table ---------- */
+  const RUN = { us: "UST", de: "Bund", uk: "Gilt", jp: "JGB", it: "BTP", es: "Bonos", ea_aaa: "EA AAA", ea_all: "EA all" };
+  const sgn = (v, d = 0) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+  const pt = (c, t, w = "1d") => { const k = c ? c.tenors.indexOf(t) : -1; return k < 0 ? null : { v: c.latest[k], chg: c.changes_bp[w] ? c.changes_bp[w][k] : null }; };
+  const slopeOf = (c, a, b, w = "1d") => {
+    const s = c && c.slopes && c.slopes[`${a}-${b}`];
+    if (s) return { v: s.bp, chg: s.change ? s.change[w] : null };
+    const x = pt(c, a, w), y = pt(c, b, w);
+    return x && y ? { v: (y.v - x.v) * 100, chg: x.chg != null && y.chg != null ? y.chg - x.chg : null } : null;
+  };
+  // Name the move of a curve from the change of its short and long ends.
+  const shape = (s, l) => (s > 0 && l > 0 ? (s > l ? "bear flattening" : "bear steepening") : s < 0 && l < 0 ? (s < l ? "bull steepening" : "bull flattening") : "twist");
+  const day = (iso) => fmtDate(iso, { day: "numeric", month: "short" });
+
+  function note() {
+    if (!summary) return;
     const by = Object.fromEntries(summary.curves.map((c) => [c.id, c]));
-    const out = [];
-    const chg = (a, b) => `<span>1d ${fmtBp(a)}</span><span>1m ${fmtBp(b)}</span>`;
-    for (const id of ["us", "de", "uk", "jp"]) {
-      const c = by[id]; if (!c) continue;
-      const k = c.tenors.indexOf("10Y"); if (k < 0) continue;
-      out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${color(id)}"></i>${SHORT[id]} 10Y</div>
-        <div class="val">${c.latest[k].toFixed(2)}<small>%</small></div><div class="chg">${chg(c.changes_bp["1d"][k], c.changes_bp["1m"][k])}</div></div>`);
+    const cross = Object.fromEntries(summary.cross.filter((x) => x.b === "de").map((x) => [x.a, x]));
+    const us = by.us, de = by.de;
+    $("#by-date").textContent = `Data to ${fmtDate(us ? us.date : summary.curves.map((c) => c.date).sort().pop())}`;
+    const points = [];
+    if (us && de) {
+      const u = pt(us, "10Y"), d = pt(de, "10Y"), spr = (u.v - d.v) * 100, ch = u.chg - d.chg;
+      if (us.date === de.date) $("#headline").textContent = `UST 10y ${u.v.toFixed(2)}% (${sgn(u.chg, 1)} bp), Bund 10y ${d.v.toFixed(2)}% (${sgn(d.chg, 1)} bp): the Treasury-Bund spread ${ch < 0 ? "narrows to" : ch > 0 ? "widens to" : "holds at"} ${spr.toFixed(0)} bp`;
     }
-    for (const id of ["us", "de"]) {
-      const s = by[id] && by[id].slopes["2Y-10Y"]; if (!s) continue;
-      out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${color(id)}"></i>${SHORT[id]} 2s10s</div>
-        <div class="val">${s.bp > 0 ? "+" : ""}${s.bp.toFixed(0)}<small>bp</small></div><div class="chg">${chg(s.change["1d"], s.change["1m"])}</div></div>`);
+    for (const [id, name] of [["us", "Treasuries"], ["de", "Bunds"]]) {
+      const c = by[id], s = pt(c, "2Y", "1y"), l = pt(c, "30Y", "1y"), sl = slopeOf(c, "2Y", "10Y");
+      if (s && l && sl) points.push(`${name} over a year: 2y ${sgn(s.chg)} bp, 30y ${sgn(l.chg)} bp, a ${shape(s.chg, l.chg)}. 2s10s at ${sgn(sl.v)} bp.`);
     }
-    el.innerHTML = out.join("");
-    const latest = summary.curves.map((c) => c.date).sort().pop();
-    $("#asof").innerHTML = `Latest close <b>${fmtDate(latest)}</b>. Updated every weekday from the Treasury, the ECB and national central banks and ministries.`;
+    if (cross.it) points.push(`BTP-Bund 10y at ${cross.it.bp.toFixed(0)} bp on ${day(cross.it.date)}, the latest Italian publication${cross.es ? `; Bonos-Bund at ${cross.es.bp.toFixed(0)} bp on ${day(cross.es.date)}` : ""}.`);
+    for (const id of ["us", "jp"]) {
+      const c = by[id], t = c && c.ten_year, y = pt(c, "10Y", "1y");
+      if (t && y) points.push(`${RUN[id]} 10y ${sgn(y.chg)} bp over a year, at the ${t.percentile_since_start.toFixed(0)}th percentile of its range since 2008 (${t.min.toFixed(2)}% to ${t.max.toFixed(2)}%).`);
+    }
+    $("#points").innerHTML = points.map((p) => `<li>${esc(p)}</li>`).join("");
+    const rows = ["us", "de", "uk", "jp", "it", "es"].filter((id) => by[id]).map((id) => { const p = pt(by[id], "10Y"); return p ? `<tr><td>${RUN[id]}</td><td>${p.v.toFixed(2)}</td><td>${p.chg == null ? "" : sgn(p.chg, 1)}</td><td class="d">${day(by[id].date)}</td></tr>` : ""; });
+    $("#bench").innerHTML = `<thead><tr><th scope="col">Issuer</th><th scope="col">%</th><th scope="col">1d bp</th><th scope="col">as of</th></tr></thead><tbody>${rows.join("")}</tbody>`;
   }
 
   /* ---------- Curve chart ---------- */
@@ -148,7 +164,7 @@
       c.years.forEach((y, k) => { const v = now.values[k]; if (v != null) lines += `<circle class="pt" r="3.2" fill="${col}" cx="${xT(y)}" cy="${yC(v)}"/>`; });
       const lastK = now.values.map((v, k) => (v == null ? -1 : k)).filter((k) => k >= 0).pop();
       if (lastK != null) labels.push({ x: xT(c.years[lastK]), y: yC(now.values[lastK]), text: TABLE[id], col });
-      legend.push(`<span><i style="--c:${col}"></i>${SHORT[id]}${now.stale ? ` (last published ${fmtDate(now.date)})` : ""}</span>`);
+      if (now.stale) legend.push(`<span>${SHORT[id]}: last published ${fmtDate(now.date)}</span>`);
     }
     if (cmp) legend.push(`<span><i class="dash" style="--c:var(--text-3)"></i>${state.compare === "2021" ? "31 Dec 2021, before the hikes" : fmtDate(cmp)}</span>`);
     $("#curve-legend").innerHTML = legend.join("");
@@ -197,27 +213,25 @@
     }, 55);
   }
 
-  /* ---------- Latest table ---------- */
+  /* ---------- Run table ---------- */
   function table(win = "1d") {
     const el = $("#latest-table");
     if (!summary) { el.innerHTML = '<p class="loading">Summary not available yet.</p>'; return; }
-    const cs = summary.curves.filter((c) => state.on.has(c.id));
-    const tenors = [...new Map(cs.flatMap((c) => c.tenors.map((t, k) => [t, c.years[k]]))).entries()].sort((a, b) => a[1] - b[1]);
-    let h = `<table class="data"><thead><tr><th>Maturity</th>${cs.map((c) => `<th><span style="color:${color(c.id)}">●</span> ${TABLE[c.id]}</th>`).join("")}</tr></thead><tbody>`;
-    for (const [t] of tenors) {
-      h += `<tr><th>${t}</th>`;
-      for (const c of cs) {
-        const k = c.tenors.indexOf(t);
-        if (k < 0) { h += "<td>–</td>"; continue; }
-        const ch = c.changes_bp[win][k];
-        h += `<td>${fmtPct(c.latest[k])}<span class="c ${ch > 0 ? "up" : ch < 0 ? "down" : ""}">${fmtBp(ch)}</span></td>`;
-      }
-      h += "</tr>";
+    const by = Object.fromEntries(summary.curves.map((c) => [c.id, c]));
+    const cross = Object.fromEntries(summary.cross.filter((x) => x.b === "de").map((x) => [x.a, x]));
+    const T = ["2Y", "5Y", "10Y", "30Y"], ids = CURVES.filter((id) => by[id]);
+    let h = `<table class="data run"><thead><tr><th scope="col">Issuer</th>${T.map((t) => `<th scope="col">${t}</th><th scope="col">chg</th>`).join("")}<th scope="col">2s10s</th><th scope="col">5s30s</th><th scope="col">10y vs Bund</th><th scope="col">as of</th></tr></thead><tbody>`;
+    for (const id of ids) {
+      const c = by[id];
+      h += `<tr><th scope="row">${RUN[id]}</th>`;
+      for (const t of T) { const p = pt(c, t, win); h += p ? `<td>${p.v.toFixed(id === "us" || id === "de" ? 2 : 3)}</td><td class="chg">${p.chg == null ? "" : sgn(p.chg, 1)}</td>` : "<td>–</td><td></td>"; }
+      const a = slopeOf(c, "2Y", "10Y", win), b = slopeOf(c, "5Y", "30Y", win);
+      const sl = (s) => (s ? `${sgn(s.v)}${s.chg != null ? ` <span class="c" style="display:inline">${sgn(s.chg, 1)}</span>` : ""}` : "–");
+      h += `<td>${sl(a)}</td><td>${sl(b)}</td><td>${cross[id] ? sgn(cross[id].bp) : "–"}</td><td class="d">${day(c.date)}</td></tr>`;
     }
-    h += "</tbody></table>";
-    el.innerHTML = h;
-    const refs = cs.map((c) => `${SHORT[c.id]} ${fmtDate(c.date)}${c.ref_dates[win] ? " vs " + fmtDate(c.ref_dates[win]) : ""}`);
-    $("#latest-foot").textContent = "Closes compared: " + refs.join("; ") + ". Changes in basis points.";
+    el.innerHTML = h + "</tbody></table>";
+    const refs = ids.map((id) => by[id].ref_dates[win] ? `${RUN[id]} ${day(by[id].date)} vs ${fmtDate(by[id].ref_dates[win])}` : "").filter(Boolean);
+    $("#latest-foot").textContent = `Changes in bp over the chosen window, slopes with their change in smaller type. Closes compared: ${refs.join("; ")}. Spreads to the Bund are taken on each issuer's own date and mix bases (a few bp).`;
   }
 
   /* ---------- History chart ---------- */
@@ -301,8 +315,7 @@
     box.innerHTML = `<svg viewBox="0 0 ${HW} ${HH}" role="img" aria-label="History chart">${g}${zero}${ev}${ax}${lines}${hLabels}
       <line class="cross" id="h-cross" y1="${HM.t}" y2="${HH - HM.b}" x1="${HM.l}" x2="${HM.l}" visibility="hidden"/><g id="h-dots"></g>
       <rect class="hit" x="${HM.l}" y="${HM.t}" width="${HW - HM.l - HM.r}" height="${HH - HM.t - HM.b}"/></svg><div class="tip" id="h-tip"></div>`;
-    $("#history-legend").innerHTML = series.map((s) => `<span><i style="--c:${color(s.id)}"></i>${s.label}</span>`).join("")
-      + (EVENTS.some(([d]) => d >= from) ? '<span><i class="dash" style="--c:var(--border-2)"></i>Policy events (hover)</span>' : "");
+    $("#history-legend").innerHTML = (EVENTS.some(([d]) => d >= from) ? '<span><i class="dash" style="--c:var(--text-3)"></i>Fed and ECB turning points (hover)</span>' : "");
 
     const svg = $("svg", box), tip = $("#h-tip"), cross = $("#h-cross"), dots = $("#h-dots");
     const all = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort();
@@ -358,7 +371,7 @@
   async function init() {
     await load();
     if (!union.length) { $("#curve-chart").innerHTML = '<p class="loading">Data is being collected. Check back shortly.</p>'; return; }
-    tiles();
+    note();
     chips();
     curveDomain();
     const slider = $("#curve-slider");
@@ -375,8 +388,7 @@
       win = b.dataset.v; $$("#latest-seg button").forEach((o) => o.setAttribute("aria-pressed", o === b)); table(win);
     }));
     renderCurve(); table(win); renderHistory();
-    document.addEventListener("themechange", () => { tiles(); chips(); renderCurve(); table(win); renderHistory(); });
-    let rz, lastW = window.innerWidth;
+        let rz, lastW = window.innerWidth;
     window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(() => { renderCurve(); renderHistory(); }, 150); });
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("input, button, textarea, select")) return;
