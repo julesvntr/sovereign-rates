@@ -94,7 +94,15 @@
   }
 
   /* ---------- Generic time chart ---------- */
-  const M = { l: 46, r: 16, t: 14, b: 30 };
+  const M = { l: 46, r: 46, t: 14, b: 30 };
+  const TAG = { fed: "Fed", ecb: "ECB", boe: "BoE", boj: "BoJ" };
+  // Direct labels at the right end of each series, nudged apart so they never overlap.
+  function endLabels(items, top, bottom) {
+    const gap = 13, L = items.filter((d) => isFinite(d.y)).sort((a, b) => a.y - b.y);
+    L.forEach((d, i) => { d.ly = Math.max(d.y, top + 4, i ? L[i - 1].ly + gap : -Infinity); });
+    for (let i = L.length - 1; i >= 0; i--) { const lim = i === L.length - 1 ? bottom : L[i + 1].ly - gap; if (L[i].ly > lim) L[i].ly = lim; }
+    return L.map((d) => `<text class="end-label" x="${d.x + 6}" y="${(d.ly + 4).toFixed(1)}" fill="${d.col}">${esc(d.text)}</text>`).join("");
+  }
   function timeAxes(W, H, x0, x1, y0, y1, opts = {}) {
     const X = (ms) => M.l + (W - M.l - M.r) * (ms - x0) / (x1 - x0 || 1);
     const Y = (v) => M.t + (H - M.t - M.b) * (1 - (v - y0) / (y1 - y0 || 1));
@@ -187,6 +195,7 @@
       body += `<path class="line" d="${up}" stroke="${color("fed")}" stroke-width="1.6"/><path class="line" d="${low}" stroke="${color("fed")}" stroke-width="1.6"/>`;
     }
     for (const k of banks) if (k !== "fed") body += `<path class="line" d="${stepPath(headSteps(k), from, to, X, Y)}" stroke="${color(k)}"/>`;
+    body += endLabels(banks.map((k) => ({ x: X(t(to)), y: Y(k === "fed" ? levelOn(midSteps(), to) : levelOn(headSteps(k), to)), text: TAG[k], col: color(k) })), M.t, H - M.b);
     chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Policy rates over time">${g}${body}<line class="cross" y1="${M.t}" y2="${H - M.b}" style="display:none"/><rect class="hit" x="${M.l}" y="0" width="${W - M.l - M.r}" height="${H}"/></svg>`;
     $("#rate-legend").innerHTML = banks.map((k) => `<span><i style="--c:${color(k)}"></i>${esc(P[k].headline_label)}${k === "fed" ? " (band)" : ""}</span>`).join("");
     bindHover(chart, $("svg", chart), W, t(from), t(to), (iso) => {
@@ -279,6 +288,7 @@
     const { X, Y, g } = timeAxes(W, H, t(from), t(last), lo, hi, { yFmt: (v) => (v > 0 ? "+" : "") + v });
     let body = "";
     for (const s of series) body += `<path class="line" d="${s.pts.map(([d, v], i) => (i ? "L" : "M") + X(t(d)).toFixed(1) + "," + Y(v).toFixed(1)).join("")}" stroke="${color(CURVE_BANK[s.c])}" stroke-width="1.8"/>`;
+    body += endLabels(series.filter((s) => s.pts.length).map((s) => { const [d, v] = s.pts[s.pts.length - 1]; return { x: X(t(d)), y: Y(v), text: s.c === "us" ? "US" : "EA AAA", col: color(CURVE_BANK[s.c]) }; }), M.t, H - M.b);
     chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Priced change over the next twelve months">${g}${body}<line class="cross" y1="${M.t}" y2="${H - M.b}" style="display:none"/><rect class="hit" x="${M.l}" y="0" width="${W - M.l - M.r}" height="${H}"/></svg>`;
     $("#ph-legend").innerHTML = series.map((s) => `<span><i style="--c:${color(CURVE_BANK[s.c])}"></i>${CURVE_LABEL[s.c]} (${SHORT[CURVE_BANK[s.c]]})</span>`).join("");
     bindHover(chart, $("svg", chart), W, t(from), t(last), (iso) => {
@@ -337,7 +347,7 @@
     el.innerHTML = `<table class="data world"><thead><tr><th>Economy</th><th class="hide-sm">Central bank</th><th>Rate</th><th>Last move</th><th>12 months</th><th class="hide-sm">Since 2020</th></tr></thead><tbody>${rows.map((r) => `
       <tr class="eco-row" data-code="${r.code}" tabindex="0" aria-expanded="${state.open === r.code}"><th><span class="eco"><span class="caret" aria-hidden="true">›</span>${esc(r.economy)}</span><span class="c rate-def" title="${esc(r.rate)}">${esc(r.rate)}</span></th>
       <td class="hide-sm" style="text-align:left">${esc(r.bank)}${r.note ? `<span class="c">${esc(r.note)}</span>` : ""}</td>
-      <td${r.origin ? ` title="From the ${esc(r.origin)} directly"` : ""}>${r.ended ? `<b>n/a</b><span class="c">series ended ${fmtDate(r.last_obs, { month: "short", year: "numeric" })}</span>` : `<b>${fmtPct(r.latest)}</b><span class="c${stale(r) ? " stale" : ""}">as of ${fmtDate(r.last_obs, { day: "numeric", month: "short", year: "2-digit" })}</span>`}</td>
+      <td${r.origin ? ` title="From the ${esc(r.origin)} directly"` : ""}>${r.ended ? `<b>n/a</b><span class="c">series ended ${fmtDate(r.last_obs, { month: "short", year: "numeric" })}</span>` : `<b>${fmtPct(r.latest)}</b><span class="c${stale(r) ? " stale" : ""}">as of ${fmtDate(r.last_obs, { day: "numeric", month: "short", year: "2-digit" })}${stale(r) ? ", stale" : ""}</span>`}</td>
       <td>${r.ended ? "" : r.move == null ? "<span class=\"c\">none since 2008</span>" : `<span class="${r.move > 0 ? "up" : "down"}">${fmtBp(r.move)}</span><span class="c">${fmtDate(r.last_change, { month: "short", year: "numeric" })}</span>`}</td>
       <td class="${r.chg > 0 ? "up" : r.chg < 0 ? "down" : ""}">${r.chg == null ? "n/a" : fmtBp(r.chg)}</td>
       <td class="hide-sm">${spark(r.steps)}</td></tr>${state.open === r.code ? `<tr class="eco-detail"><td colspan="6">${detail(r)}</td></tr>` : ""}`).join("")}</tbody></table>`;
@@ -347,7 +357,7 @@
       tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
     });
     const lastObs = world.economies.map((e) => e.last_obs).sort().pop();
-    $("#world-foot").innerHTML = `${world.economies.length} economies. Source: Bank for International Settlements (BIS), central bank policy rates, latest observation ${fmtDate(lastObs)}. Rate definitions follow the <a href="${esc(world.doc_url)}">BIS documentation</a>. United States, euro area and United Kingdom: from the central banks directly when more recent than the BIS. An "as of" date in red is more than three weeks old. Click a row for its history.${checkText()}`;
+    $("#world-foot").innerHTML = `${world.economies.length} economies. Source: Bank for International Settlements (BIS), central bank policy rates, latest observation ${fmtDate(lastObs)}. Rate definitions follow the <a href="${esc(world.doc_url)}">BIS documentation</a>. United States, euro area and United Kingdom: from the central banks directly when more recent than the BIS. An "as of" date marked stale, in red, is more than three weeks old. Click a row for its history.${checkText()}`;
   }
 
   function checkText() {

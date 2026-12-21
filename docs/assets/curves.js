@@ -80,7 +80,14 @@
 
   /* ---------- Curve chart ---------- */
   let CW = 900, CH = 420;
-  const CM = { l: 46, r: 14, t: 16, b: 34 };
+  const CM = { l: 46, r: 64, t: 16, b: 34 };
+  // Direct labels at the right end of each line, nudged apart so they never overlap.
+  function endLabels(items, top, bottom, x) {
+    const gap = 13, L = items.filter((d) => isFinite(d.y)).sort((a, b) => a.y - b.y);
+    L.forEach((d, i) => { d.ly = Math.max(d.y, top + 4, i ? L[i - 1].ly + gap : -Infinity); });
+    for (let i = L.length - 1; i >= 0; i--) { const lim = i === L.length - 1 ? bottom : L[i + 1].ly - gap; if (L[i].ly > lim) L[i].ly = lim; }
+    return L.map((d) => `<text class="end-label" x="${(d.x ?? x) + 6}" y="${(d.ly + 4).toFixed(1)}" fill="${d.col}">${esc(d.text)}</text>`).join("");
+  }
   const fit = (el, ratio, min, max) => { const w = Math.max(320, el.clientWidth || 900); return [w, Math.round(Math.min(max, Math.max(min, w * ratio)))]; };
   let maxY = 30;
   const xT = (y) => CM.l + (CW - CM.l - CM.r) * Math.sqrt(y) / Math.sqrt(maxY);
@@ -127,7 +134,7 @@
     ax += "</g>";
     const zero = yDom[0] < 0 && yDom[1] > 0 ? `<line class="zero" x1="${CM.l}" x2="${CW - CM.r}" y1="${yC(0)}" y2="${yC(0)}"/>` : "";
     let lines = "";
-    const legend = [];
+    const legend = [], labels = [];
     for (const id of CURVES) {
       if (!state.on.has(id)) continue;
       const c = data[id], col = color(id);
@@ -139,11 +146,13 @@
       if (!now) continue;
       lines += `<path class="line" stroke="${col}" d="${pathFor(c, now.values)}" opacity="${now.stale ? .35 : 1}"/>`;
       c.years.forEach((y, k) => { const v = now.values[k]; if (v != null) lines += `<circle class="pt" r="3.2" fill="${col}" cx="${xT(y)}" cy="${yC(v)}"/>`; });
+      const lastK = now.values.map((v, k) => (v == null ? -1 : k)).filter((k) => k >= 0).pop();
+      if (lastK != null) labels.push({ x: xT(c.years[lastK]), y: yC(now.values[lastK]), text: TABLE[id], col });
       legend.push(`<span><i style="--c:${col}"></i>${SHORT[id]}${now.stale ? ` (last published ${fmtDate(now.date)})` : ""}</span>`);
     }
     if (cmp) legend.push(`<span><i class="dash" style="--c:var(--text-3)"></i>${state.compare === "2021" ? "31 Dec 2021, before the hikes" : fmtDate(cmp)}</span>`);
     $("#curve-legend").innerHTML = legend.join("");
-    $("#curve-chart").innerHTML = `<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Yield curves on ${fmtDate(iso)}">${g}${zero}${ax}${lines}
+    $("#curve-chart").innerHTML = `<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Yield curves on ${fmtDate(iso)}">${g}${zero}${ax}${lines}${endLabels(labels, CM.t, CH - CM.b)}
       <line id="curve-cross" class="cross" y1="${CM.t}" y2="${CH - CM.b}" x1="${CM.l}" x2="${CM.l}" visibility="hidden"/><rect class="hit" x="${CM.l}" y="${CM.t}" width="${CW - CM.l - CM.r}" height="${CH - CM.t - CM.b}"/></svg><div class="tip" id="curve-tip"></div>`;
     bindCurveHover();
   }
@@ -213,7 +222,7 @@
 
   /* ---------- History chart ---------- */
   let HW = 900, HH = 360;
-  const HM = { l: 46, r: 14, t: 14, b: 30 };
+  const HM = { l: 46, r: 64, t: 14, b: 30 };
   const MODES = {
     "2Y": { kind: "tenor", t: "2Y" }, "10Y": { kind: "tenor", t: "10Y" }, "30Y": { kind: "tenor", t: "30Y" },
     "2s10s": { kind: "slope", a: "2Y", b: "10Y" }, "3m10y": { kind: "slope", a: "3M", b: "10Y" },
@@ -288,7 +297,8 @@
       ev += `<g class="ev"><line x1="${x(d)}" x2="${x(d)}" y1="${HM.t}" y2="${HH - HM.b}" stroke="var(--border-2)" stroke-dasharray="2 3"/><title>${esc(label)} (${fmtDate(d)})</title></g>`;
     }
     const lines = series.map((s) => `<path class="line" stroke="${color(s.id)}" stroke-width="1.8" d="${s.pts.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join("")}"/>`).join("");
-    box.innerHTML = `<svg viewBox="0 0 ${HW} ${HH}" role="img" aria-label="History chart">${g}${zero}${ev}${ax}${lines}
+    const hLabels = endLabels(series.map((s) => { const p = s.pts[s.pts.length - 1]; return { x: x(p[0]), y: y(p[1]), text: TABLE[s.id], col: color(s.id) }; }), HM.t, HH - HM.b);
+    box.innerHTML = `<svg viewBox="0 0 ${HW} ${HH}" role="img" aria-label="History chart">${g}${zero}${ev}${ax}${lines}${hLabels}
       <line class="cross" id="h-cross" y1="${HM.t}" y2="${HH - HM.b}" x1="${HM.l}" x2="${HM.l}" visibility="hidden"/><g id="h-dots"></g>
       <rect class="hit" x="${HM.l}" y="${HM.t}" width="${HW - HM.l - HM.r}" height="${HH - HM.t - HM.b}"/></svg><div class="tip" id="h-tip"></div>`;
     $("#history-legend").innerHTML = series.map((s) => `<span><i style="--c:${color(s.id)}"></i>${s.label}</span>`).join("")

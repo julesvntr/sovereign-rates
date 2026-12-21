@@ -23,10 +23,19 @@
   let R = null;
   const state = { split: "A", roll: "D" };
 
+  const S0 = (series) => series.filter((s) => s.pts.length).length;
+  // Direct labels at the right end of each series, nudged apart so they never overlap.
+  function endLabels(items, top, bottom) {
+    const gap = 13, L = items.filter((d) => isFinite(d.y)).sort((a, b) => a.y - b.y);
+    L.forEach((d, i) => { d.ly = Math.max(d.y, top + 4, i ? L[i - 1].ly + gap : -Infinity); });
+    for (let i = L.length - 1; i >= 0; i--) { const lim = i === L.length - 1 ? bottom : L[i + 1].ly - gap; if (L[i].ly > lim) L[i].ly = lim; }
+    return L.map((d) => `<text class="end-label" x="${d.x + 6}" y="${(d.ly + 4).toFixed(1)}" fill="${d.col}">${esc(d.text)}</text>`).join("");
+  }
+
   /* Line chart with optional band, zero line and hover. series: [{label, color, pts:[[month, v]], width, dash}] */
   function chart(box, { series, band, label, fmtV = (v) => f(v, 0) + " bp", ratio = 0.4, from, to, fmtY }) {
     const [W, H] = fit(box, ratio, 240, 400);
-    const M = { l: 50, r: 14, t: 14, b: 30 };
+    const M = { l: 50, r: S0(series) > 1 ? 80 : 14, t: 14, b: 30 };
     const S = series.filter((s) => s.pts.length);
     if (!S.length) { box.innerHTML = '<p class="loading">No data.</p>'; return; }
     const all = [...new Set(S.flatMap((s) => s.pts.map((p) => p[0])))].sort();
@@ -65,7 +74,8 @@
       paths += `<path class="line" stroke="${s.color}" stroke-width="${s.width || 1.8}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} d="${d}"/>`;
     });
     const zero = lo < 0 && hi > 0 ? `<line class="zero" x1="${M.l}" x2="${W - M.r}" y1="${y(0)}" y2="${y(0)}"/>` : "";
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${bandPath}${g}${zero}${ax}${paths}
+    const labels = S.length > 1 ? endLabels(S.map((s) => { const p = [...s.pts].reverse().find((q) => q[1] != null); return p ? { x: x(p[0]), y: y(p[1]), text: s.short || s.label, col: s.color } : { y: NaN }; }), M.t, H - M.b) : "";
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${bandPath}${g}${zero}${ax}${paths}${labels}
       <line class="cross" y1="${M.t}" y2="${H - M.b}" x1="${M.l}" x2="${M.l}" visibility="hidden"/><g class="dots"></g>
       <rect class="hit" x="${M.l}" y="${M.t}" width="${W - M.l - M.r}" height="${H - M.b - M.t}"/></svg><div class="tip"></div>`;
     const svg = $("svg", box), tip = $(".tip", box), cross = $(".cross", box), dots = $(".dots", box);
@@ -116,9 +126,9 @@
     const p = R.headline[state.split].path, fs = R.full_sample, P = R.panel;
     const band = p.months.map((m, i) => [m, p.fair_value[i] - p.k[i], p.fair_value[i] + p.k[i]]).filter((b) => isFinite(b[1]));
     const series = [
-      { label: "BTP-Bund spread", color: css("--it"), pts: zip(P.months, P.s), width: 2 },
-      { label: "Fair value, full sample (descriptive)", color: css("--text-3"), pts: zip(P.months, fs.fair_value), width: 1.4, dash: "4 4" },
-      { label: "Fair value, real time", color: css("--accent"), pts: zip(p.months, p.fair_value), width: 1.8 },
+      { label: "BTP-Bund spread", short: "BTP-Bund", color: css("--it"), pts: zip(P.months, P.s), width: 2 },
+      { label: "Fair value, full sample (descriptive)", short: "FV full", color: css("--text-3"), pts: zip(P.months, fs.fair_value), width: 1.4, dash: "4 4" },
+      { label: "Fair value, real time", short: "FV live", color: css("--accent"), pts: zip(p.months, p.fair_value), width: 1.8 },
     ];
     const from = P.months.find((m, i) => P.s[i] != null);
     series.forEach((se) => { se.pts = se.pts.filter((q) => q[0] >= from); });
@@ -150,8 +160,8 @@
   function pnlChart() {
     const st = R.headline[state.split].strategy;
     const series = [
-      { label: "Fair-value signal", color: css("--accent"), pts: zip(st.signal.months, st.signal.cum_pnl) },
-      { label: "Always long (carry)", color: css("--text-3"), pts: zip(st.always_long.months, st.always_long.cum_pnl) },
+      { label: "Fair-value signal", short: "Signal", color: css("--accent"), pts: zip(st.signal.months, st.signal.cum_pnl) },
+      { label: "Always long (carry)", short: "Carry", color: css("--text-3"), pts: zip(st.always_long.months, st.always_long.cum_pnl) },
     ];
     chart($("#pnl-chart"), { series, label: "Cumulative P&L", ratio: 0.6 });
     legend($("#pnl-legend"), series);
@@ -196,7 +206,7 @@
     const ok = P.months.map((m, i) => R.full_sample.fair_value[i] != null);
     const series = Object.keys(cols).map((k) => {
       const vals = b[k].map((v, i) => (ok[i] ? v : null)), xs = vals.filter((v) => v != null), mean = xs.reduce((a, c) => a + c, 0) / (xs.length || 1);
-      return { label: lab[k], color: css(cols[k]), pts: zip(P.months, vals.map((v) => (v == null ? null : v - mean))) };
+      return { label: lab[k], short: { fiscal: "Fiscal", political: "Political", global_risk: "Global risk", ecb: "ECB" }[k], color: css(cols[k]), pts: zip(P.months, vals.map((v) => (v == null ? null : v - mean))) };
     });
     chart($("#blocks-chart"), { series, label: "Fair value by block", ratio: 0.36 });
     legend($("#blocks-legend"), series);
@@ -224,8 +234,8 @@
   function franceChart() {
     const fr = R.france, from = "2019-01";
     const series = [
-      { label: "OAT-Bund spread", color: css("--fr"), pts: zip(fr.months, fr.s).filter((p) => p[0] >= from), width: 2 },
-      { label: "Fair value with Italian coefficients (frozen May 2024)", color: css("--text-3"), pts: zip(fr.months, fr.fair_value).filter((p) => p[0] >= from), dash: "4 4" },
+      { label: "OAT-Bund spread", short: "OAT-Bund", color: css("--fr"), pts: zip(fr.months, fr.s).filter((p) => p[0] >= from), width: 2 },
+      { label: "Fair value with Italian coefficients (frozen May 2024)", short: "FV (IT)", color: css("--text-3"), pts: zip(fr.months, fr.fair_value).filter((p) => p[0] >= from), dash: "4 4" },
     ];
     chart($("#fr-chart"), { series, label: "France with Italian coefficients", ratio: 0.34 });
     legend($("#fr-legend"), series);

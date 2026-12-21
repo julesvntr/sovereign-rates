@@ -108,10 +108,18 @@
       + `</tbody></table>`;
   }
 
+  // Direct labels at the right end of each series, nudged apart so they never overlap.
+  function endLabels(items, top, bottom) {
+    const gap = 13, L = items.filter((d) => isFinite(d.y)).sort((a, b) => a.y - b.y);
+    L.forEach((d, i) => { d.ly = Math.max(d.y, top + 4, i ? L[i - 1].ly + gap : -Infinity); });
+    for (let i = L.length - 1; i >= 0; i--) { const lim = i === L.length - 1 ? bottom : L[i + 1].ly - gap; if (L[i].ly > lim) L[i].ly = lim; }
+    return L.map((d) => `<text class="end-label" x="${d.x + 6}" y="${(d.ly + 4).toFixed(1)}" fill="${d.col}">${esc(d.text)}</text>`).join("");
+  }
+
   /* ---------- Generic time-series chart ---------- */
   function lineChart(box, series, opts) {
     const W = Math.max(320, box.clientWidth || 900), H = Math.round(Math.min(380, Math.max(260, W * 0.4)));
-    const M = { l: 48, r: 14, t: 14, b: 30 };
+    const M = { l: 48, r: 76, t: 14, b: 30 };
     series = series.filter((s) => s.pts.length);
     if (!series.length) { box.innerHTML = '<p class="loading">No data for this selection yet.</p>'; return; }
     const from = series.reduce((a, s) => (s.pts[0][0] < a ? s.pts[0][0] : a), "9999");
@@ -146,7 +154,8 @@
     for (const [d, label] of EVENTS) if (d >= from && d <= last)
       ev += `<g><line x1="${x(d)}" x2="${x(d)}" y1="${M.t}" y2="${H - M.b}" stroke="var(--border-2)" stroke-dasharray="2 3"/><title>${esc(label)} (${fmtDate(d)})</title></g>`;
     const lines = series.map((s) => `<path class="line" stroke="${color(s.c)}" stroke-width="${s.w || 1.8}" ${s.dash ? 'stroke-dasharray="5 4"' : ""} d="${s.pts.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join("")}"/>`).join("");
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.title || "Chart")}">${g}${zero}${ev}${ax}${lines}
+    const labels = endLabels(series.map((s) => { const p = s.pts[s.pts.length - 1]; return { x: x(p[0]), y: y(p[1]), text: s.short || s.label, col: color(s.c) }; }), M.t, H - M.b);
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.title || "Chart")}">${g}${zero}${ev}${ax}${lines}${labels}
       <line class="cross" y1="${M.t}" y2="${H - M.b}" x1="${M.l}" x2="${M.l}" visibility="hidden"/><g class="dots"></g>
       <rect class="hit" x="${M.l}" y="${M.t}" width="${W - M.l - M.r}" height="${H - M.t - M.b}"/></svg><div class="tip"></div>`;
     if (opts.legend) opts.legend.innerHTML = series.map((s) => `<span><i ${s.dash ? 'class="dash"' : ""} style="--c:${color(s.c)}"></i>${esc(s.label)}</span>`).join("")
@@ -188,13 +197,13 @@
     const last = lastOf("us_real", "us_breakeven");
     let series;
     if (st.usT === "5y5y") {
-      series = [{ label: "5y5y forward breakeven (par approximation, here)", c: "fwd", pts: fwd5y5y("us_breakeven") },
-        { label: "5y5y forward breakeven (Fed Board, exact)", c: "kw", pts: col("us_gsw_be5f5", "10Y"), w: 1.4 },
-        { label: "10Y breakeven", c: "be", pts: col("us_breakeven", "10Y"), dash: true, w: 1.4 }];
+      series = [{ short: "Approx.", label: "5y5y forward breakeven (par approximation, here)", c: "fwd", pts: fwd5y5y("us_breakeven") },
+        { short: "Fed Board", label: "5y5y forward breakeven (Fed Board, exact)", c: "kw", pts: col("us_gsw_be5f5", "10Y"), w: 1.4 },
+        { short: "10Y", label: "10Y breakeven", c: "be", pts: col("us_breakeven", "10Y"), dash: true, w: 1.4 }];
     } else {
-      series = [{ label: `${st.usT} nominal par yield`, c: "nominal", pts: col("us", st.usT) },
-        { label: `${st.usT} real yield (TIPS)`, c: "real", pts: col("us_real", st.usT) },
-        { label: `${st.usT} breakeven inflation`, c: "be", pts: col("us_breakeven", st.usT) }];
+      series = [{ short: "Nominal", label: `${st.usT} nominal par yield`, c: "nominal", pts: col("us", st.usT) },
+        { short: "Real", label: `${st.usT} real yield (TIPS)`, c: "real", pts: col("us_real", st.usT) },
+        { short: "Breakeven", label: `${st.usT} breakeven inflation`, c: "be", pts: col("us_breakeven", st.usT) }];
       const firstReal = D.us_real && D.us_real.dates[0];
       series[0].pts = series[0].pts.filter((p) => !firstReal || p[0] >= firstReal);
     }
@@ -207,12 +216,12 @@
     const t = st.tpT;
     let series;
     if (st.tpM === "split") {
-      series = [{ label: `${t} fitted zero-coupon yield`, c: "fit", pts: combine(col("us_acm_rny", t), col("us_acm_tp", t), (a, b) => a + b) },
-        { label: `${t} expected short rates (risk-neutral)`, c: "rny", pts: col("us_acm_rny", t) },
-        { label: `${t} term premium (ACM)`, c: "tp", pts: col("us_acm_tp", t) }];
+      series = [{ short: "Fitted", label: `${t} fitted zero-coupon yield`, c: "fit", pts: combine(col("us_acm_rny", t), col("us_acm_tp", t), (a, b) => a + b) },
+        { short: "Expected", label: `${t} expected short rates (risk-neutral)`, c: "rny", pts: col("us_acm_rny", t) },
+        { short: "Premium", label: `${t} term premium (ACM)`, c: "tp", pts: col("us_acm_tp", t) }];
     } else {
-      series = [{ label: `${t} term premium, ACM (NY Fed)`, c: "tp", pts: col("us_acm_tp", t) },
-        { label: `${t} term premium, Kim-Wright (Fed Board)`, c: "kw", pts: col("us_kw_tp", t) }];
+      series = [{ short: "ACM", label: `${t} term premium, ACM (NY Fed)`, c: "tp", pts: col("us_acm_tp", t) },
+        { short: "Kim-Wright", label: `${t} term premium, Kim-Wright (Fed Board)`, c: "kw", pts: col("us_kw_tp", t) }];
     }
     series.forEach((s) => (s.pts = cut(s.pts, st.tpR, last)));
     lineChart($("#tp-chart"), series, { legend: $("#tp-legend"), title: "US term premium" });
@@ -222,12 +231,12 @@
     const last = lastOf("uk_real_zc", "uk_implied_inflation");
     let series;
     if (st.ukT === "5y5y") {
-      series = [{ label: "5y5y forward implied RPI inflation", c: "fwd", pts: fwd5y5y("uk_implied_inflation") },
-        { label: "10Y implied inflation", c: "be", pts: col("uk_implied_inflation", "10Y"), dash: true, w: 1.4 }];
+      series = [{ short: "5y5y", label: "5y5y forward implied RPI inflation", c: "fwd", pts: fwd5y5y("uk_implied_inflation") },
+        { short: "10Y", label: "10Y implied inflation", c: "be", pts: col("uk_implied_inflation", "10Y"), dash: true, w: 1.4 }];
     } else {
-      series = [{ label: `${st.ukT} nominal zero-coupon`, c: "nominal", pts: col("uk_nominal_zc", st.ukT) },
-        { label: `${st.ukT} real zero-coupon (index-linked)`, c: "real", pts: col("uk_real_zc", st.ukT) },
-        { label: `${st.ukT} implied RPI inflation`, c: "be", pts: col("uk_implied_inflation", st.ukT) }];
+      series = [{ short: "Nominal", label: `${st.ukT} nominal zero-coupon`, c: "nominal", pts: col("uk_nominal_zc", st.ukT) },
+        { short: "Real", label: `${st.ukT} real zero-coupon (index-linked)`, c: "real", pts: col("uk_real_zc", st.ukT) },
+        { short: "Implied", label: `${st.ukT} implied RPI inflation`, c: "be", pts: col("uk_implied_inflation", st.ukT) }];
     }
     series.forEach((s) => (s.pts = cut(s.pts, st.ukR, last)));
     lineChart($("#uk-chart"), series, { legend: $("#uk-legend"), title: "UK real yields and implied inflation" });

@@ -22,9 +22,18 @@
   const state = { mRange: "max", dRange: "max", essi: "EA", epFilter: "3" };
 
   /* Generic time chart: lines or stacked areas, optional episode markers, hover tooltip. */
+  // Direct labels at the right end of each series, nudged apart so they never overlap.
+  function endLabels(items, top, bottom) {
+    const gap = 13, L = items.filter((d) => isFinite(d.y)).sort((a, b) => a.y - b.y);
+    L.forEach((d, i) => { d.ly = Math.max(d.y, top + 4, i ? L[i - 1].ly + gap : -Infinity); });
+    for (let i = L.length - 1; i >= 0; i--) { const lim = i === L.length - 1 ? bottom : L[i + 1].ly - gap; if (L[i].ly > lim) L[i].ly = lim; }
+    return L.map((d) => `<text class="end-label" x="${d.x + 6}" y="${(d.ly + 4).toFixed(1)}" fill="${d.col}">${esc(d.text)}</text>`).join("");
+  }
+
   function timeChart(box, opts) {
     const [W, H] = fit(box, opts.ratio || 0.42, 260, 400);
-    const M = { l: 48, r: 14, t: opts.episodes && opts.episodes.length ? 36 : 14, b: 30 };
+    const M = { l: 48, r: 72, t: opts.episodes && opts.episodes.length ? 36 : 14, b: 30 };
+    const labels = [];
     const series = opts.series.filter((s) => s.pts.length);
     if (!series.length) { box.innerHTML = '<p class="loading">No data for this selection.</p>'; return; }
     const from = opts.from, to = opts.to;
@@ -78,6 +87,8 @@
         const up = s.pts.map(([d], i) => `${x(d).toFixed(1)},${y(top[i]).toFixed(1)}`);
         const dn = s.pts.map(([d], i) => `${x(d).toFixed(1)},${y(base[i]).toFixed(1)}`).reverse();
         paths += `<path d="M${up.join("L")}L${dn.join("L")}Z" fill="${s.color}" opacity=".78"/>`;
+        const k = n - 1, [dl] = s.pts[k];
+        if (top[k] - base[k] > 0) labels.push({ x: x(dl), y: y((top[k] + base[k]) / 2), text: s.short || s.label, col: s.color });
         top.forEach((v, i) => { base[i] = v; });
       });
       if (opts.total) paths += `<path class="line" stroke="var(--text)" stroke-width="1.4" d="${opts.total.map(([d, v], i) => (i ? "L" : "M") + x(d).toFixed(1) + "," + y(v).toFixed(1)).join("")}"/>`;
@@ -89,10 +100,12 @@
           d += (d && !gap ? "L" : "M") + x(dt).toFixed(1) + "," + y(v).toFixed(1); prev = dt;
         });
         paths += `<path class="line" stroke="${s.color}" stroke-width="${s.width || 1.8}" d="${d}"/>`;
+        const [dl, vl] = s.pts[s.pts.length - 1];
+        labels.push({ x: x(dl), y: y(vl), text: s.short || s.label, col: s.color });
       });
     }
     const zero = lo < 0 && hi > 0 ? `<line class="zero" x1="${M.l}" x2="${W - M.r}" y1="${y(0)}" y2="${y(0)}"/>` : "";
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || "Chart")}">${bands}${g}${zero}${ax}${paths}${marks}
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || "Chart")}">${bands}${g}${zero}${ax}${paths}${endLabels(labels, M.t, H - M.b)}${marks}
       <line class="cross" y1="${M.t}" y2="${H - M.b}" x1="${M.l}" x2="${M.l}" visibility="hidden"/><g class="dots"></g>
       <rect class="hit" x="${M.l}" y="${Math.max(0, M.t - 30)}" width="${W - M.l - M.r}" height="${H - M.b - Math.max(0, M.t - 30)}"/></svg><div class="tip"></div>`;
     const svg = $("svg", box), tip = $(".tip", box), cross = $(".cross", box), dots = $(".dots", box);
@@ -184,7 +197,7 @@
     const from = pts[0].month, to = pts[pts.length - 1].month;
     let series, total = pts.map((p) => [p.month, p.essi]);
     if (c === "EA") series = ["FR", "IT", "ES"].map((k) => ({ label: NAMES[k], color: col(k), pts: pts.map((p) => [p.month, p.by_country[k]]) }));
-    else series = [{ label: COMP.L10, color: col(c), pts: pts.map((p) => [p.month, p.contrib.L10]) }, { label: COMP.V3, color: "var(--text-3)", pts: pts.map((p) => [p.month, p.contrib.V3]) }];
+    else series = [{ label: COMP.L10, short: "Level", color: col(c), pts: pts.map((p) => [p.month, p.contrib.L10]) }, { label: COMP.V3, short: "Volatility", color: "var(--text-3)", pts: pts.map((p) => [p.month, p.contrib.V3]) }];
     const exPostEnd = (pts.find((p) => !p.ex_post) || {}).month;
     const bands = exPostEnd && exPostEnd > from ? [[from, exPostEnd, "Burn-in: full-sample ranks, ex post"]] : [];
     timeChart($("#essi-chart"), {
