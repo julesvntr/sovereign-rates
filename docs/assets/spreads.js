@@ -158,16 +158,16 @@
     for (const c of ["IT", "ES"]) {
       const d = S.daily[c]; if (!d) continue;
       const s = d.stats, lagDays = Math.round((Date.now() - ts(s.date)) / 864e5);
-      out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${col(c)}"></i>${PAIR[c]}, daily</div><div class="val">${s.bp.toFixed(0)}<small>bp</small></div>
+      out.push(`<div class="tile"><div class="lbl">${PAIR[c]}, daily</div><div class="val">${s.bp.toFixed(0)}<small>bp</small></div>
         <div class="chg"><span>1m ${fmtBp(s.changes["1m"])}</span><span>1y ${fmtBp(s.changes["1y"])}</span></div><div class="note">Close of ${fmtDate(s.date)}${lagDays > 20 ? " (published with a lag)" : ""}</div></div>`);
     }
     if (S.monthly) for (const c of ["FR", "IT", "ES"]) {
       const s = S.monthly.stats[c]; if (!s) continue;
-      out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${col(c)}"></i>${PAIR[c]}, monthly</div><div class="val">${s.bp.toFixed(0)}<small>bp</small></div>
+      out.push(`<div class="tile"><div class="lbl">${PAIR[c]}, monthly</div><div class="val">${s.bp.toFixed(0)}<small>bp</small></div>
         <div class="chg"><span>1y ${fmtBp(s.changes["1y"])}</span></div><div class="note">${fmtMonth(s.date)} average, ${s.percentile.toFixed(0)}th percentile since 1999</div></div>`);
     }
     const ea = X && X.series.EA; if (ea) { const l = ea[ea.length - 1];
-      out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:var(--accent)"></i>Stress index, euro area</div><div class="val">${l.essi.toFixed(2)}</div>
+      out.push(`<div class="tile"><div class="lbl">Stress index, euro area</div><div class="val">${l.essi.toFixed(2)}</div>
         <div class="note">${fmtMonth(l.month)}, scale 0 to 1. Peak ${Math.max(...ea.map((p) => p.essi)).toFixed(2)} in ${fmtMonth(ea.reduce((a, b) => (b.essi > a.essi ? b : a)).month)}</div></div>`); }
     $("#tiles").innerHTML = out.join("");
     const latestD = Object.values(S.daily).map((d) => d.stats.date).sort().pop();

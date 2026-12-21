@@ -76,7 +76,7 @@
       if (!P[k]) continue;
       const mv = lastMove(k), nx = nextMeeting(k);
       const priced = pricedChange(Object.keys(CURVE_BANK).find((c) => CURVE_BANK[c] === k), 4);
-      out.push(`<div class="tile"><div class="lbl"><i class="dot" style="background:${color(k)}"></i>${SHORT[k]}</div>
+      out.push(`<div class="tile"><div class="lbl">${SHORT[k]}</div>
         <div class="val">${levelText(k)}</div>
         <div class="chg">${mv ? `<span>Last move ${fmtBp(mv.bp)}, ${fmtDate(mv.date, { month: "short", year: "numeric" })}</span>` : ""}</div>
         <div class="note">${nx ? `Next decision ${fmtDate(nx.date, { day: "numeric", month: "short" })}` : ""}${priced != null ? `; 12m priced ${fmtBp(priced)}` : ""}</div></div>`);
@@ -376,7 +376,7 @@
     const main = meet.banks.filter((b) => b.group !== "other"), other = meet.banks.filter((b) => b.group === "other");
     el.innerHTML = main.map((b) => {
       const nx = nextOf(b);
-      return `<div class="card cal"><h3><i class="dot" style="background:${color(b.id)}"></i>${esc(b.name)}</h3><p class="c">${esc(b.tz)}</p><ul>${b.meetings.map((m) => `
+      return `<div class="card cal"><h3>${esc(b.name)}</h3><p class="c">${esc(b.tz)}</p><ul>${b.meetings.map((m) => `
         <li class="${m.date < today ? "past" : ""}${m.date === nx ? " next" : ""}"><span>${fmtDate(m.date, { weekday: "short", day: "numeric", month: "short" })}${m.date.slice(0, 4) !== "2027" ? " " + m.date.slice(0, 4) : ""}</span>${m.date === nx ? '<span class="pill on">Next</span>' : ""}${m.projections ? '<span class="pill">Projections</span>' : ""}${m.decision === false ? `<span class="pill">${esc(m.label || "No decision")}</span>` : ""}</li>`).join("")}</ul>
         <p class="c">${esc(b.source_note)} <a href="${esc(b.source_url)}">Official calendar</a></p></div>`;
     }).join("");

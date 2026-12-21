@@ -67,7 +67,7 @@
     if (!S || !S.measures) { el.innerHTML = ""; $("#asof").textContent = "Data is being collected. Check back shortly."; return; }
     // The exact Fed Board 5y5y replaces the par approximation in the tiles when it is available.
     const hasFed = S.measures.some((m) => m.key === "us_be_5y5y_fed");
-    el.innerHTML = S.measures.filter((m) => !(hasFed && m.key === "us_be_5y5y")).map((m) => `<div class="tile"><div class="lbl"><i class="dot" style="background:${color(TILE_COL[m.key] || "nominal")}"></i>${esc(m.label)}</div>
+    el.innerHTML = S.measures.filter((m) => !(hasFed && m.key === "us_be_5y5y")).map((m) => `<div class="tile"><div class="lbl">${esc(m.label)}</div>
       <div class="val">${m.value.toFixed(2)}<small>%</small></div>
       <div class="chg"><span>1m ${fmtBp(m.changes_bp["1m"])}</span><span>1y ${fmtBp(m.changes_bp["1y"])}</span></div>
       <div class="note">${esc(m.note)}. ${fmtDate(m.date)}</div></div>`).join("");

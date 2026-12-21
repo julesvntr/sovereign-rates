@@ -14,8 +14,9 @@ SUMMARY = ROOT / "docs" / "data" / "summary.json"
 OUT = ROOT / "docs" / "og.png"
 FONTS = ROOT / "docs" / "assets" / "fonts"
 W, H = 1200, 630
-BG, TEXT, TEXT2, GRID = (11, 16, 26), (236, 241, 247), (150, 163, 180), (34, 44, 60)
-COLORS = {"us": (96, 165, 250), "de": (229, 231, 235), "uk": (192, 132, 252), "jp": (244, 114, 182), "ea_aaa": (52, 211, 153), "ea_all": (251, 191, 36)}
+BG, TEXT, TEXT2, GRID, RULE = (255, 255, 255), (18, 20, 23), (79, 86, 97), (236, 238, 241), (18, 20, 23)
+# Same series colours as docs/assets/site.css.
+COLORS = {"us": (31, 78, 121), "de": (18, 20, 23), "uk": (123, 63, 115), "jp": (143, 98, 6), "ea_aaa": (91, 97, 107), "ea_all": (138, 106, 58)}
 SHOWN = ["us", "de", "uk", "jp"]
 
 
@@ -41,9 +42,10 @@ def xpos(years, x0, x1):
 def draw(summary):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    title, body, small = font("ibm-plex-serif-latin-600.woff2", 58), font("ibm-plex-sans-latin.woff2", 26, 500), font("ibm-plex-sans-latin.woff2", 20, 500)
-    d.text((64, 52), "Sovereign Rates", font=title, fill=TEXT)
-    d.text((66, 128), "Daily government yield curves from free official data", font=body, fill=TEXT2)
+    title, body, small = font("ibm-plex-sans-latin.woff2", 54, 620), font("ibm-plex-sans-latin.woff2", 26, 450), font("ibm-plex-sans-latin.woff2", 20, 450)
+    d.text((64, 50), "Sovereign Rates", font=title, fill=TEXT)
+    d.text((66, 124), "Daily government yield curves from free official data", font=body, fill=TEXT2)
+    d.line((64, 176, W - 64, 176), fill=RULE, width=3)
 
     curves = [c for c in summary["curves"] if c["id"] in SHOWN] or summary["curves"][:4]
     vals = [v for c in curves for v in c["latest"] if v is not None]
@@ -57,16 +59,16 @@ def draw(summary):
         d.text((xpos(yr, x0, x1) - 14, y0 + 14), t, font=small, fill=TEXT2)
     for c in curves:
         pts = [(xpos(y, x0, x1), ypos(v)) for y, v in zip(c["years"], c["latest"]) if v is not None and y <= 30]
-        d.line(pts, fill=COLORS.get(c["id"], TEXT), width=5, joint="curve")
+        d.line(pts, fill=COLORS.get(c["id"], TEXT), width=4, joint="curve")
 
     y = 214
     for c in curves:
         col = COLORS.get(c["id"], TEXT)
         d.line((820, y, 1136, y), fill=GRID, width=2)
-        d.ellipse((842, y + 16, 856, y + 30), fill=col)
-        d.text((868, y + 10), c["name"], font=small, fill=TEXT2)
+        d.line((842, y + 23, 860, y + 23), fill=col, width=4)
+        d.text((870, y + 10), c["name"], font=small, fill=TEXT2)
         ten = c["ten_year"]["value"]
-        d.text((842, y + 36), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("ibm-plex-sans-latin.woff2", 30, 680), fill=TEXT)
+        d.text((842, y + 36), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("ibm-plex-sans-latin.woff2", 30, 600), fill=TEXT)
         y += 88
     d.text((820, 572), f"As of {max(c['date'] for c in curves)}", font=small, fill=TEXT2)
     return img
