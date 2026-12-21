@@ -19,17 +19,16 @@
 <meta property="og:image:alt" content="Latest US, German, UK and Japanese government yield curves with their 10-year levels">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Jules Ventre">
-<meta name="theme-color" content="#0b101a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js"></script>
 <script src="assets/policy.js" defer></script>
 <style>
-.pill{display:inline-block;font-size:11px;font-weight:600;line-height:1;padding:4px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);margin-left:6px;vertical-align:1px}
+.pill{display:inline-block;font-size:11px;font-weight:600;line-height:1;padding:4px 7px;border-radius:2px;background:none;border:1px solid var(--border-2);color:var(--text-2);margin-left:6px;vertical-align:1px}
 .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .cal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .cal h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0}
-.cal .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.cal .dot{display:none}
 .cal ul{list-style:none;margin:10px 0;padding:0}
 .cal li{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px;font-variant-numeric:tabular-nums}
 .cal li span:first-child{min-width:110px}
@@ -52,7 +51,7 @@ table.world .c.stale{color:var(--pos)}
 .moves li{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--border)}
 .cal-other th,.cal-other td{text-align:left!important;white-space:normal!important;vertical-align:top}
 .cal-other .dates{display:flex;flex-wrap:wrap;gap:5px}
-.cal-other .d{font-size:12.5px;padding:3px 8px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);font-variant-numeric:tabular-nums}
+.cal-other .d{font-size:12.5px;padding:3px 8px;border-radius:2px;background:none;border:1px solid var(--border);font-variant-numeric:tabular-nums}
 .cal-other .d.proj{font-weight:650}.cal-other .d.nx{border-color:var(--accent);color:var(--accent)}.cal-other .d.past{opacity:.5}
 @media (max-width:760px){.detail{grid-template-columns:1fr}}
 .chart .lab{font:600 11px var(--font);fill:var(--text-3)}
@@ -64,21 +63,19 @@ table.world .c.stale{color:var(--pos)}
 <body>
 <header class="site-header">
   <div class="bar">
-    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 23c3-7 6-10 10-11.5S23 10 26 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 26c3-4 6-6 10-7s7-1.5 10-2" fill="none" stroke="#9fd8c4" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></svg>Sovereign Rates</a>
+    <a class="brand" href="./">Sovereign Rates</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="./">Curves</a><a href="spreads.html">Spreads</a><a href="decomposition.html">Decomposition</a><a href="policy.html" aria-current="page">Central banks</a><a href="model.html">Spread model</a><a href="methodology.html">Methodology</a>
+      <a href="./">Today and curves</a><a href="spreads.html">Euro spreads</a><a href="decomposition.html">Real yields and term premia</a><a href="policy.html" aria-current="page">Central banks</a><a href="model.html">BTP-Bund model</a><a href="methodology.html">Method and sources</a>
     </nav>
-    <div class="tools">
-      <a class="icon-btn" href="https://github.com/julesvntr/sovereign-rates" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-    </div>
+    <div class="tools"><a href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a></div>
   </div>
 </header>
 
 <main>
   <section class="hero">
     <div class="wrap">
-      <h1>Policy rates, and the path the curve prices.</h1>
+      <div class="byline"><b>Central banks</b><span>Sources: New York Fed, ECB, Bank of England, BIS</span><span>Jules Ventre</span></div>
+      <h1>Policy rates and the path priced by government curves</h1>
       <p class="lead">Where the Fed, the ECB, the Bank of England and the Bank of Japan stand, when they meet in 2027, and which rate path the US and euro area government curves imply. Plus the policy rates of about forty central banks, from the BIS.</p>
       <p class="asof" id="pol-asof">Loading the latest decisions.</p>
       <div class="tiles" id="pol-tiles"></div>
@@ -87,7 +84,7 @@ table.world .c.stale{color:var(--pos)}
 
   <section class="block" id="rates">
     <div class="wrap">
-      <h2>Policy rates since 2008</h2>
+      <h2><span class="n">Chart 1.</span> Policy rates since 2008</h2>
       <p class="sub">Effective policy rate of the four main central banks. The Fed sets a 25 bp target range (shaded band); the line for the ECB is the deposit facility rate, its operational policy rate since the excess-liquidity era.</p>
       <div class="card">
         <div class="controls">
@@ -105,7 +102,7 @@ table.world .c.stale{color:var(--pos)}
 
   <section class="block" id="priced">
     <div class="wrap">
-      <h2>What the curve prices</h2>
+      <h2><span class="n">Chart 2.</span> The rate path implied by the curve</h2>
       <p class="sub">Three-month forward rates read off the government curve, shifted onto today's policy rate. Each step is the average short rate the curve implies over that quarter. It is a curve-implied path, not a survey of expectations: read the <a href="#method">limits</a> before quoting it.</p>
       <div class="card">
         <div class="controls">
@@ -123,7 +120,7 @@ table.world .c.stale{color:var(--pos)}
 
   <section class="block" id="priced-history">
     <div class="wrap">
-      <h2>Hikes and cuts priced for the next twelve months</h2>
+      <h2><span class="n">Chart 3.</span> Hikes and cuts priced for the next twelve months</h2>
       <p class="sub">Forward three-month rate starting in one year minus the current three-month rate, in basis points, since 2008. Above zero the curve prices hikes, below zero cuts. Daily over the last 13 months, weekly before.</p>
       <div class="card">
         <div class="controls">
@@ -140,7 +137,7 @@ table.world .c.stale{color:var(--pos)}
 
   <section class="block" id="world">
     <div class="wrap">
-      <h2>Policy rates around the world</h2>
+      <h2><span class="n">Table 1.</span> Policy rates around the world</h2>
       <p class="sub">The main central banks covered by the BIS policy-rate dataset. Germany, France, Italy and Spain have no policy rate of their own: they share the ECB's, shown as the euro area.</p>
       <div class="card">
         <div class="controls">

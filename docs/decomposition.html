@@ -19,7 +19,6 @@
 <meta property="og:image:alt" content="Latest US, German, UK and Japanese government yield curves with their 10-year levels">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Jules Ventre">
-<meta name="theme-color" content="#0b101a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js"></script>
@@ -29,11 +28,11 @@
 .split h3 { font-size: 14.5px; margin: 0 0 12px; color: var(--text-2); font-weight: 560; }
 .split-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 8px; }
 .split-total b { font-size: 24px; font-weight: 680; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.bar-track { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-2); gap: 2px; }
+.bar-track { display: flex; height: 14px; border-radius: 0; overflow: hidden; background: var(--surface-2); gap: 2px; }
 .seg-bar { display: block; height: 100%; }
 .split-parts { margin-top: 10px; display: grid; gap: 4px; font-size: 13.5px; }
 .split-parts div { display: flex; align-items: center; gap: 8px; }
-.split-parts i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.split-parts i { width: 10px; height: 10px; border-radius: 0; flex: none; }
 .split-parts span { color: var(--text-2); flex: 1; }
 .split-parts b { font-variant-numeric: tabular-nums; }
 .formula { font-family: var(--font); font-weight: 500; font-size: 17px; color: var(--text); margin: 6px 0 14px; }
@@ -45,20 +44,18 @@
 <body>
 <header class="site-header">
   <div class="bar">
-    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 23c3-7 6-10 10-11.5S23 10 26 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 26c3-4 6-6 10-7s7-1.5 10-2" fill="none" stroke="#9fd8c4" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></svg>Sovereign Rates</a>
+    <a class="brand" href="./">Sovereign Rates</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="./">Curves</a><a href="spreads.html">Spreads</a><a href="decomposition.html" aria-current="page">Decomposition</a><a href="policy.html">Central banks</a><a href="model.html">Spread model</a><a href="methodology.html">Methodology</a>
+      <a href="./">Today and curves</a><a href="spreads.html">Euro spreads</a><a href="decomposition.html" aria-current="page">Real yields and term premia</a><a href="policy.html">Central banks</a><a href="model.html">BTP-Bund model</a><a href="methodology.html">Method and sources</a>
     </nav>
-    <div class="tools">
-      <a class="icon-btn" href="https://github.com/julesvntr/sovereign-rates" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-    </div>
+    <div class="tools"><a href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a></div>
   </div>
 </header>
 <main>
   <section class="hero">
     <div class="wrap">
-      <h1>What a government yield is made of.</h1>
+      <div class="byline"><b>Real yields and term premia</b><span>Sources: US Treasury, Federal Reserve, New York Fed, Bank of England</span><span>Jules Ventre</span></div>
+      <h1>Real yields, breakevens and term premia</h1>
       <p class="lead">A nominal yield can be split two ways. Into a real yield and compensation for inflation, read from inflation-linked bonds. Or into the expected path of short rates and a term premium, which needs a model. Both splits, daily, for the US and the UK, with the limits stated.</p>
       <p class="asof" id="asof">Loading the latest data.</p>
       <div class="tiles" id="tiles"></div>
@@ -67,7 +64,7 @@
 
   <section class="block" id="split">
     <div class="wrap">
-      <h2>The US 10-year yield, split two ways</h2>
+      <h2><span class="n">Chart 1.</span> The US 10-year yield, split two ways</h2>
       <p class="sub">The two bars are not two halves of the same number: the first uses traded TIPS and par yields, the second a model fitted on zero-coupon yields. They answer different questions.</p>
       <div class="splits" id="splits"><p class="loading">Loading.</p></div>
     </div>
@@ -75,7 +72,7 @@
 
   <section class="block" id="us-inflation">
     <div class="wrap">
-      <h2>US real yields and breakevens</h2>
+      <h2><span class="n">Chart 2.</span> US real yields and breakevens</h2>
       <p class="formula">nominal yield = real yield + breakeven inflation</p>
       <p class="sub">The breakeven is the inflation rate at which a nominal Treasury and a TIPS of the same maturity return the same. It is computed here as the Treasury nominal par yield minus the Treasury real par yield, same day, same maturity. The 5y5y forward is the breakeven for the five years starting in five years, the measure central banks watch for anchoring.</p>
       <div class="card">
@@ -92,7 +89,7 @@
 
   <section class="block" id="term-premium">
     <div class="wrap">
-      <h2>The US term premium, two models</h2>
+      <h2><span class="n">Chart 3.</span> The US term premium, two models</h2>
       <p class="formula">yield = average expected short rate + term premium</p>
       <p class="sub">The term premium is the extra yield investors ask for holding a long bond rather than rolling short ones. It is not observed: it comes out of a model, and models disagree. ACM (New York Fed) uses only yields; Kim-Wright (Federal Reserve Board) adds survey forecasts of short rates. <span id="tp-gap"></span></p>
       <div class="card">
@@ -110,7 +107,7 @@
 
   <section class="block" id="uk">
     <div class="wrap">
-      <h2>UK real yields and implied inflation</h2>
+      <h2><span class="n">Chart 4.</span> UK real yields and implied inflation</h2>
       <p class="sub">The Bank of England fits nominal and real zero-coupon curves on conventional and index-linked gilts; implied inflation is the difference. Index-linked gilts pay RPI, which has run above CPI, so this is RPI inflation compensation, not a forecast of the 2% CPI target. The September 2022 spike in real yields is the mini-budget and the forced selling by pension LDI funds.</p>
       <div class="card">
         <div class="controls">
