@@ -73,14 +73,14 @@
   <section class="block" id="daily">
     <div class="wrap">
       <h2><span class="n">Chart 2.</span> BTP-Bund and Bonos-Bund, daily</h2>
-      <p class="sub">Daily 10-year yields from the Banca d'Italia (benchmark BTP) and the Banco de España (average of the day's transactions), against the Bundesbank's fitted 10-year Bund rate. No free daily French series can be republished, so OAT-Bund stays monthly. Italian data are published about six weeks late.</p>
+      <p class="sub">Daily 10-year yields from the Banca d'Italia (benchmark BTP) and the Banco de España (average of the day's transactions), against the Bundesbank's fitted 10-year Bund rate. No free daily French series can be republished, so OAT-Bund stays monthly. Italian data are published with a lag of up to six weeks.</p>
       <div class="card">
         <div class="controls">
           <div class="seg" id="d-range" role="group" aria-label="Period"><button data-v="3y">3Y</button><button data-v="5y">5Y</button><button data-v="max">Since 2008</button></div>
         </div>
         <div class="chart-head"><div class="legend" id="daily-legend"></div></div>
         <div class="chart" id="daily-chart"><p class="loading">Loading.</p></div>
-        <p class="chart-foot">The legs are not on one basis: a benchmark bond yield (Italy) or a transaction average (Spain) against a zero-coupon fitted rate (Germany). Expect a few basis points of difference from press figures, and small jumps when the Italian benchmark rolls.</p>
+        <p class="chart-foot">The legs are not on one basis: a benchmark bond yield (Italy) or a transaction average (Spain) against a zero-coupon fitted rate (Germany). The daily spreads run below the ECB monthly series, by about 8 bp on average over the last year: a bias of the basis, not noise. Small jumps when the Italian benchmark rolls.</p>
       </div>
     </div>
   </section>
@@ -88,7 +88,7 @@
   <section class="block" id="stress">
     <div class="wrap">
       <h2><span class="n">Chart 3.</span> Euro Sovereign Stress Index</h2>
-      <p class="sub">One number between 0 and 1 that separates a priced risk premium from stress: it rises when spreads are high and moving at the same time. Recursive, so a past value only uses what was known then. Built on the design of the ECB's CISS.</p>
+      <p class="sub">One number between 0 and 1 that separates a priced risk premium from stress: it rises when spreads are high and moving at the same time. Recursive after a five-year burn-in, so a past value only uses what was known then. Built on the design of the ECB's CISS.</p>
       <div class="card">
         <div class="controls">
           <div class="seg" id="essi-seg" role="group" aria-label="Series"><button data-v="EA">Euro area</button><button data-v="FR">France</button><button data-v="IT">Italy</button><button data-v="ES">Spain</button></div>
@@ -112,11 +112,11 @@
       <h2 style="margin-top:0">Method</h2>
       <h3>Components</h3>
       <p>For France, Italy and Spain, two indicators from the monthly 10-year spread over Germany: the level of the spread (L10, priced credit and redenomination risk) and its 3-month realised volatility (V3, the root mean square of the last three monthly changes, in bp: stress and repricing). A spread can sit at 150 bp calmly or jump 30 bp in a month; the second is stress, the first is not.</p>
-      <p>The first monthly version used the one-month absolute change (D10). Around the documented episodes both versions discriminate equally well (AUC about 0.62 for France, 0.64 for Italy, 0.73 for Spain), but D10 made the index swing twice as much from one month to the next on noise alone: from February to April 2026 the French index read 0.17, 0.20, then 0.08 while the spread stayed between 66 and 73 bp. V3 halves that noise. The cost is a lag: a one-month shock is diluted at first and stays in the index for three months, which is how the November 2026 French reading should be read. D10 stays in the robustness table.</p>
+      <p>The first monthly version used the one-month absolute change (D10). Around the documented episodes (importance 2 and 3, one month either side, after the burn-in) both versions discriminate about equally, and modestly: AUC 0.60 for France, 0.64 for Italy and 0.73 for Spain with V3, where 0.50 is chance; the level of the spread alone does as well or better. But D10 made the index swing twice as much from one month to the next on noise alone: from February to April 2026 the French index read 0.17, 0.20, then 0.08 while the spread stayed between 66 and 73 bp. V3 halves that noise. The cost is a lag: a one-month shock is diluted at first and stays in the index for three months, which is how the November 2026 French reading should be read. D10 stays in the robustness table.</p>
       <h3>Normalisation</h3>
       <p>Each indicator becomes its empirical percentile among every observation of that indicator, pooled across the three countries, dated up to the current month. Ranks are robust to the fat tails of spreads (a z-score would be dominated by 2011-2012) and put both indicators on one scale. Pooling means 150 bp scores the same in Rome or Paris, so Italy scores structurally higher; the country-relative variant in the robustness table answers "stressed by its own standards".</p>
       <h3>Aggregation</h3>
-      <p>Country index = (w &middot; z)&prime; C (w &middot; z), with equal weights w and C the exponentially weighted correlation of the two percentiles around 0.5 (lambda 0.93). When both indicators are high and move together the index approaches the square of their average; when one is high alone it stays lower. The quadratic form splits exactly into the contribution of each component. The euro area index weights the countries by nominal GDP of the previous year (Eurostat).</p>
+      <p>Country index = (w &middot; z)&prime; C (w &middot; z), with equal weights w and C the exponentially weighted correlation of the two percentiles around 0.5 (lambda 0.93, the value the CISS uses on weekly data; on monthly data its half-life is about ten months). When both indicators are high and move together the index approaches the square of their average; when one is high alone it stays lower. The quadratic form splits exactly into the contribution of each component. The euro area index weights the countries by nominal GDP of the previous year (Eurostat).</p>
       <h3>No look-ahead, burn-in</h3>
       <p>Ranks and correlations are computed recursively from January 1999. The first five years are too short for stable ranks: they are shown with full-sample ranks, shaded and flagged ex post, and never feed the values that follow. The 2011-2012 crisis is therefore measured out of sample. A unit test checks that truncating the data leaves every past value unchanged.</p>
       <h3>Why monthly</h3>

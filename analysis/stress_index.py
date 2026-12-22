@@ -206,7 +206,7 @@ def robustness(months, bp, gdp, base):
 
 def episode_check(series, episodes):
     """For each landmark episode (importance 3), the index that month, its max within one month either side,
-    and the percentile of that max in the series' own history."""
+    and the percentile of that max in the series' own history since the end of the burn-in."""
     out = []
     for e in episodes:
         if e.get("importance") != 3:
@@ -227,7 +227,7 @@ def episode_check(series, episodes):
             i = months.index(m)
             window = pts[max(0, i - 1): i + 2]
             peak = max(p["essi"] for p in window)
-            hist = [p["essi"] for p in pts]
+            hist = [p["essi"] for p in pts if not p["ex_post"]] or [p["essi"] for p in pts]
             out.append({"id": e["id"], "title": e["title"], "month": m, "series": c, "essi": pts[i]["essi"], "peak_pm1": peak,
                         "percentile": round(100 * sum(v <= peak for v in hist) / len(hist), 1), "ex_post": pts[i]["ex_post"]})
     return out

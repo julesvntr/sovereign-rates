@@ -166,13 +166,16 @@
       const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
       const iso = new Date(t0 + (px - M.l) / (W - M.l - M.r) * (t1 - t0)).toISOString().slice(0, 10);
       let rows = "", dd = "", shown = null;
+      const vals = [];
       series.forEach((s, j) => {
         const i = idxOnOrBefore(dateLists[j], iso); if (i < 0) return;
         const [d, v] = s.pts[i]; shown = shown && shown > d ? shown : d;
         dd += `<circle class="pt" r="3.5" fill="${color(s.c)}" cx="${x(d)}" cy="${y(v)}"/>`;
-        rows += `<div class="r"><span><i style="--c:${color(s.c)}"></i>${esc(s.label)}</span><b>${fmtPct(v)}</b></div>`;
+        vals.push([s, d, v]);
       });
       if (!shown) return;
+      // A series that stops earlier says so: its last value is not a value of the date shown.
+      for (const [s, d, v] of vals) rows += `<div class="r"><span><i style="--c:${color(s.c)}"></i>${esc(s.label)}${d !== shown ? ` (${fmtDate(d, { day: "numeric", month: "short" })})` : ""}</span><b>${fmtPct(v)}</b></div>`;
       cross.setAttribute("x1", x(shown)); cross.setAttribute("x2", x(shown)); cross.setAttribute("visibility", "visible");
       const evt = EVENTS.find(([ed]) => Math.abs(Date.parse(ed) - Date.parse(shown)) <= 3 * 864e5);
       dots.innerHTML = dd;

@@ -118,7 +118,7 @@
       "countries": ["ES"],
       "category": "fiscal",
       "importance": 2,
-      "title": "Spain requests bank rescue",
+      "title": "Eurogroup backs a Spanish bank rescue",
       "description": "The Eurogroup agrees to lend up to EUR 100bn to recapitalise Spanish banks. The doom loop between banks and sovereign keeps pushing Bonos yields higher over the following weeks.",
       "spread_bp_approx": {"ES": 500},
       "confidence": "medium",
@@ -301,7 +301,7 @@
       "category": "ecb",
       "importance": 3,
       "title": "Lagarde: \"not here to close spreads\"",
-      "description": "As Covid-19 hits Italy first, Christine Lagarde says the ECB is not there to close spreads. BTP-Bund widens by about 60bp in a day, the largest daily jump since 2011.",
+      "description": "As Covid-19 hits Italy first, Christine Lagarde says the ECB is not there to close spreads. BTP-Bund widens by up to 60bp within hours; on daily closes it adds 26bp, to 229bp.",
       "spread_bp_approx": {"IT": 260},
       "confidence": "high",
       "sources": [
@@ -343,7 +343,7 @@
       "category": "political",
       "importance": 2,
       "title": "Draghi government sworn in",
-      "description": "Former ECB president Mario Draghi forms a national unity government. With PEPP purchases ongoing, BTP-Bund trades near 90-100bp, its lowest since 2015.",
+      "description": "Former ECB president Mario Draghi forms a national unity government. With PEPP purchases ongoing, BTP-Bund trades near 90-100bp, its lowest since early 2016.",
       "spread_bp_approx": {"IT": 95},
       "confidence": "medium",
       "sources": [
@@ -517,7 +517,7 @@
       "category": "ecb",
       "importance": 2,
       "title": "ECB resumes hiking",
-      "description": "Facing higher energy prices and inflation, the ECB raises its key rates by 25bp. Global yields rise, with the 10-year Bund at its highest since 2009, exposing high-deficit sovereigns.",
+      "description": "Facing higher energy prices and inflation, the ECB raises its key rates by 25bp. Global yields rise, with the 10-year Bund at its highest since 2011, exposing high-deficit sovereigns.",
       "spread_bp_approx": {"FR": 85},
       "confidence": "medium",
       "sources": [
@@ -531,7 +531,7 @@
       "category": "fiscal",
       "importance": 3,
       "title": "France 2027 budget, spread above 150bp",
-      "description": "The 2027 budget is presented with a EUR 54bn effort, after the deficit target for 2026 slipped to 5.4% of GDP and the debt agency announced EUR 340bn of 2027 issuance. The OAT-Bund spread, around 70bp in June, breaks 100bp in late September and reaches about 158bp on 2 October; the OAT records its worst quarter since the euro's creation.",
+      "description": "The 2027 budget is presented with a EUR 54bn effort, after the deficit target for 2026 slipped to 5.4% of GDP and the debt agency announced EUR 340bn of 2027 issuance. The OAT-Bund spread, around 70bp in June, breaks 100bp in late September and reaches about 158bp on 2 October.",
       "spread_bp_approx": {"FR": 158},
       "confidence": "high",
       "sources": [
@@ -591,7 +591,7 @@
       "category": "political",
       "importance": 2,
       "title": "Spain swings right",
-      "description": "The People's Party wins the snap election and Vox becomes kingmaker; Sánchez concedes. Spanish equities rally the next day and Bonos-Bund stays contained, in contrast with France.",
+      "description": "The People's Party wins the snap election and Vox becomes kingmaker; Sánchez concedes. Spanish equities open higher the next day and Bonos-Bund stays contained, in contrast with France.",
       "spread_bp_approx": {"ES": 65},
       "confidence": "medium",
       "sources": [
@@ -610,8 +610,7 @@
       "spread_bp_approx": {"FR": 130},
       "confidence": "high",
       "sources": [
-        {"label": "Toute l'Europe, 11 December 2026", "url": "https://www.touteleurope.eu/economie-et-social/budget-2027-de-la-securite-sociale-un-49-3-declenche-sur-la-partie-recettes-apres-le-rejet-de-deux-motions-de-censure-des-partis-de-gauche-qui-retentent-le-coup/"},
-        {"label": "Le Temps", "url": "https://www.letemps.ch/en/world/france/lecornu-government-survives-no-confidence-votes-thanks-to-the-temporary-goodwill-of-the-national-rally"}
+        {"label": "Toute l'Europe, 11 December 2026", "url": "https://www.touteleurope.eu/economie-et-social/budget-2027-de-la-securite-sociale-un-49-3-declenche-sur-la-partie-recettes-apres-le-rejet-de-deux-motions-de-censure-des-partis-de-gauche-qui-retentent-le-coup/"}
       ]
     }
   ]

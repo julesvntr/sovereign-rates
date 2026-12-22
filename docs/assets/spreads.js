@@ -15,6 +15,8 @@
   const fmtMonth = (m) => fmtDate(m + "-15", { month: "short", year: "numeric" });
   const fmtBp = (v) => (v == null ? "n/a" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(0) + " bp");
   const ts = (iso) => new Date((iso.length === 7 ? iso + "-15" : iso) + "T00:00:00Z").getTime();
+  // English ordinal, and 100 only for the highest value itself.
+  const pctile = (v, isMax) => { const n = isMax ? 100 : Math.min(99, Math.round(v)), t = n % 100, u = n % 10; return n + (t > 10 && t < 14 ? "th" : ["th", "st", "nd", "rd"][u] || "th"); };
   const niceStep = (span, target) => { const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); };
   const fit = (el, ratio, min, max) => { const w = Math.max(320, el.clientWidth || 900); return [w, Math.round(Math.min(max, Math.max(min, w * ratio)))]; };
 
@@ -111,11 +113,14 @@
     const svg = $("svg", box), tip = $(".tip", box), cross = $(".cross", box), dots = $(".dots", box);
     const all = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort();
     const near = (arr, d) => { let lo2 = 0, hi2 = arr.length - 1, a = -1; while (lo2 <= hi2) { const m = (lo2 + hi2) >> 1; if (arr[m] <= d) { a = m; lo2 = m + 1; } else hi2 = m - 1; } return a; };
+    const epNear = (px) => eps.reduce((b, e) => { const g = Math.abs(x(e.date) - px); return g < 7 && (!b || g < Math.abs(x(b.date) - px)) ? e : b; }, null);
     svg.addEventListener("pointermove", (ev) => {
       const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
       const tt = t0 + (px - M.l) / (W - M.l - M.r) * (t1 - t0);
       const iso = new Date(tt).toISOString().slice(0, all[0].length === 7 ? 7 : 10);
-      const i = Math.max(0, near(all, iso)), d = all[i];
+      // Over a marker, the tooltip moves to the date of the nearest episode: values and event then share one date.
+      const hitEp = epNear(px);
+      const i = Math.max(0, near(all, hitEp ? hitEp.date.slice(0, all[0].length) : iso)), d = all[i];
       cross.setAttribute("x1", x(d)); cross.setAttribute("x2", x(d)); cross.setAttribute("visibility", "visible");
       let rows = "", dd = "", acc = 0;
       series.forEach((s) => {
@@ -123,10 +128,10 @@
         const [pd, v] = s.pts[j]; if (pd !== d && !opts.stacked && (ts(d) - ts(pd)) > (opts.gapDays || 20) * 864e5) return;
         acc += v || 0;
         if (!opts.stacked) dd += `<circle class="pt" r="3.5" fill="${s.color}" cx="${x(pd)}" cy="${y(v)}"/>`;
-        rows += `<div class="r"><span><i style="--c:${s.color}"></i>${esc(s.label)}</span><b>${opts.fmtV ? opts.fmtV(v) : Math.round(v) + " bp"}</b></div>`;
+        const own = pd !== d && !opts.stacked ? ` (${pd.length === 7 ? fmtMonth(pd) : fmtDate(pd, { day: "numeric", month: "short" })})` : "";
+        rows += `<div class="r"><span><i style="--c:${s.color}"></i>${esc(s.label)}${own}</span><b>${opts.fmtV ? opts.fmtV(v) : Math.round(v) + " bp"}</b></div>`;
       });
       if (opts.stacked && opts.total) { const j = near(opts.total.map((p) => p[0]), d); if (j >= 0) rows += `<div class="r"><span>Index</span><b>${opts.total[j][1].toFixed(2)}</b></div>`; }
-      const hitEp = eps.find((e) => Math.abs(x(e.date) - px) < 7);
       const extra = opts.extra ? opts.extra(d) : "";
       dots.innerHTML = dd;
       tip.innerHTML = `<div class="t">${d.length === 7 ? fmtMonth(d) : fmtDate(d)}</div>${rows}${extra}${hitEp ? `<div style="margin-top:6px;max-width:260px;white-space:normal"><b>${esc(hitEp.title)}</b><br><span style="color:var(--text-3)">${fmtDate(hitEp.date)}</span></div>` : ""}`;
@@ -138,7 +143,7 @@
     svg.addEventListener("pointerleave", () => { tip.classList.remove("on"); dots.innerHTML = ""; cross.setAttribute("visibility", "hidden"); });
     svg.addEventListener("click", (ev) => {
       const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
-      const hitEp = eps.find((e) => Math.abs(x(e.date) - px) < 7);
+      const hitEp = epNear(px);
       if (hitEp) { const row = document.getElementById("ep-" + hitEp.id); if (row) { row.scrollIntoView({ behavior: "smooth", block: "center" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1600); } }
     });
   }
@@ -164,7 +169,7 @@
     if (S.monthly) for (const c of ["FR", "IT", "ES"]) {
       const s = S.monthly.stats[c]; if (!s) continue;
       out.push(`<div class="tile"><div class="lbl">${PAIR[c]}, monthly</div><div class="val">${s.bp.toFixed(0)}<small>bp</small></div>
-        <div class="chg"><span>1y ${fmtBp(s.changes["1y"])}</span></div><div class="note">${fmtMonth(s.date)} average, ${s.percentile.toFixed(0)}th percentile since 1999</div></div>`);
+        <div class="chg"><span>1y ${fmtBp(s.changes["1y"])}</span></div><div class="note">${fmtMonth(s.date)} average, ${pctile(s.percentile, s.bp >= s.max[1])} percentile since 1999${s.percentile > 99 && s.bp < s.max[1] ? `, high ${s.max[1].toFixed(0)} in ${fmtMonth(s.max[0])}` : ""}</div></div>`);
     }
     const ea = X && X.series.EA; if (ea) { const l = ea[ea.length - 1];
       out.push(`<div class="tile"><div class="lbl">Stress index, euro area</div><div class="val">${l.essi.toFixed(2)}</div>
@@ -209,14 +214,14 @@
       + '<span><i style="--c:var(--text)"></i>Index</span>' + (bands.length ? '<span><i style="--c:var(--border-2);border-top-width:8px"></i>Burn-in (ex post)</span>' : "");
     const l = pts[pts.length - 1];
     const hist = pts.filter((p) => !p.ex_post).map((p) => p.essi), pct = hist.length ? Math.round(100 * hist.filter((v) => v <= l.essi).length / hist.length) : null;
-    $("#essi-note").textContent = `${NAMES[c]}: ${l.essi.toFixed(2)} in ${fmtMonth(l.month)}${pct != null ? `, ${pct}th percentile of the index since the end of the burn-in` : ""}.`
+    $("#essi-note").textContent = `${NAMES[c]}: ${l.essi.toFixed(2)} in ${fmtMonth(l.month)}${pct != null ? `, ${pctile(pct, l.essi >= Math.max(...hist))} percentile of the index since the end of the burn-in` : ""}.`
       + (c === "EA" ? ` Weights: ${Object.entries(l.weights).map(([k, w]) => `${NAMES[k]} ${(w * 100).toFixed(0)}%`).join(", ")}.` : "");
   }
 
   function validation() {
     if (!X) return;
     const rows = X.episodes.map((e) => `<tr><td>${fmtMonth(e.month)}</td><td style="text-align:left;white-space:normal">${esc(e.title)}</td><td>${esc(e.series)}</td><td>${e.essi.toFixed(2)}</td><td>${e.peak_pm1.toFixed(2)}</td><td>${e.percentile.toFixed(0)}${e.ex_post ? " (ex post)" : ""}</td></tr>`).join("");
-    $("#validation").innerHTML = `<table class="data"><thead><tr><th>Month</th><th style="text-align:left">Landmark episode</th><th>Series</th><th>Index</th><th>Peak ±1m</th><th>Percentile of peak</th></tr></thead><tbody>${rows}</tbody></table>`;
+    $("#validation").innerHTML = `<table class="data"><thead><tr><th>Month</th><th style="text-align:left">Landmark episode</th><th>Series</th><th>Index</th><th>Peak ±1m</th><th>Percentile of peak, after burn-in</th></tr></thead><tbody>${rows}</tbody></table>`;
     $("#robust").innerHTML = `<table class="data"><thead><tr><th>Variant</th><th>Correlation with baseline</th></tr></thead><tbody>${X.robustness.map((r) => `<tr><td>${esc(r.variant)}</td><td>${r.corr_with_baseline == null ? "n/a" : r.corr_with_baseline.toFixed(3)}</td></tr>`).join("")}</tbody></table>`;
   }
 

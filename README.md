@@ -20,7 +20,7 @@ Site: https://julesvntr.github.io/sovereign-rates/
 ## Known limits
 - **Curves are not on one basis.** Each is kept as its publisher computes it: par yields (US, UK), fitted zero-coupon rates (Germany, euro area), constant-maturity yields (Japan), benchmark bonds (Italy), transaction averages (Spain). Cross-country comparisons flag it.
 - **No daily French curve.** No free daily French series can be republished: the licence was requested from the Banque de France, then from Euronext, which answered that republication requires a paid licence. France is covered by the ECB monthly 10-year convergence yield, so OAT-Bund and the stress index are monthly.
-- **Publication lags.** Italy is published about six weeks late and Japan up to a month late; the site shows the date of each last observation.
+- **Publication lags.** Italy is published up to six weeks late, the others within a few business days; the site shows the date of each last observation.
 - **Short coverage for some issuers.** The UK par curve has three points (5, 10, 20 years); Italy four (3, 5, 10, 30 years).
 - **No euro area real yields.** No free source with republication rights for OATi, BTP€i or inflation-linked Bunds.
 

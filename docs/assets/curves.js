@@ -67,7 +67,7 @@
     return x && y ? { v: (y.v - x.v) * 100, chg: x.chg != null && y.chg != null ? y.chg - x.chg : null } : null;
   };
   // Name the move of a curve from the change of its short and long ends.
-  const shape = (s, l) => (s > 0 && l > 0 ? (s > l ? "bear flattening" : "bear steepening") : s < 0 && l < 0 ? (s < l ? "bull steepening" : "bull flattening") : "twist");
+  const shape = (s, l) => (Math.abs(s - l) < 5 ? "close to a parallel shift" : s >= 0 && l >= 0 ? (s > l ? "a bear flattening" : "a bear steepening") : s <= 0 && l <= 0 ? (s < l ? "a bull steepening" : "a bull flattening") : s > l ? "a flattening, with the two ends in opposite directions" : "a steepening, with the two ends in opposite directions");
   const day = (iso) => fmtDate(iso, { day: "numeric", month: "short" });
 
   function note() {
@@ -83,12 +83,12 @@
     }
     for (const [id, name] of [["us", "Treasuries"], ["de", "Bunds"]]) {
       const c = by[id], s = pt(c, "2Y", "1y"), l = pt(c, "30Y", "1y"), sl = slopeOf(c, "2Y", "10Y");
-      if (s && l && sl) points.push(`${name} over a year: 2y ${sgn(s.chg)} bp, 30y ${sgn(l.chg)} bp, a ${shape(s.chg, l.chg)}. 2s10s at ${sgn(sl.v)} bp.`);
+      if (s && l && sl) points.push(`${name} over a year: 2y ${sgn(s.chg)} bp, 30y ${sgn(l.chg)} bp, ${shape(s.chg, l.chg)}. 2s10s at ${sgn(sl.v)} bp.`);
     }
     if (cross.it) points.push(`BTP-Bund 10y at ${cross.it.bp.toFixed(0)} bp on ${day(cross.it.date)}, the latest Italian publication${cross.es ? `; Bonos-Bund at ${cross.es.bp.toFixed(0)} bp on ${day(cross.es.date)}` : ""}.`);
     for (const id of ["us", "jp"]) {
       const c = by[id], t = c && c.ten_year, y = pt(c, "10Y", "1y");
-      if (t && y) points.push(`${RUN[id]} 10y ${sgn(y.chg)} bp over a year, at the ${t.percentile_since_start.toFixed(0)}th percentile of its range since 2008 (${num(t.min)}% to ${num(t.max)}%).`);
+      if (t && y) points.push(`${RUN[id]} 10y ${sgn(y.chg)} bp over a year, ${t.value >= t.max ? "the highest close" : `above ${Math.min(99, Math.floor(t.percentile_since_start))}% of closes`} since 2008 (range ${num(t.min)}% to ${num(t.max)}%).`);
     }
     $("#points").innerHTML = points.map((p) => `<li>${esc(p)}</li>`).join("");
     const rows = ["us", "de", "uk", "jp", "it", "es"].filter((id) => by[id]).map((id) => { const p = pt(by[id], "10Y"); return p ? `<tr><td>${RUN[id]}</td><td>${num(p.v)}</td><td>${p.chg == null ? "" : sgn(p.chg, 1)}</td><td class="d">${day(by[id].date)}</td></tr>` : ""; });
@@ -232,7 +232,7 @@
     }
     el.innerHTML = h + "</tbody></table>";
     const refs = ids.map((id) => by[id].ref_dates[win] ? `${RUN[id]} ${day(by[id].date)} vs ${fmtDate(by[id].ref_dates[win])}` : "").filter(Boolean);
-    $("#latest-foot").textContent = `Changes in bp over the chosen window, slopes with their change in smaller type. Closes compared: ${refs.join("; ")}. Spreads to the Bund are taken on each issuer's own date and mix bases (a few bp).`;
+    $("#latest-foot").textContent = `Changes in bp over the chosen window, slopes with their change in smaller type. Closes compared: ${refs.join("; ")}. Spreads to the Bund are taken on each issuer's own date and mix bases (see the method page).`;
   }
 
   /* ---------- History chart ---------- */
@@ -330,7 +330,8 @@
         const i = idxOnOrBefore(s.pts.map((p) => p[0]), d); if (i < 0) continue;
         const v = s.pts[i][1];
         dd += `<circle class="pt" r="3.5" fill="${color(s.id)}" cx="${x(s.pts[i][0])}" cy="${y(v)}"/>`;
-        rows += `<div class="r"><span><i style="--c:${color(s.id)}"></i>${s.label}</span><b>${unitBp ? Math.round(v) + " bp" : fmtPct(v)}</b></div>`;
+        const own = s.pts[i][0] !== d ? ` (${day(s.pts[i][0])})` : "";
+        rows += `<div class="r"><span><i style="--c:${color(s.id)}"></i>${s.label}${own}</span><b>${unitBp ? Math.round(v) + " bp" : fmtPct(v)}</b></div>`;
       }
       const evt = EVENTS.find(([ed]) => Math.abs(daysBetween(ed, d)) <= 3);
       dots.innerHTML = dd;
