@@ -33,6 +33,9 @@ SOURCE = {
     "attribution": "Source: Bank for International Settlements (BIS), central bank policy rates",
 }
 
+# A stretch this long without a value means there was no policy rate (Japan, 4 April 2013 to 20 September 2016).
+GAP_DAYS = 60
+
 # BIS code -> (economy, central bank, rate as defined by the BIS, region, note). Order = display order.
 ECONOMIES = [
     ("US", "United States", "Federal Reserve", "Fed funds target range, midpoint", "Americas", "Also collected from the New York Fed."),
@@ -40,7 +43,7 @@ ECONOMIES = [
      "One rate for the 21 euro countries, Germany, France, Italy and Spain included. Also collected from the ECB."),
     ("GB", "United Kingdom", "Bank of England", "Bank Rate", "Europe", "Also collected from the Bank of England."),
     ("JP", "Japan", "Bank of Japan", "Uncollateralised overnight call rate target (-0.1% policy-rate balance rate 2016-2024)", "Asia-Pacific",
-     "From March to July 2024 the target was a 0 to 0.1% range. The Bank of Japan sets its target in statements, not as a data series."),
+     "No policy rate from April 2013 to September 2016 in the BIS series. From March to July 2024 the target was a 0 to 0.1% range. The Bank of Japan sets its target in statements, not as a data series."),
     ("CN", "China", "People's Bank of China", "1-year Loan Prime Rate", "Asia-Pacific",
      "The BIS tracks the 1-year LPR, quoted by banks. Since mid-2024 the PBoC calls the 7-day reverse repo rate its main policy rate."),
     ("IN", "India", "Reserve Bank of India", "Policy repo rate", "Asia-Pacific", ""),
@@ -129,7 +132,7 @@ def build_world(by_code, url):
     economies, missing = [], []
     for code, name, bank, rate, region, note in ECONOMIES:
         daily = by_code.get(code)
-        steps = to_steps(daily) if daily else []
+        steps = to_steps(daily, gap_days=GAP_DAYS) if daily else []
         if not steps:
             missing.append(code)
             continue
@@ -175,7 +178,7 @@ def build_boj(daily):
             "source_url": "https://data.bis.org/topics/CBPOL/BIS,WS_CBPOL,1.0/D.JP",
             "license": SOURCE["license"], "attribution": SOURCE["attribution"],
             "headline": "policy_rate", "headline_label": "Short-term policy rate",
-            "series": {"policy_rate": series_entry("Short-term policy rate (BIS definition)", daily)}}
+            "series": {"policy_rate": series_entry("Short-term policy rate (BIS definition)", daily, gap_days=GAP_DAYS)}}
 
 
 def main():

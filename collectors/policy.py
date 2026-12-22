@@ -12,23 +12,30 @@ Each central bank has its own file docs/data/policy/<id>.json:
      "series": {"<name>": {"label", "steps", "last_obs"}}, "updated_at"}
 """
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from common import DATA, START
 
 POLICY = DATA / "policy"
 
 
-def to_steps(daily, decimals=3):
-    """{date: value} or [(date, value)] -> [[date, value], ...] keeping the first day and every change; nulls skipped."""
+def to_steps(daily, decimals=3, gap_days=None):
+    """{date: value} or [(date, value)] -> [[date, value], ...] keeping the first day and every change; nulls skipped.
+
+    With gap_days, a longer stretch without any value is kept as a hole: a [first missing day, null] step, then the
+    next value. Without it the last level would be carried over years in which there was no policy rate.
+    """
     items = sorted(daily.items() if isinstance(daily, dict) else daily)
-    out = []
+    out, prev = [], None
     for d, v in items:
         if v is None or d < START:
             continue
         v = round(v, decimals)
-        if not out or abs(out[-1][1] - v) > 1e-9:
+        if gap_days and prev and (date.fromisoformat(d) - date.fromisoformat(prev)).days > gap_days:
+            out.append([(date.fromisoformat(prev) + timedelta(days=1)).isoformat(), None])
+        if not out or out[-1][1] is None or abs(out[-1][1] - v) > 1e-9:
             out.append([d, v])
+        prev = d
     return out
 
 
@@ -40,7 +47,7 @@ def last_obs(daily):
 
 
 def level_on(steps, iso):
-    """Level in force on a date, from change points; None before the first point."""
+    """Level in force on a date, from change points; None before the first point and inside a hole."""
     out = None
     for d, v in steps:
         if d > iso:
@@ -49,8 +56,8 @@ def level_on(steps, iso):
     return out
 
 
-def series_entry(label, daily, decimals=3):
-    return {"label": label, "steps": to_steps(daily, decimals), "last_obs": last_obs(daily)}
+def series_entry(label, daily, decimals=3, gap_days=None):
+    return {"label": label, "steps": to_steps(daily, decimals, gap_days), "last_obs": last_obs(daily)}
 
 
 def write_policy(doc, name=None):
@@ -72,10 +79,8 @@ def compare_steps(ref, other, dates, timing_days=5):
     Returns {"days", "agree", "timing", "differ", "examples"}: a difference within timing_days of a change in
     either series counts as timing (effective date versus announcement date), the rest as a real difference.
     """
-    from datetime import date as _d
-
     changes = sorted({d for d, _ in ref[1:]} | {d for d, _ in other[1:]})
-    near = lambda iso: any(abs((_d.fromisoformat(iso) - _d.fromisoformat(c)).days) <= timing_days for c in changes)
+    near = lambda iso: any(abs((date.fromisoformat(iso) - date.fromisoformat(c)).days) <= timing_days for c in changes)
     out = {"days": 0, "agree": 0, "timing": 0, "differ": 0, "examples": []}
     for iso in dates:
         a, b = level_on(ref, iso), level_on(other, iso)

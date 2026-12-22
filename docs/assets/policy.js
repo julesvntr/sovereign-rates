@@ -15,7 +15,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fmtDate = (iso, opts = { day: "numeric", month: "short", year: "numeric" }) =>
     new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" });
-  const fmtPct = (v, d = 2) => (v == null ? "n/a" : v.toFixed(d) + "%");
+  const fmtPct = (v, d = 2) => (v == null ? "n/a" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(d) + "%");
   const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±");
   const fmtBp = (v) => (v == null ? "n/a" : sign(Math.round(v)) + Math.abs(Math.round(v)) + " bp");
   const today = new Date().toISOString().slice(0, 10);
@@ -31,13 +31,25 @@
 
   async function load() {
     const get = (p) => fetch(p, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [f, e, b, j, w, fw, m] = await Promise.all(["fed", "ecb", "boe", "boj", "world", "forwards", "meetings"].map((n) => get(`data/policy/${n}.json`)));
+    const [f, e, b, j, w, fw, m, dec] = await Promise.all(["fed", "ecb", "boe", "boj", "world", "forwards", "meetings", "decisions"].map((n) => get(`data/policy/${n}.json`)));
     [["fed", f], ["ecb", e], ["boe", b], ["boj", j]].forEach(([k, v]) => { if (v && v.series) P[k] = v; });
     world = w; fwd = fw; meet = m;
+    addDecisions((dec && dec.decisions) || []);
     BANKS.forEach((k) => { if (!P[k]) state.on.delete(k); });
   }
 
-  // Level in force on a date from change points.
+  // Decisions entered by hand (decisions.json), used only while the source file stops before their effective date.
+  function addDecisions(list) {
+    for (const d of list) {
+      const doc = d.bank && P[d.bank], eco = world && world.economies && world.economies.find((x) => x.code === d.code);
+      if (doc) { const s = doc.series[doc.headline]; if (s.last_obs < d.effective) { s.steps.push([d.effective, d.rate]); doc.decision = d; } }
+      if (eco && eco.last_obs < d.effective && d.effective <= today) Object.assign(eco, { steps: [...eco.steps, [d.effective, d.rate]], latest: d.rate, last_change: d.effective, last_obs: d.effective, decision: d });
+    }
+  }
+  // An announced move that is not in force yet.
+  const pending = (bank) => { const d = P[bank] && P[bank].decision; return d && d.effective > today ? d : null; };
+
+  // Level in force on a date from change points; null inside a period without a policy rate.
   function levelOn(steps, iso) {
     let out = null;
     for (const [d, v] of steps) { if (d > iso) break; out = v; }
@@ -61,7 +73,7 @@
     return `${levelOn(headSteps(bank), iso).toFixed(2)}<small>%</small>`;
   }
   function lastMove(bank) {
-    const s = headSteps(bank);
+    const s = headSteps(bank).filter((x) => x[0] <= today);
     if (s.length < 2) return null;
     const [d, v] = s[s.length - 1], prev = s[s.length - 2][1];
     return { date: d, bp: (v - prev) * 100 };
@@ -74,16 +86,16 @@
     const out = [];
     for (const k of BANKS) {
       if (!P[k]) continue;
-      const mv = lastMove(k), nx = nextMeeting(k);
+      const mv = lastMove(k), nx = nextMeeting(k), pe = pending(k);
       const priced = pricedChange(Object.keys(CURVE_BANK).find((c) => CURVE_BANK[c] === k), 4);
       out.push(`<div class="tile"><div class="lbl">${SHORT[k]}</div>
         <div class="val">${levelText(k)}</div>
         <div class="chg">${mv ? `<span>Last move ${fmtBp(mv.bp)}, ${fmtDate(mv.date, { month: "short", year: "numeric" })}</span>` : ""}</div>
-        <div class="note">${nx ? `Next decision ${fmtDate(nx.date, { day: "numeric", month: "short" })}` : ""}${priced != null ? `; 12m priced ${fmtBp(priced)}` : ""}</div></div>`);
+        <div class="note">${pe ? `${fmtPct(pe.rate)} from ${fmtDate(pe.effective, { day: "numeric", month: "short" })}, decided ${fmtDate(pe.decided, { day: "numeric", month: "short" })}. ` : ""}${nx ? `Next decision ${fmtDate(nx.date, { day: "numeric", month: "short" })}` : ""}${priced != null ? `; 12m curve-implied ${fmtBp(priced)}` : ""}</div></div>`);
     }
     $("#pol-tiles").innerHTML = out.join("");
     const obs = BANKS.filter((k) => P[k]).map((k) => P[k].series[P[k].headline].last_obs).sort();
-    $("#pol-asof").innerHTML = obs.length ? `Rates in force on <b>${fmtDate(obs[obs.length - 1])}</b>, from the New York Fed, the ECB, the Bank of England and the BIS. Updated every weekday.` : "Policy-rate files not available yet.";
+    $("#pol-asof").innerHTML = obs.length ? `Rates in force on <b>${fmtDate(obs[obs.length - 1])}</b>, from the New York Fed, the ECB, the Bank of England and the BIS. Updated every weekday.${BANKS.filter((k) => P[k] && P[k].decision && !pending(k)).map((k) => ` ${SHORT[k]}: ${fmtPct(P[k].decision.rate)} since ${fmtDate(P[k].decision.effective, { day: "numeric", month: "short" })}, from its <a href="${esc(P[k].decision.source_url)}">statement</a>, not yet in the source file.`).join("")}` : "Policy-rate files not available yet.";
   }
 
   // Priced change in bp between the forward starting at index k (in quarters) and the spot 3-month rate, latest date.
@@ -140,10 +152,11 @@
     for (const [dt, v] of steps) {
       if (dt <= from || dt > to) continue;
       const x = X(t(dt)).toFixed(1);
-      d += d ? `H${x}V${Y(v).toFixed(1)}` : `M${x},${Y(v).toFixed(1)}`;
+      if (v == null) d += cur == null ? "" : `H${x}`;
+      else d += d && cur != null ? `H${x}V${Y(v).toFixed(1)}` : `M${x},${Y(v).toFixed(1)}`;
       cur = v;
     }
-    if (d) d += `H${X(t(to)).toFixed(1)}`;
+    if (d && cur != null) d += `H${X(t(to)).toFixed(1)}`;
     return d;
   }
   function tooltip(chart) {
@@ -181,7 +194,7 @@
     let lo = Infinity, hi = -Infinity;
     for (const k of banks) {
       const ser = k === "fed" ? [P.fed.series.lower.steps, P.fed.series.upper.steps] : [headSteps(k)];
-      for (const s of ser) { const first = levelOn(s, from); for (const [d, v] of s) if (d >= from || v === first) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+      for (const s of ser) { const first = levelOn(s, from); for (const [d, v] of s) if (v != null && (d >= from || v === first)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
     }
     lo = Math.min(0, Math.floor(lo * 2) / 2); hi = Math.ceil((hi + 0.1) * 2) / 2;
     const { X, Y, g } = timeAxes(W, H, t(from), t(to), lo, hi, { yFmt: (v) => v + "%" });
@@ -199,10 +212,10 @@
     chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Policy rates over time">${g}${body}<line class="cross" y1="${M.t}" y2="${H - M.b}" style="display:none"/><rect class="hit" x="${M.l}" y="0" width="${W - M.l - M.r}" height="${H}"/></svg>`;
     $("#rate-legend").innerHTML = banks.map((k) => `<span><i style="--c:${color(k)}"></i>${esc(P[k].headline_label)}${k === "fed" ? " (band)" : ""}</span>`).join("");
     bindHover(chart, $("svg", chart), W, t(from), t(to), (iso) => {
-      const rows = banks.map((k) => `<div class="r"><span><i style="--c:${color(k)}"></i>${SHORT[k]}</span><b>${k === "fed" ? levelText("fed", iso).replace(/<small>%?<\/small>/g, (m) => (m.includes("%") ? "%" : "-")) : fmtPct(levelOn(headSteps(k), iso))}</b></div>`);
+      const rows = banks.map((k) => `<div class="r"><span><i style="--c:${color(k)}"></i>${SHORT[k]}</span><b>${k === "fed" ? levelText("fed", iso).replace(/<small>%?<\/small>/g, (m) => (m.includes("%") ? "%" : "-")) : levelOn(headSteps(k), iso) == null ? "no policy rate" : fmtPct(levelOn(headSteps(k), iso))}</b></div>`);
       return { x: X(t(iso)), html: `<div class="t">${fmtDate(iso)}</div>${rows.join("")}` };
     });
-    $("#rate-foot").innerHTML = BANKS.filter((k) => P[k]).map((k) => `${SHORT[k]}: ${esc(P[k].attribution || P[k].source)}`).join(". ") + ".";
+    $("#rate-foot").innerHTML = BANKS.filter((k) => P[k]).map((k) => `${SHORT[k]}: ${esc(P[k].attribution || P[k].source)}`).join(". ") + "." + (state.on.has("boj") ? " Bank of Japan: no policy rate from 4 April 2013 to 20 September 2016 in the BIS series, when it targeted the monetary base; the line is interrupted." : "");
   }
 
   /* ---------- Implied path ---------- */
@@ -211,6 +224,13 @@
     const anchor = anchorOn(CURVE_BANK[curve], date);
     if (anchor == null || !row) return null;
     return { date, anchor, steps: fwd.starts_months.map((m, k) => ({ from: addMonths(date, m), to: addMonths(date, m + 3), v: anchor + row[k] - row[0] })) };
+  }
+  // Three-month forward starting on a given day, linear between the two quarterly forwards around it.
+  function forwardFrom(path, day) {
+    const i = path.steps.findIndex((q) => q.from <= day && day < q.to);
+    if (i < 0) return null;
+    const a = path.steps[i], b = path.steps[i + 1];
+    return { v: b ? a.v + (b.v - a.v) * (t(day) - t(a.from)) / (t(b.from) - t(a.from)) : a.v };
   }
   function idxBefore(dates, iso) { let ans = -1; for (let i = 0; i < dates.length; i++) { if (dates[i] <= iso) ans = i; else break; } return ans; }
 
@@ -260,13 +280,13 @@
     });
     // meeting table
     const rows = meetingsOf(bank).filter((m) => m.date >= cur.date && m.date < cur.steps[cur.steps.length - 1].to).map((m) => {
-      const day = shiftDate(m.date, 1), s = cur.steps.find((q) => q.from <= day && day < q.to);
+      const s = forwardFrom(cur, shiftDate(m.date, 1));
       if (!s) return "";
       const chg = (s.v - cur.anchor) * 100;
       return `<tr><th>${fmtDate(m.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}${m.projections ? ' <span class="pill">Projections</span>' : ""}</th><td>${fmtPct(s.v)}</td><td class="${chg > 0.5 ? "up" : chg < -0.5 ? "down" : ""}">${fmtBp(chg)}</td><td>${(chg / 25 > 0 ? "+" : chg / 25 < 0 ? "−" : "") + Math.abs(chg / 25).toFixed(1)}</td></tr>`;
     }).join("");
-    $("#path-table").innerHTML = rows ? `<table class="data"><thead><tr><th>${SHORT[bank]} decision</th><th>Curve-implied rate</th><th>vs today</th><th>25 bp moves</th></tr></thead><tbody>${rows}</tbody></table>
-      <p class="chart-foot">Rate of the quarterly step covering the day after each decision, anchored on today's ${bank === "fed" ? "target-range midpoint" : "deposit facility rate"} of ${fmtPct(cur.anchor)}. The first quarter is the anchor itself, so a move priced for a decision inside it reads as zero here.</p>` : "";
+    $("#path-table").innerHTML = rows ? `<table class="data"><thead><tr><th>${SHORT[bank]} decision</th><th>Three months after it, implied</th><th>vs today</th><th>25 bp moves</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="chart-foot">Average rate implied for the three months that start the day after each decision, anchored on today's ${bank === "fed" ? "target-range midpoint" : "deposit facility rate"} of ${fmtPct(cur.anchor)}. A reading includes later decisions inside its three months, so rows are not the odds of one meeting; read from government curves, not OIS.${pending(bank) ? ` The move to ${fmtPct(pending(bank).rate)} decided on ${fmtDate(pending(bank).decided, { day: "numeric", month: "long" })} takes effect on ${fmtDate(pending(bank).effective, { day: "numeric", month: "long" })}: until then the path starts from the old rate and reads about ${Math.round((pending(bank).rate - cur.anchor) * 100)} bp too low.` : ""}</p>` : "";
   }
   function midSteps() {
     const ds = [...new Set([...P.fed.series.lower.steps, ...P.fed.series.upper.steps].map((s) => s[0]))].sort();
@@ -310,11 +330,11 @@
   function detail(r) {
     const W = Math.max(300, Math.min(1060, ($("#world-table").clientWidth || 900) - 30)), H = Math.round(Math.max(170, Math.min(240, W * 0.26)));
     const from = r.steps[0][0], to = r.ended ? r.last_obs : today;
-    const vals = r.steps.map((x) => x[1]);
+    const vals = r.steps.map((x) => x[1]).filter((v) => v != null);
     let lo = Math.min(0, ...vals), hi = Math.max(...vals);
     const st = niceStep(hi - lo || 1, 4); lo = Math.floor(lo / st) * st; hi = Math.ceil((hi + st * 0.2) / st) * st;
     const { X, Y, g } = timeAxes(W, H, t(from), t(to), lo, hi, { yFmt: (v) => +v.toFixed(2) + "%" });
-    const moves = r.steps.slice(1).map((x, i) => ({ d: x[0], v: x[1], bp: (x[1] - r.steps[i][1]) * 100 })).filter((m) => m.d >= shiftDate(to, -730)).reverse();
+    const moves = r.steps.slice(1).map((x, i) => ({ d: x[0], v: x[1], bp: (x[1] - r.steps[i][1]) * 100 })).filter((m) => m.v != null && m.d >= shiftDate(to, -730)).reverse();
     const nx = meet && meet.banks.find((b) => b.code === r.code);
     const next = nx && nx.meetings.find((m) => m.date >= today);
     return `<div class="detail"><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(r.economy)} policy rate since ${from.slice(0, 4)}">${g}<path class="line" d="${stepPath(r.steps, from, to, X, Y)}" stroke="var(--accent)" stroke-width="2"/></svg></div>
@@ -331,7 +351,7 @@
       let e = e0;
       const k = ORIGIN[e0.code];
       if (k && P[k]) {
-        const steps = k === "fed" ? midSteps() : headSteps(k), obs = P[k].series[P[k].headline].last_obs;
+        const steps = (k === "fed" ? midSteps() : headSteps(k)).filter((x) => x[0] <= today), obs = P[k].series[P[k].headline].last_obs;
         if (obs && obs >= e0.last_obs) e = { ...e0, steps, last_obs: obs, latest: steps[steps.length - 1][1], last_change: steps.length > 1 ? steps[steps.length - 1][0] : null, origin: P[k].name };
       }
       const ended = (t(today) - t(e.last_obs)) / 864e5 > 120;
@@ -347,7 +367,7 @@
     el.innerHTML = `<table class="data world"><thead><tr><th>Economy</th><th class="hide-sm">Central bank</th><th>Rate</th><th>Last move</th><th>12 months</th><th class="hide-sm">Since 2020</th></tr></thead><tbody>${rows.map((r) => `
       <tr class="eco-row" data-code="${r.code}" tabindex="0" aria-expanded="${state.open === r.code}"><th><span class="eco"><span class="caret" aria-hidden="true">›</span>${esc(r.economy)}</span><span class="c rate-def" title="${esc(r.rate)}">${esc(r.rate)}</span></th>
       <td class="hide-sm" style="text-align:left">${esc(r.bank)}${r.note ? `<span class="c">${esc(r.note)}</span>` : ""}</td>
-      <td${r.origin ? ` title="From the ${esc(r.origin)} directly"` : ""}>${r.ended ? `<b>n/a</b><span class="c">series ended ${fmtDate(r.last_obs, { month: "short", year: "numeric" })}</span>` : `<b>${fmtPct(r.latest)}</b><span class="c${stale(r) ? " stale" : ""}">as of ${fmtDate(r.last_obs, { day: "numeric", month: "short", year: "2-digit" })}${stale(r) ? ", stale" : ""}</span>`}</td>
+      <td${r.origin ? ` title="From the ${esc(r.origin)} directly"` : ""}>${r.ended ? `<b>n/a</b><span class="c">series ended ${fmtDate(r.last_obs, { month: "short", year: "numeric" })}</span>` : `<b>${fmtPct(r.latest)}</b><span class="c${stale(r) ? " stale" : ""}">as of ${fmtDate(r.last_obs, { day: "numeric", month: "short", year: "2-digit" })}${stale(r) ? ", stale" : ""}</span>${r.decision ? `<span class="c"><a href="${esc(r.decision.source_url)}">central bank statement</a></span>` : ""}`}</td>
       <td>${r.ended ? "" : r.move == null ? "<span class=\"c\">none since 2008</span>" : `<span class="${r.move > 0 ? "up" : "down"}">${fmtBp(r.move)}</span><span class="c">${fmtDate(r.last_change, { month: "short", year: "numeric" })}</span>`}</td>
       <td class="${r.chg > 0 ? "up" : r.chg < 0 ? "down" : ""}">${r.chg == null ? "n/a" : fmtBp(r.chg)}</td>
       <td class="hide-sm">${spark(r.steps)}</td></tr>${state.open === r.code ? `<tr class="eco-detail"><td colspan="6">${detail(r)}</td></tr>` : ""}`).join("")}</tbody></table>`;
@@ -356,8 +376,8 @@
       tr.addEventListener("click", (e) => { if (!e.target.closest("a")) toggle(); });
       tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
     });
-    const lastObs = world.economies.map((e) => e.last_obs).sort().pop();
-    $("#world-foot").innerHTML = `${world.economies.length} economies. Source: Bank for International Settlements (BIS), central bank policy rates, latest observation ${fmtDate(lastObs)}. Rate definitions follow the <a href="${esc(world.doc_url)}">BIS documentation</a>. United States, euro area and United Kingdom: from the central banks directly when more recent than the BIS. An "as of" date marked stale, in red, is more than three weeks old. Click a row for its history.${checkText()}`;
+    const lastObs = world.economies.filter((e) => !e.decision).map((e) => e.last_obs).sort().pop();
+    $("#world-foot").innerHTML = `${world.economies.length} economies. Source: Bank for International Settlements (BIS), central bank policy rates, latest observation ${fmtDate(lastObs)}. Rate definitions follow the <a href="${esc(world.doc_url)}">BIS documentation</a>. United States, euro area and United Kingdom: from the central banks directly when more recent than the BIS. A decision more recent than the BIS file is taken from the central bank's statement when it has been entered by hand (link in the row); others can be missing. An "as of" date marked stale, in red, is more than three weeks old. Click a row for its history.${checkText()}`;
   }
 
   function checkText() {
@@ -365,7 +385,7 @@
     if (!cs.length) return "";
     const name = { US: "United States", XM: "euro area", GB: "United Kingdom" };
     return " Cross-check since 2015, BIS against the central banks' own series: " + cs.map((c) =>
-      `${name[c.code]} ${c.agree} of ${c.days} days identical${c.timing ? `, ${c.timing} around a change date` : ""}${c.differ ? `, <b>${c.differ} different</b>` : ""}`).join("; ") + ".";
+      `${name[c.code]} ${c.agree} of ${c.days} days with a BIS value identical${c.timing ? `, ${c.timing} around a change date` : ""}${c.differ ? `, <b>${c.differ} different</b>` : ""}`).join("; ") + ".";
   }
 
   /* ---------- Calendar ---------- */

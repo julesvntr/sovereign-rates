@@ -65,3 +65,26 @@ def test_cross_check_uses_bis_definitions():
     assert checks["US"]["agree"] == 2 and checks["US"]["differ"] == 0
     assert checks["XM"]["agree"] == 3 and checks["XM"]["differ"] == 0
     assert "GB" not in checks
+
+
+def test_long_stretch_without_a_rate_is_a_hole_not_a_flat_line():
+    from policy import level_on, to_steps
+    daily = {"2013-04-02": 0.05, "2013-04-03": 0.05, "2013-04-04": None, "2016-09-20": None, "2016-09-21": -0.1, "2016-10-10": -0.1}
+    steps = to_steps(daily, gap_days=bis.GAP_DAYS)
+    assert steps == [["2013-04-02", 0.05], ["2013-04-04", None], ["2016-09-21", -0.1]]
+    assert level_on(steps, "2015-08-04") is None and level_on(steps, "2016-10-01") == -0.1
+    assert to_steps({"2013-04-02": 0.05, "2013-05-10": 0.05}, gap_days=bis.GAP_DAYS) == [["2013-04-02", 0.05]]
+
+
+def test_published_japan_series_has_the_documented_hole():
+    from policy import level_on, load_policy
+    steps = load_policy("boj")["series"]["policy_rate"]["steps"]
+    assert ["2013-04-04", None] in steps and level_on(steps, "2016-09-20") is None and level_on(steps, "2016-09-21") == -0.1
+
+
+def test_hand_entered_decisions_are_dated_and_sourced():
+    from policy import load_policy
+    for d in load_policy("decisions")["decisions"]:
+        assert d["code"] in {e[0] for e in bis.ECONOMIES}
+        assert d["decided"] <= d["effective"] and -1 < d["rate"] < 100
+        assert d["source_url"].startswith("https://")
