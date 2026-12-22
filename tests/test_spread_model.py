@@ -150,11 +150,39 @@ def test_forecast_stats_rewards_a_good_forecast():
 
 
 def test_strategy_charges_costs_on_turnover():
-    rows = [{"month": f"2020-0{i + 1}", "s": 100.0, "gap": g, "k": 1.0} for i, g in enumerate([2, -2, 0, 0])]
-    out = sm.strategy(rows)
+    rows = [{"month": f"2020-0{i + 1}", "s": 100.0, "y": 0.04, "gap": g, "k": 1.0} for i, g in enumerate([2, -2, 0, 0])]
+    out = sm.strategy(rows, carry=sm.registered_carry)
     # flat spread: P&L = carry pos x 100/12 minus 2 bp per unit of turnover
     assert out["signal"]["pnl"] == [round(100 / 12 - 2, 3), round(-100 / 12 - 4, 3), -2.0]
     assert out["always_long"]["pnl"][0] == round(100 / 12 - 2, 3) and out["always_long"]["pnl"][1] == round(100 / 12, 3)
+
+
+def test_carry_matches_a_full_repricing_of_both_bonds():
+    # Long a par BTP, short a par Bund in equal DV01, one month with both yields unchanged: the profit per unit of
+    # DV01 is the carry in bp of spread. A 120 bp spread earns about 1.3 bp a month, not 10.
+    def one_month(y, n=10):
+        t = np.arange(1, n + 1) - 1 / 12
+        price = 100 * y * sum((1 + y) ** -t) + 100 * (1 + y) ** -t[-1]
+        return 100 * (price - 100) / sm.par_duration(y)
+    btp, bund = 0.044, 0.032
+    exact = one_month(btp) - one_month(bund)
+    model = sm.carry_bp({"s": 1e4 * (btp - bund), "y": btp})
+    assert abs(model - exact) < 0.2
+    assert sm.registered_carry({"s": 120.0}) > 7 * exact
+
+
+def test_always_long_earns_carry_net_of_duration():
+    rows = [{"month": f"{2015 + i // 12}-{i % 12 + 1:02d}", "s": 150.0, "y": 0.03, "gap": 0.0, "k": 1.0} for i in range(25)]
+    year = sum(sm.strategy(rows)["always_long"]["pnl"][1:13])
+    assert abs(year - 150 / sm.par_duration(0.03)) < 0.01 and year < 20
+
+
+def test_verdict_needs_both_carry_conventions():
+    good = {"signal": {"all": {"sharpe": 1.0}}, "always_long": {"all": {"sharpe": 0.3}}}
+    bad = {"signal": {"all": {"sharpe": 0.2}}, "always_long": {"all": {"sharpe": 2.0}}}
+    res = {"stats": {"3": {"oos_r2": 0.1, "cw_p": 0.01}}, "strategy": good, "strategy_registered": bad}
+    assert not sm.verdict({"A": res})["predictive_value"]
+    assert sm.verdict({"A": {**res, "strategy_registered": good}})["predictive_value"]
 
 
 # ------------------------------------------------------------------ parsers

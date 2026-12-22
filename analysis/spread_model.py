@@ -148,7 +148,9 @@ def build_panel(inputs, country="IT", balance="UBLGIE", ciss_area="U2", fiscal_m
         cols["SMP"].append(1.0 if "2010-05" <= m <= "2012-08" else 0.0)
         cols["OMT"].append(1.0 if m >= "2012-09" else 0.0)
         cols["TPI"].append(1.0 if m >= "2022-07" else 0.0)
-    return {"months": months, **{k: np.array(v, float) for k, v in cols.items()}}
+    # yield of the long leg, decimal: converts carry from basis points of price to basis points of yield
+    y = np.array([yields[country].get(m) if yields[country].get(m) is not None else nan for m in months], float) / 100
+    return {"months": months, "y": y, **{k: np.array(v, float) for k, v in cols.items()}}
 
 
 def design(panel, interaction=False):
@@ -214,7 +216,7 @@ def backtest(panel, origin_month, interaction=False, window=None, horizons=HORIZ
     last = max(i for i in range(T) if np.isfinite(s[i]))
     rows, out = [], {}
     for t in range(t0, last + 1):
-        row = {"month": months[t], "s": float(s[t])}
+        row = {"month": months[t], "s": float(s[t]), "y": float(panel["y"][t])}
         for h in horizons:
             r = forecast_at(panel, t, h, interaction, window)
             row[f"f{h}"] = r["forecast"]
@@ -229,11 +231,29 @@ def backtest(panel, origin_month, interaction=False, window=None, horizons=HORIZ
         out[str(h)] = ec.forecast_stats([r[f"y{h}"] for r in valid], [r[f"f{h}"] for r in valid],
                                         [r[f"ar{h}"] for r in valid], h)
         out[str(h)]["beta_last"] = rows[-1][f"beta{h}"]
-    return {"origin": origin_month, "stats": out, "strategy": strategy(rows), "rows": rows}
+    return {"origin": origin_month, "stats": out, "strategy": strategy(rows),
+            "strategy_registered": strategy(rows, carry=registered_carry), "rows": rows}
 
 
-def strategy(rows):
-    """Signal position decided at t, P&L over t+1: pos x (-(s_t+1 - s_t) + s_t/12) minus 2 bp per unit of turnover.
+def par_duration(y, n=10):
+    """Modified duration of an n-year annual bond priced at par, y in decimals."""
+    return n if abs(y) < 1e-9 else (1 - (1 + y) ** -n) / y
+
+
+def carry_bp(row):
+    """One month of carry of a DV01-neutral long BTP / short Bund position, in bp of spread: the yield pick-up
+    s/12 is earned in bp of price, so it is divided by the duration that turns price into yield."""
+    return row["s"] / 12 / par_duration(row["y"])
+
+
+def registered_carry(row):
+    """Carry as pre-registered (section 5), in bp of price: about eight times too large once added to a change in
+    spread. Kept for the record, see amendment 1 of the pre-registration."""
+    return row["s"] / 12
+
+
+def strategy(rows, carry=carry_bp):
+    """Signal position decided at t, P&L over t+1: pos x (-(s_t+1 - s_t) + carry_t) minus 2 bp per unit of turnover.
     Benchmark: always long the spread."""
     out = {}
     for name, rule in [("signal", lambda r: 1.0 if r["gap"] > r["k"] else (-1.0 if r["gap"] < -r["k"] else 0.0)),
@@ -241,7 +261,7 @@ def strategy(rows):
         pnl, pos, months, prev = [], [], [], 0.0
         for a, b in zip(rows[:-1], rows[1:]):
             p = rule(a)
-            pnl.append(p * (-(b["s"] - a["s"]) + a["s"] / 12) - COST_BP * abs(p - prev))
+            pnl.append(p * (-(b["s"] - a["s"]) + carry(a)) - COST_BP * abs(p - prev))
             pos.append(p); months.append(b["month"]); prev = p
         keep = [i for i, m in enumerate(months) if not ("2011-01" <= m <= "2012-12")]
         out[name] = {"all": ec.strategy_stats(pnl, pos),
@@ -252,19 +272,21 @@ def strategy(rows):
 
 def verdict(results):
     """Pre-registered criteria, h = 3: OOS R² > 0, Clark-West p < 0.10 and Sharpe above the always-long benchmark,
-    in at least one split."""
+    in at least one split. The Sharpe criterion is read with the registered carry and with the corrected one; it is
+    met only if both agree, so that the correction cannot turn a failure into a success."""
     per_split = {}
+    beats = lambda sg: sg["signal"]["all"]["sharpe"] > sg["always_long"]["all"]["sharpe"]
     for split, res in results.items():
-        st, sg = res["stats"]["3"], res["strategy"]
+        st = res["stats"]["3"]
         c1 = st["oos_r2"] > 0
         c2 = st["cw_p"] < 0.10
-        c3 = sg["signal"]["all"]["sharpe"] > sg["always_long"]["all"]["sharpe"]
+        c3 = beats(res["strategy"]) and beats(res["strategy_registered"])
         per_split[split] = {"oos_r2_positive": bool(c1), "clark_west_10pct": bool(c2), "sharpe_beats_carry": bool(c3),
                             "all_met": bool(c1 and c2 and c3)}
     success = any(v["all_met"] for v in per_split.values())
     return {"predictive_value": success, "per_split": per_split,
             "label": "Predictive value (pre-registered criteria met)" if success else
-                     "Null result: the model describes the level of the spread but gives no timing signal"}
+                     "Null result: the gap to fair value gives no timing signal"}
 
 
 # ----------------------------------------------------------------------------------------------- full sample
@@ -426,6 +448,8 @@ def summarise_backtest(bt):
             "strategy": {k: {"all": v["all"], "ex_2011_2012": v["ex_2011_2012"], "months": v["months"],
                              "cum_pnl": list(np.round(np.cumsum(v["pnl"]), 2)), "positions": v["positions"]}
                          for k, v in bt["strategy"].items()},
+            "strategy_registered": {k: {"all": v["all"], "ex_2011_2012": v["ex_2011_2012"]}
+                                    for k, v in bt["strategy_registered"].items()},
             "path": {"months": [r["month"] for r in rows], "s": [r["s"] for r in rows],
                      "fair_value": [r["fair_value"] for r in rows], "gap": [r["gap"] for r in rows],
                      "k": [r["k"] for r in rows], "f3": [r["f3"] for r in rows]}}
@@ -492,7 +516,8 @@ def run(inputs):
             bt = backtest(sp["panel"], origin, interaction=sp.get("interaction", False), window=sp.get("window"))
             variants[name][split] = {"stats": bt["stats"],
                                      "strategy": {k: {"all": v["all"], "ex_2011_2012": v["ex_2011_2012"]}
-                                                  for k, v in bt["strategy"].items()}}
+                                                  for k, v in bt["strategy"].items()},
+                                     "strategy_registered": {k: {"all": v["all"]} for k, v in bt["strategy_registered"].items()}}
     r = lambda a: [None if not np.isfinite(v) else round(float(v), 3) for v in a]
     result = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),

@@ -9,7 +9,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fmtMonth = (m) => new Date(m + "-15T12:00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
   const ts = (m) => new Date(m + "-15T00:00:00Z").getTime();
-  const f = (v, d = 2) => (v == null || !isFinite(v) ? "n/a" : (+v).toFixed(d));
+  const f = (v, d = 2) => (v == null || !isFinite(v) ? "n/a" : (+v < 0 ? "−" : "") + Math.abs(v).toFixed(d));
   const sgn = (v, d = 2) => (v == null || !isFinite(v) ? "n/a" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d));
   const pct = (v, d = 0) => (v == null || !isFinite(v) ? "n/a" : (100 * v).toFixed(d) + "%");
   const niceStep = (span, target) => { const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw || 1))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); };
@@ -109,7 +109,7 @@
     const gen = new Date(R.generated_at);
     $("#asof").innerHTML = `Spread data to <b>${fmtMonth(last)}</b>, fiscal vintages ${esc(R.vintages[0])} to ${esc(R.vintages[R.vintages.length - 1])}. Model run ${gen.toISOString().slice(0, 10)}.`;
     $("#verdict").innerHTML = `<div class="verdict ${v.predictive_value ? "yes" : "null"}"><b>${esc(v.label)}</b><p>Pre-registered test, 3-month horizon, two test periods. ${
-      Object.entries(v.per_split).map(([k, c]) => `Split ${k}: ${c.all_met ? "all three criteria met" : [c.oos_r2_positive ? null : "R² not positive", c.clark_west_10pct ? null : "Clark-West not significant", c.sharpe_beats_carry ? null : "Sharpe below always-long carry"].filter(Boolean).join(", ")}`).join(". ")}.</p></div>`;
+      Object.entries(v.per_split).map(([k, c]) => `Split ${k}: ${c.all_met ? "all three criteria met" : [c.oos_r2_positive ? null : "R² not positive", c.clark_west_10pct ? null : "Clark-West not significant", c.sharpe_beats_carry ? null : "Sharpe below always long"].filter(Boolean).join(", ")}`).join(". ")}.</p></div>`;
     const tiles = [];
     for (const k of ["A", "B"]) {
       const s = h[k].stats["3"], st = h[k].strategy;
@@ -117,7 +117,7 @@
       tiles.push(`<div class="tile"><div class="lbl">Sharpe, split ${k}</div><div class="val">${f(st.signal.all.sharpe)}</div><div class="note">signal, against ${f(st.always_long.all.sharpe)} for always long</div></div>`);
     }
     const g = h.A.path, n = g.months.length - 1;
-    tiles.push(`<div class="tile"><div class="lbl">Latest gap to fair value</div><div class="val">${sgn(g.gap[n], 0)}<small>bp</small></div><div class="note">${fmtMonth(g.months[n])}: spread ${f(g.s[n], 0)} bp, fair value ${f(g.fair_value[n], 0)} bp</div></div>`);
+    tiles.push(`<div class="tile"><div class="lbl">Gap to fitted value</div><div class="val">${sgn(g.gap[n], 0)}<small>bp</small></div><div class="note">${fmtMonth(g.months[n])}: spread ${f(g.s[n], 0)} bp, fitted ${f(g.fair_value[n], 0)} bp. No forecasting value, see the test</div></div>`);
     $("#tiles").innerHTML = tiles.join("");
     const pr = R.preregistration; if (pr && pr.url) $("#prereg-link").href = pr.url;
   }
@@ -149,19 +149,19 @@
   function strategyTable() {
     const rows = [];
     for (const k of ["A", "B"]) for (const [name, lab] of [["signal", "Fair-value signal"], ["always_long", "Always long"]]) {
-      const s = R.headline[k].strategy[name];
-      const line = (x, tag) => (x ? `<tr><td>Split ${k}${tag}</td><td class="l">${lab}</td><td>${sgn(x.ann_mean_bp, 0)}</td><td>${f(x.ann_vol_bp, 0)}</td><td>${f(x.sharpe)}</td><td>${f(x.max_drawdown_bp, 0)}</td><td>${pct(x.hit_ratio)}</td><td>${pct(x.time_in_market)}</td></tr>` : "");
-      rows.push(line(s.all, ""));
-      if (k === "A") rows.push(line(s.ex_2011_2012, ", ex 2011-12"));
+      const s = R.headline[k].strategy[name], old = R.headline[k].strategy_registered[name];
+      const line = (x, tag, reg) => (x ? `<tr><td>Split ${k}${tag}</td><td class="l">${lab}</td><td>${sgn(x.ann_mean_bp, 0)}</td><td>${f(x.ann_vol_bp, 0)}</td><td>${f(x.sharpe)}</td><td>${f(x.max_drawdown_bp, 0)}</td><td>${pct(x.hit_ratio)}</td><td>${pct(x.time_in_market)}</td><td class="muted">${f(reg.sharpe)}</td></tr>` : "");
+      rows.push(line(s.all, "", old.all));
+      if (k === "A") rows.push(line(s.ex_2011_2012, ", ex 2011-12", old.ex_2011_2012));
     }
-    $("#st-table").innerHTML = `<table class="data"><thead><tr><th>Period</th><th class="l">Rule</th><th>bp/yr</th><th>Vol bp/yr</th><th>Sharpe</th><th>Max DD bp</th><th>Hit</th><th>In market</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+    $("#st-table").innerHTML = `<table class="data"><thead><tr><th>Period</th><th class="l">Rule</th><th>bp/yr</th><th>Vol bp/yr</th><th>Sharpe</th><th>Max DD bp</th><th>Hit</th><th>In market</th><th>Sharpe as registered</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
   }
 
   function pnlChart() {
     const st = R.headline[state.split].strategy;
     const series = [
       { label: "Fair-value signal", short: "Signal", color: css("--accent"), pts: zip(st.signal.months, st.signal.cum_pnl) },
-      { label: "Always long (carry)", short: "Carry", color: css("--text-3"), pts: zip(st.always_long.months, st.always_long.cum_pnl) },
+      { label: "Always long", short: "Always long", color: css("--text-3"), pts: zip(st.always_long.months, st.always_long.cum_pnl) },
     ];
     chart($("#pnl-chart"), { series, label: "Cumulative P&L", ratio: 0.6 });
     legend($("#pnl-legend"), series);
@@ -171,7 +171,7 @@
     const yes = (b) => (b ? '<span class="ok">yes</span>' : '<span class="ko">no</span>');
     const rows = Object.entries(R.verdict.per_split).map(([k, c]) => {
       const s = R.headline[k].stats["3"], st = R.headline[k].strategy;
-      return `<tr><td>Split ${k}</td><td>${yes(c.oos_r2_positive)} (${sgn(100 * s.oos_r2, 1)}%)</td><td>${yes(c.clark_west_10pct)} (p = ${f(s.cw_p, 3)})</td><td>${yes(c.sharpe_beats_carry)} (${f(st.signal.all.sharpe)} vs ${f(st.always_long.all.sharpe)})</td><td>${yes(c.all_met)}</td></tr>`;
+      return `<tr><td>Split ${k}</td><td>${yes(c.oos_r2_positive)} (${sgn(100 * s.oos_r2, 1)}%)</td><td>${yes(c.clark_west_10pct)} (p = ${f(s.cw_p, 3)})</td><td>${yes(c.sharpe_beats_carry)} (${f(st.signal.all.sharpe)} vs ${f(st.always_long.all.sharpe)}; as registered ${f(R.headline[k].strategy_registered.signal.all.sharpe)} vs ${f(R.headline[k].strategy_registered.always_long.all.sharpe)})</td><td>${yes(c.all_met)}</td></tr>`;
     });
     $("#criteria").innerHTML = `<table class="data"><thead><tr><th>Test period</th><th>OOS R² &gt; 0</th><th>Clark-West p &lt; 0.10</th><th>Sharpe &gt; always long</th><th>All met</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
   }
@@ -202,11 +202,11 @@
   function blocksChart() {
     const P = R.panel, b = R.full_sample.blocks;
     const cols = { fiscal: "--ea_all", political: "--es", global_risk: "--c4", ecb: "--accent" };
-    const lab = { fiscal: "Fiscal", political: "Political (EPU)", global_risk: "Global risk (CISS)", ecb: "ECB" };
+    const lab = { fiscal: "Fiscal", political: "Political (EPU)", global_risk: "Systemic stress (CISS)", ecb: "ECB" };
     const ok = P.months.map((m, i) => R.full_sample.fair_value[i] != null);
     const series = Object.keys(cols).map((k) => {
       const vals = b[k].map((v, i) => (ok[i] ? v : null)), xs = vals.filter((v) => v != null), mean = xs.reduce((a, c) => a + c, 0) / (xs.length || 1);
-      return { label: lab[k], short: { fiscal: "Fiscal", political: "Political", global_risk: "Global risk", ecb: "ECB" }[k], color: css(cols[k]), pts: zip(P.months, vals.map((v) => (v == null ? null : v - mean))) };
+      return { label: lab[k], short: { fiscal: "Fiscal", political: "Political", global_risk: "Stress", ecb: "ECB" }[k], color: css(cols[k]), pts: zip(P.months, vals.map((v) => (v == null ? null : v - mean))) };
     });
     chart($("#blocks-chart"), { series, label: "Fair value by block", ratio: 0.36 });
     legend($("#blocks-legend"), series);

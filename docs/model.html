@@ -50,7 +50,7 @@
   <section class="hero">
     <div class="wrap">
       <div class="byline"><b>BTP-Bund model</b><span>Pre-registered test, commit 9cae8e1</span><span>Jules Ventre</span></div>
-      <h1>BTP-Bund fair value: the model describes the level, not the timing</h1>
+      <h1>BTP-Bund fair value: a fit in sample, no timing signal</h1>
       <p class="lead">A fair value for the 10-year Italy-Germany spread built from expected debt and primary balance, political uncertainty, systemic stress and ECB holdings, and an out-of-sample test whose rules were committed before any result was computed. The result is published as it came out.</p>
       <p class="asof" id="asof">Loading.</p>
       <div id="verdict"></div>
@@ -68,7 +68,7 @@
         </div>
         <div class="chart-head"><div class="legend" id="fv-legend"></div></div>
         <div class="chart" id="fv-chart"><p class="loading">Loading.</p></div>
-        <p class="chart-foot">Spread: ECB convergence 10-year yields, Italy minus Germany, monthly averages. Fair value: dynamic OLS on expected debt and primary balance differentials (AMECO vintages), log EPU Italy (lagged), euro area CISS, Eurosystem share of Italian debt and three ECB regime dummies. The real-time fair value jumps in late 2012 and in 2022: in the first months after the OMT and TPI announcements the regime dummy is estimated on one or two observations, as the pre-registered rule implies. Those jumps are kept, not smoothed.</p>
+        <p class="chart-foot">Spread: ECB convergence 10-year yields, Italy minus Germany, monthly averages. Fair value: dynamic OLS on expected debt and primary balance differentials (AMECO vintages), log EPU Italy (lagged), euro area CISS, Eurosystem share of Italian debt and three ECB regime dummies. The real-time fair value jumps in late 2012 and in 2022: in the first months after the OMT and TPI announcements the regime dummy cannot be estimated yet, then rests on one or two observations, as the pre-registered rule implies. Those jumps are kept, not smoothed.</p>
       </div>
     </div>
   </section>
@@ -82,7 +82,7 @@
       </div>
       <div style="display:grid;gap:12px;margin-top:12px">
         <div class="card"><h3>Trading the gap</h3><div class="table-wrap" id="st-table"></div>
-          <p class="chart-foot">Long BTP against Bund (DV01-neutral) when the spread is more than one residual standard deviation above fair value, short when below, flat otherwise; monthly rebalancing. P&amp;L in bp of spread: minus the change in the spread plus carry approximated by spread / 12, minus 2 bp per unit of turnover. Repo and roll-down ignored. Benchmark: always long the spread.</p></div>
+          <p class="chart-foot">Long BTP against Bund (DV01-neutral) when the spread is more than one residual standard deviation above fair value, short when below, flat otherwise; monthly rebalancing. P&amp;L in bp of spread: minus the change in the spread, plus carry of spread / (12 × duration), minus 2 bp per unit of turnover. Duration is that of a 10-year par bond at the BTP yield, 8.5 on average. The pre-registration used spread / 12, which is in bp of price and overstates carry about eightfold: its Sharpe ratios are kept in the last column, see <a href="https://github.com/julesvntr/sovereign-rates/blob/main/research/btp-bund/PREREGISTRATION.md">amendment 1</a>. Repo and roll-down ignored. Benchmark: always long the spread.</p></div>
         <div class="card"><h3>Cumulative P&amp;L</h3>
           <div class="chart-head"><div class="legend" id="pnl-legend"></div></div>
           <div class="chart" id="pnl-chart"><p class="loading">Loading.</p></div>
@@ -101,12 +101,12 @@
         <div class="card"><h3>Long-run coefficients (dynamic OLS)</h3><div class="table-wrap" id="coef-table"></div>
           <p class="chart-foot" id="coef-foot"></p></div>
         <div class="card"><h3>Diagnostics</h3><div class="table-wrap" id="diag-table"></div>
-          <p class="chart-foot">ADF: null of a unit root. KPSS: null of stationarity (p-values are truncated to [0.01, 0.10] by the tables). Engle-Granger: ADF on the long-run residual, MacKinnon p-value for six variables; a high p-value means cointegration is not established and the level relation is only a description.</p></div>
+          <p class="chart-foot">ADF: null of a unit root. KPSS: null of stationarity (p-values are truncated to [0.01, 0.10] by the tables). Engle-Granger: ADF on the long-run residual, MacKinnon p-value for six variables. That p-value does not allow for the three regime dummies; simulated with them it is about 0.3, so cointegration is not established and the level relation is only a description.</p></div>
       </div>
       <div class="card" style="margin-top:12px"><h3>Fair value by block, relative to its sample average</h3>
         <div class="chart-head"><div class="legend" id="blocks-legend"></div></div>
         <div class="chart" id="blocks-chart"><p class="loading">Loading.</p></div>
-        <p class="chart-foot">Contribution of each block to the full-sample fair value (coefficient times regressor), minus its average over the sample, in bp. Fiscal: debt and primary balance. Political: EPU. Global risk: CISS. ECB: holdings share and the SMP, OMT and TPI regimes.</p></div>
+        <p class="chart-foot">Contribution of each block to the full-sample fair value (coefficient times regressor), minus its average over the sample, in bp. Fiscal: debt and primary balance. Political: EPU. Systemic stress: CISS. ECB: holdings share and the SMP, OMT and TPI regimes.</p></div>
       <div class="card" style="margin-top:12px"><h3>Rolling 60-month coefficients</h3>
         <div class="controls"><div class="seg" id="roll-var" role="group" aria-label="Coefficient"><button data-v="D">Debt</button><button data-v="B">Primary balance</button><button data-v="EPU">EPU</button><button data-v="R">CISS</button><button data-v="QE">ECB share</button></div></div>
         <div class="chart" id="roll-chart"><p class="loading">Loading.</p></div>
@@ -129,9 +129,9 @@
   <section class="block" id="method">
     <div class="wrap"><div class="prose">
       <h2 style="margin-top:0">What the result says</h2>
-      <p>Written after the first run (13 December 2026), against the criteria fixed beforehand. The model is a description, not a timing tool. At the pre-registered 3-month horizon the gap to fair value forecasts worse than "no change" in both test periods, Clark-West does not reject, and trading the gap loses to holding the spread for its carry. The only positive number in the forecast table, the 6-month horizon of split A, is not the pre-registered test and does not survive split B: it is reported, not claimed.</p>
-      <p>The level fit is real but must be read with care. The euro area CISS and political uncertainty come out with the expected sign. Expected debt, the primary balance and the Eurosystem share come out with the opposite sign: after 2012 Italy's expected debt gap rose while the spread fell, because the ECB (OMT, then QE) compressed it, and the ECB bought more Italian debt precisely when spreads rose. With debt and ECB holdings rising together (variance inflation factors near 6), the fiscal block and the ECB block cannot be separated in this sample. The regime dummies carry much of the fit. This is the "wake-up call" literature in one table: fundamentals are priced, but their price depends on the regime and on the central bank.</p>
-      <p>The sentence to keep: fundamentals give an anchor, not a timing signal.</p>
+      <p>Written after the first run (13 December 2026), against the criteria fixed beforehand. The model is a description, not a timing tool. At the pre-registered 3-month horizon the gap to fair value forecasts worse than "no change" in both test periods, Clark-West does not reject, and trading the gap does worse than holding the spread, whose own Sharpe ratio is only about 0.3. The only positive number in the forecast table, the 6-month horizon of split A, is not the pre-registered test and does not survive split B: it is reported, not claimed.</p>
+      <p>The fit is an in-sample fit, and most of it comes from systemic stress and the regime dummies. In real time the fitted value has missed the spread by about 70 bp (root mean square) since the end of 2014, more than the spread's own standard deviation of 53 bp. The euro area CISS and political uncertainty come out with the expected sign. Expected debt, the primary balance and the Eurosystem share come out with the opposite sign, and the debt coefficient was already negative before the OMT, so the ECB alone does not explain it. Debt and ECB holdings rise together (variance inflation factors near 6, above 11 once the regime dummies are included): the fiscal block and the ECB block cannot be separated in this sample. The coefficients change with the regime, which is compatible with the "wake-up call" literature but does not test it.</p>
+      <p>The sentence to keep: the gap to a fundamentals-based fair value gave no timing signal, and the fundamentals themselves do not enter with the signs theory gives them.</p>
       <h2>Method</h2>
       <h3>Question and design</h3>
       <p>Two uses are kept apart. Descriptive: which part of the level of the spread lines up with fundamentals, and when it departs from them. Predictive: does that gap announce the next move better than a random walk? Only the second is a test. A null result is a result, and the pre-registration said in advance what would count as success.</p>
@@ -139,7 +139,7 @@
       <ul>
         <li><b>Expected fiscal position:</b> Debt and primary balance in % of GDP, Italy minus Germany, year-ahead forecasts from each Commission forecast vintage (AMECO archive, spring and autumn since 2011). A vintage is used from the month after its release and held until the next one: no interpolation, which would use the next vintage. Forecasts rather than outcomes limit reverse causality (a wider spread raises interest costs and the deficit).</li>
         <li><b>Political uncertainty:</b> The newspaper-based Economic Policy Uncertainty index for Italy (Baker, Bloom and Davis), in logs, lagged one month.</li>
-        <li><b>Global risk:</b> The ECB's new Composite Indicator of Systemic Stress for the euro area, monthly average. The VIX and corporate spread indices are not used: their licences forbid republication.</li>
+        <li><b>Systemic stress:</b> The ECB's new Composite Indicator of Systemic Stress for the euro area, monthly average. It peaked because of the sovereign crisis itself, so its coefficient is not causal. The VIX and corporate spread indices are not used: their licences forbid republication.</li>
         <li><b>ECB:</b> Cumulative PSPP and PEPP net purchases of Italian public securities over Italian debt (debt taken with its publication lag), and dummies for the SMP period and the OMT and TPI regimes, at their announcement dates only.</li>
       </ul>
       <h3>Estimation</h3>
@@ -150,9 +150,10 @@
       <ul>
         <li>Redenomination risk, liquidity, German collateral scarcity and ratings are not measured: CDS, euro-break indices and bid-ask spreads are not free. The residual is their sum, plus noise.</li>
         <li>Fiscal data from 1999 to May 2011 are pseudo real-time (past outcomes from the first archived vintage), not forecasts as published.</li>
+        <li>Three archived vintage files (spring 2011, autumn 2011, autumn 2016) carry internal dates later than the month in which the model starts using them: small revisions after publication cannot be ruled out.</li>
         <li>About thirty distinct fiscal vintages drive the fiscal block after 2011: significance should not be over-read.</li>
         <li>EPU is built from press coverage that reacts to the spread; PEPP purchases deviated from the capital key when spreads rose. Neither coefficient is causal.</li>
-        <li>Monthly averages smooth intra-month spikes; the trading P&amp;L ignores repo, roll-down and the bond-level DV01 match.</li>
+        <li>Monthly averages smooth intra-month spikes and cannot be traded: volatility is understated and Sharpe ratios overstated. The trading P&amp;L ignores repo, roll-down and the bond-level DV01 match.</li>
       </ul>
       <h3>Files</h3>
       <p><a href="research/btp-bund-note.pdf">Research note (PDF, 4 pages)</a>; <a href="https://github.com/julesvntr/sovereign-rates/blob/main/research/btp-bund/PREREGISTRATION.md">pre-registration</a>, frozen before any estimation, with its commit history as the record; <a href="data/spread_model/results.json">results.json</a>; <a href="data/spread_model/panel_it.csv">monthly inputs as used (CSV)</a>; <a href="https://github.com/julesvntr/sovereign-rates/blob/main/analysis/spread_model.py">code</a>.</p>

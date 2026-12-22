@@ -19,7 +19,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib import font_manager  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "docs" / "data" / "spread_model" / "results.json"
@@ -28,8 +27,6 @@ OUT_HTML = Path(__file__).resolve().parent / "note.html"
 INK, INK2, INK3, GRID = "#111827", "#4b5563", "#8a93a3", "#e5e7eb"
 IT, ACCENT, FR, NEG, POS = "#16a34a", "#1d4ed8", "#4f46e5", "#047857", "#b91c1c"
 
-if any("Inter" in f.name for f in font_manager.fontManager.ttflist):
-    plt.rcParams["font.family"] = "Inter"
 plt.rcParams.update({
     "font.size": 8, "axes.edgecolor": INK3, "axes.linewidth": 0.6, "axes.labelcolor": INK2,
     "xtick.color": INK2, "ytick.color": INK2, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
@@ -48,7 +45,8 @@ def svg(fig) -> str:
     fig.savefig(buf, format="svg", bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     s = buf.getvalue()
-    return s[s.index("<svg"):]
+    # The page sets the site font, IBM Plex Sans, from docs/assets/fonts; charts inherit it.
+    return s[s.index("<svg"):].replace("DejaVu Sans", "IBM Plex Sans")
 
 
 def fmt_axis(ax, yearstep=2):
@@ -68,9 +66,10 @@ def chart_fair_value(r):
     ax.fill_between(xa, lo, hi, color=ACCENT, alpha=0.10, lw=0, label="Real-time fair value ± 1 s.d. (trading band)")
     ax.plot(xa, a["fair_value"], color=ACCENT, lw=1.1, label="Real-time fair value (split A)")
     ax.plot(x_all, p["s"], color=IT, lw=1.5, label="BTP-Bund 10Y spread")
-    for d, lab, y, dx in [("2011-11", "Euro crisis, 519 bp", 519, 8), ("2018-10", "2018 budget clash, 307 bp", 307, 8)]:
+    for d, lab, y, dx, dy in [("2011-11", "Euro crisis, 519 bp", 519, 8, 2), ("2018-10", "2018 budget clash, 307 bp", 307, -4, 30)]:
         xd = months([d])[0]
-        ax.annotate(lab, (xd, y), xytext=(dx, 2), textcoords="offset points", fontsize=6.5, color=INK2, ha="left", va="center")
+        ax.annotate(lab, (xd, y), xytext=(dx, dy), textcoords="offset points", fontsize=6.5, color=INK2, ha="left", va="center",
+                    arrowprops={"arrowstyle": "-", "color": INK3, "lw": 0.5, "shrinkA": 1, "shrinkB": 2} if dy > 10 else None)
     ax.set_ylabel("bp")
     ax.set_ylim(-60, 640)
     fmt_axis(ax)
@@ -95,7 +94,7 @@ def chart_pnl(r):
     st = r["headline"]["A"]["strategy"]
     fig, ax = plt.subplots(figsize=(3.45, 2.1))
     xs = months(st["signal"]["months"])
-    ax.plot(months(st["always_long"]["months"]), st["always_long"]["cum_pnl"], color=INK, lw=1.3, label="Always long the spread (carry)")
+    ax.plot(months(st["always_long"]["months"]), st["always_long"]["cum_pnl"], color=INK, lw=1.3, label="Always long the spread")
     ax.plot(xs, st["signal"]["cum_pnl"], color=IT, lw=1.3, label="Fair-value signal")
     ax.axhline(0, color=INK3, lw=0.6)
     ax.set_ylabel("bp of spread, cumulated")
@@ -142,6 +141,11 @@ def build(r) -> str:
     fr = r["france"]
     fr_s, fr_fv = fr["s"][-1], fr["fair_value"][-1]
     sA, sB = A["strategy"], B["strategy"]
+    oA, oB = A["strategy_registered"], B["strategy_registered"]
+    late = [i for i, m in enumerate(B["path"]["months"])]
+    miss = (sum(B["path"]["gap"][i] ** 2 for i in late) / len(late)) ** 0.5
+    spr = [B["path"]["s"][i] for i in late]
+    sd = (sum((v - sum(spr) / len(spr)) ** 2 for v in spr) / (len(spr) - 1)) ** 0.5
     ecm = fs["ecm"]
 
     def oos_rows():
@@ -177,12 +181,13 @@ def build(r) -> str:
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>BTP-Bund: a fair value that fits, a signal that fails</title>
+<title>BTP-Bund: a fit in sample, a signal that fails</title>
 <meta name="author" content="Jules Ventre">
 <style>
+@font-face {{ font-family: "IBM Plex Sans"; font-weight: 100 700; src: url(../../../docs/assets/fonts/ibm-plex-sans-latin.woff2) format("woff2"); }}
 @page {{ size: A4; margin: 14mm 15mm 13mm 15mm; }}
 * {{ box-sizing: border-box; }}
-body {{ font-family: Inter, sans-serif; color: {INK}; font-size: 8.9pt; line-height: 1.42; margin: 0; }}
+body {{ font-family: 'IBM Plex Sans', sans-serif; color: {INK}; font-size: 8.9pt; line-height: 1.42; margin: 0; }}
 .top {{ display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid {INK}; padding-bottom: 4px; font-size: 7.6pt; color: {INK2}; letter-spacing: .02em; }}
 .top b {{ color: {INK}; letter-spacing: .08em; text-transform: uppercase; }}
 h1 {{ font-size: 20pt; line-height: 1.12; margin: 10px 0 4px; letter-spacing: -.01em; font-weight: 700; }}
@@ -214,17 +219,17 @@ ul.tight {{ margin: 2px 0 6px; padding-left: 15px; }} ul.tight li {{ margin-bott
 </style></head><body>
 
 <div class="page">
-<div class="top"><b>Sovereign Rates &middot; Research note</b><span>Euro area rates &middot; 13 December 2026</span></div>
-<h1>BTP-Bund: a fair value that fits,<br>a signal that fails</h1>
-<p class="sub">A pre-registered test of a fundamentals-based fair value for the 10-year Italy-Germany spread, 1999&ndash;2026, using real-time Commission forecast vintages. Carry beat timing.</p>
+<div class="top"><b>Sovereign Rates &middot; Research note</b><span>Euro area rates &middot; 13 December 2026, revised 22 December 2026</span></div>
+<h1>BTP-Bund: a fit in sample,<br>a signal that fails</h1>
+<p class="sub">A pre-registered test of a fundamentals-based fair value for the 10-year Italy-Germany spread, 1999&ndash;2026, using real-time Commission forecast vintages.</p>
 <div class="meta">Jules Ventre &middot; Data to {last} &middot; Pre-registration, code and data: github.com/julesvntr/sovereign-rates (research/btp-bund) &middot; Interactive version: julesvntr.github.io/sovereign-rates/model.html</div>
 
 <div class="box"><h3>Key takeaways</h3><ul>
-<li><span class="k">The level fits.</span> Expected fiscal gaps, political uncertainty, systemic stress and ECB variables explain {fs['r2'] * 100:.0f}% of the spread's level since 1999, the relation is cointegrated (Engle-Granger p = {fs['engle_granger']['p']:.2f}) and deviations halve in about {ecm['half_life_months']:.0f} months.</li>
-<li><span class="k">The signal fails.</span> At the pre-registered 3-month horizon, the gap to fair value forecasts worse than &ldquo;no change&rdquo; in both test periods (out-of-sample R&sup2; {pct(A['stats']['3']['oos_r2'])} and {pct(B['stats']['3']['oos_r2'])}); Clark-West does not reject. Trading the gap earned a Sharpe ratio of {sA['signal']['all']['sharpe']:.2f} against {sA['always_long']['all']['sharpe']:.2f} for simply holding the spread.</li>
-<li><span class="k">The reason is the ECB.</span> Debt, primary balance and ECB holdings enter with the wrong sign: from 2012 the central bank compressed the spread while Italy's expected debt gap kept rising. The price of fundamentals is set by the policy regime, so a static fair value cannot time it.</li>
+<li><span class="k">The level fits in sample only.</span> The regression has an R&sup2; of {fs['r2']:.2f} since 1999, mostly from systemic stress and regime dummies. In real time the fitted value has missed the spread by {miss:.0f} bp (root mean square) since the end of 2014, against a standard deviation of the spread of {sd:.0f} bp. Cointegration is not established once the regime dummies are allowed for.</li>
+<li><span class="k">The signal fails.</span> At the pre-registered 3-month horizon, the gap to fair value forecasts worse than &ldquo;no change&rdquo; in both test periods (out-of-sample R&sup2; {pct(A['stats']['3']['oos_r2'])} and {pct(B['stats']['3']['oos_r2'])}); Clark-West does not reject. Trading the gap earned a Sharpe ratio of {sA['signal']['all']['sharpe']:.2f} against {sA['always_long']['all']['sharpe']:.2f} for simply holding the spread, and {num(sB['signal']['all']['sharpe'], 2)} against {sB['always_long']['all']['sharpe']:.2f} from 2015.</li>
+<li><span class="k">The coefficients are not stable.</span> Debt, primary balance and ECB holdings enter with the wrong sign, and the debt coefficient was already negative before the OMT. Four break dates and rolling estimates show coefficients that change with the regime: a static fair value cannot be relied on.</li>
 </ul>
-<div class="trade"><span class="k">Trade view.</span> No timing signal. At {num(s_now)} bp the spread is {num(gap_now)} bp above its real-time fair value of {num(fv_now)} bp, inside the &plusmn;{num(k_now)} bp band: the rule is flat. Use the fair value to size risk and frame scenarios, not to enter trades.</div>
+<div class="trade"><span class="k">Trade view.</span> No timing signal. At {num(s_now)} bp the spread is {num(gap_now)} bp above its real-time fair value of {num(fv_now)} bp, inside the &plusmn;{num(k_now)} bp band: the rule is flat. The gap has shown no forecasting value: it is not a reason to enter a trade.</div>
 </div>
 
 <h2><span class="n">1</span>Where the spread stands</h2>
@@ -237,7 +242,7 @@ ul.tight {{ margin: 2px 0 6px; padding-left: 15px; }} ul.tight li {{ margin-bott
 
 <div class="page">
 <h2><span class="n">2</span>What lines up with the level</h2>
-<p>The long-run relation is estimated by dynamic OLS (Stock and Watson 1993) on {fs['n']} months. Fiscal variables are the Commission's year-ahead forecasts, taken from each archived vintage and held constant until the next one, which limits reverse causality and avoids look-ahead. The fit is good and the residual is stationary, but the coefficients must be read one by one.</p>
+<p>The long-run relation is estimated by dynamic OLS (Stock and Watson 1993) on {fs['n']} months. Fiscal variables are the Commission's year-ahead forecasts, taken from each archived vintage and held constant until the next one, which limits reverse causality and avoids look-ahead. The coefficients must be read one by one.</p>
 
 <table>
 <tr><th class=l>Long-run coefficient</th><th>Expected</th><th>Estimate</th><th>90% interval</th><th class=l>Unit</th><th class=l>Sign</th></tr>
@@ -247,15 +252,15 @@ ul.tight {{ margin: 2px 0 6px; padding-left: 15px; }} ul.tight li {{ margin-bott
 {coef_row('R', 'Systemic stress (CISS)', '+', 'bp per unit (0&ndash;1 scale)')}
 {coef_row('QE', 'Eurosystem share of Italian debt', '&minus;', 'bp per pp of debt')}
 </table>
-<div class="src">Newey-West standard errors, {fs['hac_lags']} lags. Regime dummies (bp): SMP {num(c['SMP']['b'])}, OMT {num(c['OMT']['b'])}, TPI {num(c['TPI']['b'])}. R&sup2; {fs['r2']:.2f}. Engle-Granger p = {fs['engle_granger']['p']:.3f}. Error correction: a = {num(ecm['a'], 3)} (s.e. {ecm['a_se']:.3f}), half-life {ecm['half_life_months']:.1f} months. Variance inflation: debt {fs['vif']['D']:.1f}, ECB share {fs['vif']['QE']:.1f}. Bai-Perron breaks: {', '.join(bp)}.</div>
+<div class="src">Newey-West standard errors, {fs['hac_lags']} lags. Regime dummies (bp): SMP {num(c['SMP']['b'])}, OMT {num(c['OMT']['b'])}, TPI {num(c['TPI']['b'])}. R&sup2; {fs['r2']:.2f}. Engle-Granger p = {fs['engle_granger']['p']:.3f} by MacKinnon, about 0.3 when simulated with the regime dummies. Error correction: a = {num(ecm['a'], 3)} (s.e. {ecm['a_se']:.3f}), half-life {ecm['half_life_months']:.1f} months. Variance inflation: debt {fs['vif']['D']:.1f}, ECB share {fs['vif']['QE']:.1f}. Bai-Perron breaks: {', '.join(bp)}.</div>
 
-<p style="margin-top:7px"><span class="k">Risk and politics behave; fundamentals do not.</span> A 0.1 rise in the CISS lines up with about {num(c['R']['b'] / 10)} bp on the spread, and a 10% rise in political uncertainty with about {num(c['EPU']['b'] * 0.0953, 0)} bp. Expected debt, the primary balance and ECB holdings come out with the opposite sign to theory. Three mechanisms, all known from the literature, explain this rather than a coding error:</p>
+<p style="margin-top:7px"><span class="k">Risk and politics behave; fundamentals do not.</span> A 0.1 rise in the CISS lines up with about {num(c['R']['b'] / 10)} bp on the spread, and a 10% rise in political uncertainty with about {num(c['EPU']['b'] * 0.0953, 0)} bp. Expected debt, the primary balance and ECB holdings come out with the opposite sign to theory. Three mechanisms known from the literature may contribute; this sample cannot tell them apart:</p>
 <ul class="tight">
-<li><span class="k">Regime, not solvency.</span> After the OMT announcement (2012) and QE (2015), Italy's expected debt gap rose while the spread fell: the central bank removed the redenomination tail (Krishnamurthy, Nagel and Vissing-Jorgensen 2018). The OMT dummy and the debt coefficient share that story.</li>
+<li><span class="k">Regime, not solvency.</span> Between 2012 and 2014, after the OMT announcement, Italy's expected debt gap rose while the spread fell, as the redenomination tail receded (Krishnamurthy, Nagel and Vissing-Jorgensen 2018). This is only part of the answer: the debt coefficient is negative before 2012 too, and since 2022 debt and spread have fallen together.</li>
 <li><span class="k">Reverse causality.</span> Italy ran primary surpluses in 2012&ndash;2019 because spreads forced austerity, and the PEPP deviated from the capital key when spreads rose. High spreads cause high surpluses and high ECB holdings, not the opposite.</li>
-<li><span class="k">Collinearity.</span> Debt and ECB holdings rise together after 2015 (variance inflation near 6): the sample cannot separate the fiscal block from the ECB block.</li>
+<li><span class="k">Collinearity.</span> Debt and ECB holdings rise together after 2015 (variance inflation near 6, above 11 with the regime dummies): the sample cannot separate the fiscal block from the ECB block.</li>
 </ul>
-<p>The rolling estimates make the point visually: the price of debt changes sign with the regime, and the price of stress rises in crises. This is the &ldquo;wake-up call&rdquo; result (Beirne and Fratzscher 2013; Bernoth and Erdogan 2012) in one chart. The four break dates found by Bai-Perron ({', '.join(bp)}) line up with the crisis, the QE era, the 2018 budget clash and the end of net purchases.</p>
+<p>The rolling estimates make the point visually: the price of debt changes sign with the regime, and the price of stress rises in crises. This is compatible with the &ldquo;wake-up call&rdquo; literature (Beirne and Fratzscher 2013; Bernoth and Erdogan 2012), without testing it. The four break dates found by Bai-Perron ({', '.join(bp)}) line up with the crisis, the QE era, the 2018 budget clash and the end of net purchases.</p>
 
 <div class="ex"><div class="t"><span>Exhibit 2</span>Rolling 60-month coefficients: the price of fundamentals is not stable</div>
 {chart_rolling(r)}
@@ -282,7 +287,7 @@ ul.tight {{ margin: 2px 0 6px; padding-left: 15px; }} ul.tight li {{ margin-bott
 <div class="two">
 <div class="ex"><div class="t"><span>Exhibit 4</span>Cumulative P&amp;L, test period from 2011</div>
 {chart_pnl(r)}
-<div class="src">DV01-neutral long BTP / short Bund when the spread is more than one residual s.d. above fair value, short when below, flat otherwise; monthly. P&amp;L = &minus;&Delta;spread + spread/12 carry &minus; 2 bp per unit of turnover. Repo and roll-down ignored.</div></div>
+<div class="src">DV01-neutral long BTP / short Bund when the spread is more than one residual s.d. above fair value, short when below, flat otherwise; monthly. P&amp;L = &minus;&Delta;spread + spread/(12 &times; duration) &minus; 2 bp per unit of turnover. Repo and roll-down ignored.</div></div>
 <div>
 <table style="margin-top:16px">
 <tr><th class=l></th><th>Signal</th><th>Always long</th><th>Signal</th><th>Always long</th></tr>
@@ -294,10 +299,10 @@ ul.tight {{ margin: 2px 0 6px; padding-left: 15px; }} ul.tight li {{ margin-bott
 <tr><td class=l>Hit ratio</td><td>{sA['signal']['all']['hit_ratio'] * 100:.0f}%</td><td>{sA['always_long']['all']['hit_ratio'] * 100:.0f}%</td><td>{sB['signal']['all']['hit_ratio'] * 100:.0f}%</td><td>{sB['always_long']['all']['hit_ratio'] * 100:.0f}%</td></tr>
 <tr><td class=l>Time in market</td><td>{sA['signal']['all']['time_in_market'] * 100:.0f}%</td><td>100%</td><td>{sB['signal']['all']['time_in_market'] * 100:.0f}%</td><td>100%</td></tr>
 </table>
-<p style="margin-top:7px;font-size:8.2pt">From 2011 the signal only made money in the crisis: excluding 2011&ndash;2012 its Sharpe ratio is {num(sA['signal']['ex_2011_2012']['sharpe'], 2)}. The carry benchmark is flattered by a period that starts at the crisis peak and by ignoring repo, so its level should not be over-read; the ranking is what matters.</p>
+<p style="margin-top:7px;font-size:8.2pt"><b>Correction, 22 December 2026.</b> The first version used the pre-registered carry, spread/12. That is in bp of price, and was added to a change in bp of yield: it overstated carry about eightfold and gave Sharpe ratios of {num(oA['signal']['all']['sharpe'], 2)} and {num(oA['always_long']['all']['sharpe'], 2)} from 2011, {num(oB['signal']['all']['sharpe'], 2)} and {num(oB['always_long']['all']['sharpe'], 2)} from 2015. The table uses the corrected carry. The third criterion fails under both.</p>
 </div></div>
 
-<p><span class="k">Why it fails.</span> The gap does close (the error-correction term is negative and significant), but not in a way a monthly rule can harvest. The large moves come from shocks the fundamentals cannot anticipate (2018 budget, 2020 pandemic, 2022 election and tightening), and when the gap opens the ECB tends to close it from the outside, with announcements rather than fundamentals. Meanwhile the spread pays carry every month: being short Italy against a rising fair value is expensive.</p>
+<p><span class="k">Why it fails.</span> The gap does close (the error-correction term is negative and significant), but not in a way a monthly rule can harvest. The large moves come from shocks the fundamentals cannot anticipate (2018 budget, 2020 pandemic, 2022 election and tightening), and when the gap opens the ECB tends to close it from the outside, with announcements rather than fundamentals. Carry adds about 2 bp of spread a month on average, too little to decide the result.</p>
 
 </div>
 <h2 style="margin-top:0"><span class="n">4</span>Out-of-sample case: France 2024&ndash;2026</h2>

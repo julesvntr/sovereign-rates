@@ -117,3 +117,11 @@ Redenomination risk, liquidity premia, German collateral scarcity and rating act
 - Eurostat, `gov_10q_ggdebt`: CC BY 4.0, "Source: Eurostat".
 - Baker, Bloom and Davis, "Measuring Economic Policy Uncertainty", www.PolicyUncertainty.com: free use with attribution.
 - FRED is not used anywhere: its terms forbid storing its content.
+
+## Amendment 1 (22 December 2026, after the results)
+
+The text above is unchanged. Section 5 adds the monthly change of the spread, in basis points of yield, to a carry of s_t / 12, in basis points of price. The two units differ by the duration of the position. For a DV01-neutral long BTP / short Bund position, the carry in basis points of spread is
+
+    s_t / (12 x D_t), with D_t the modified duration of a 10-year bond at par at the BTP yield of month t (7.0 to 9.7 over the test period, 8.5 on average).
+
+The registered formula overstates carry about eightfold. This affects the size of the P&L, every Sharpe ratio and the third success criterion; it does not enter the forecasts, the out-of-sample R² or the Clark-West test. Results are now reported under the corrected formula, with the registered one next to it. The third criterion is counted as met only if it holds under both. The verdict is the same under each: no predictive value.
