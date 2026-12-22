@@ -2,7 +2,8 @@
 
 Source: Bank of England, Interactive Database, nominal par yields estimated from the gilt curve at
 5, 10 and 20 years (series IUDSNPY, IUDMNPY, IUDLNPY), in percent. Par yields are on the same footing as
-the US Treasury curve: the coupon at which a gilt of that maturity would price at par.
+the US Treasury curve: the coupon at which a gilt of that maturity would price at par. The Bank states that
+its spot and forward rates are continuously compounded, but not how these par yields are compounded.
 
 Reuse: the database is licensed under the Open Government Licence v3.0, with the mention
 "Contains Bank of England data licensed under the Open Government Licence v3.0".
@@ -27,7 +28,7 @@ META = {
     "source": "Bank of England, Interactive Database, nominal par yields (IUDSNPY, IUDMNPY, IUDLNPY)",
     "source_url": "https://www.bankofengland.co.uk/statistics/yield-curves",
     "license": "Open Government Licence v3.0 (Contains Bank of England data licensed under the Open Government Licence v3.0)",
-    "basis": "Par yield, semi-annual, %",
+    "basis": "Par yield (compounding not stated by the publisher), %",
 }
 OVERLAP_DAYS = 10
 

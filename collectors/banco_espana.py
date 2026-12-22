@@ -4,7 +4,8 @@ Source: Banco de España, statistics, dataset "Daily interest rates" (file ead00
 Kept: secondary market yields on non-stripped State bonds and obligations at 3, 5, 10 and 15 years and on
 Letras del Tesoro (1 to 3 months, and 1 year), "conjunto del mercado", simple spot transactions. They are
 averages over the day's outright transactions in each maturity bucket computed by the Banco de España,
-not a fitted curve: a thin day can be missing or noisy.
+not a fitted curve: a thin day can be missing or noisy. The bank's description of the
+bill series reads "tipo medio" (average rate); its 1 to 3 month bucket covers bills of 34 to 94 days.
 
 Reuse: free, with the mention "Source: Banco de España" and without altering the data.
 The file is small enough (about 4 MB) to read whole on every run. Writes docs/data/curves/es.json.

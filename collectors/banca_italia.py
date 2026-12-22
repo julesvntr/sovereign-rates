@@ -2,7 +2,10 @@
 
 Source: Banca d'Italia, Infostat, table BMK0200: yields of benchmark BTPs at 3, 5, 10 and 30 years on the
 MTS wholesale market, daily. The Banca d'Italia publishes this table with a lag of about six weeks: the
-site shows the date of the last observation next to every Italian figure.
+site shows the date of the last observation next to every Italian figure. They are gross yields to maturity
+(methods note of the Financial Market report, tables BMK0100, BMK0200 and QMOT0100). Annual compounding is
+checked, not quoted: the bank's auction yields (table TDEE0123) equal the annually compounded yield of the
+allotment price, and the benchmark yields of the auction days sit closer to it than to the semi-annual one.
 
 Reuse: Banca d'Italia statistics are released under CC BY 4.0. Mention: "Source: Banca d'Italia",
 and that the data were reshaped (one column per maturity).
@@ -23,10 +26,11 @@ META = {
     "source": "Banca d'Italia, Infostat, table BMK0200: benchmark BTP yields on the MTS market",
     "source_url": "https://infostat.bancaditalia.it/inquiry/home?spyglass/taxo:CUBESET=/PUBBL_00/PUBBL_00_03/PUBBL_00_03_04",
     "license": "CC BY 4.0 (Source: Banca d'Italia; reshaped into one column per maturity)",
-    "basis": "Yield of the benchmark BTP (gross, annual compounding), %",
+    "basis": "Gross yield to maturity of the benchmark BTP (annual compounding), %",
 }
 # Series of table BMK0200 (wide CSV, one column per series, ';' separated, dates YYYY/MM/DD):
-# MFN_BMK.D.020.922.0.EUR.2nn is the benchmark BTP yield at nn years.
+# MFN_BMK.D.020.922.0.EUR.2nn is the benchmark BTP yield at nn years (the monthly means of the four series
+# equal the 3, 5, 10 and 30-year columns of table BMK0100 as printed in the Financial Market report).
 SERIES = {"MFN_BMK.D.020.922.0.EUR.203": "3Y", "MFN_BMK.D.020.922.0.EUR.205": "5Y",
           "MFN_BMK.D.020.922.0.EUR.210": "10Y", "MFN_BMK.D.020.922.0.EUR.230": "30Y"}
 
