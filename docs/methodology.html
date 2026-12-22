@@ -22,28 +22,35 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js"></script>
-<style>.prose table.data{margin:10px 0 4px}.prose .data td,.prose .data th{text-align:left;white-space:normal}</style>
 </head>
 <body>
-<header class="site-header">
-  <div class="bar">
+<div class="sheet">
+<aside class="margin">
+  <div class="in">
     <a class="brand" href="./">Sovereign Rates</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="./">Today and curves</a><a href="spreads.html">Euro spreads</a><a href="decomposition.html">Real yields and term premia</a><a href="policy.html">Central banks</a><a href="model.html">BTP-Bund model</a><a href="methodology.html" aria-current="page">Method and sources</a><a href="about.html">About</a>
-    </nav>
-    <div class="tools"><a href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a></div>
+    <ul class="who"><li><b>Method and sources</b></li><li>Jules Ventre</li><li class="off">Every source, licence, formula and limit</li></ul>
+    <details id="menu" open>
+      <summary>Contents</summary>
+      <nav aria-label="Main">
+        <a href="./">Today and curves</a>
+        <a href="spreads.html">Euro spreads</a>
+        <a href="decomposition.html">Real yields and term premia</a>
+        <a href="policy.html">Central banks</a>
+        <a href="model.html">BTP-Bund model</a>
+        <a href="methodology.html" aria-current="page">Method and sources</a>
+        <a href="about.html">About</a>
+        <a class="code" href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a>
+      </nav>
+    </details>
   </div>
-</header>
-
+</aside>
 <main>
-  <section class="hero"><div class="wrap">
-    <div class="byline"><b>Method and sources</b><span>Every source, licence, formula and limit</span><span>Jules Ventre</span></div>
-      <h1>Method, sources and limits</h1>
-    <p class="lead">Sources, definitions, the pipeline and the limits. Every curve is the official series as published, with no smoothing, interpolation or adjustment added here.</p>
-  </div></section>
-  <div class="wrap"><div class="prose">
+  <h1>Method, sources and limits</h1>
+    <p class="standfirst">Sources, definitions, the pipeline and the limits. Every curve is the official series as published, with no smoothing, interpolation or adjustment added here.</p>
+
+  <div class="prose">
     <h2 id="sources">Sources and licences</h2>
-    <table class="data">
+    <table class="data sources">
       <thead><tr><th>Series</th><th>Publisher and series</th><th>Coverage kept</th><th>Licence and required mention</th></tr></thead>
       <tbody>
         <tr><th>United States</th><td>U.S. Department of the Treasury, <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">Daily Treasury Par Yield Curve Rates</a></td><td>1M to 30Y, daily since 2008</td><td>Public domain; mention &ldquo;Source: U.S. Department of the Treasury&rdquo;</td></tr>
@@ -116,14 +123,12 @@
 
     <h2>Code</h2>
     <p>Python collectors with a shared module, unit tests and ruff linting in CI; a static site with no external library or tracker. Source: <a href="https://github.com/julesvntr/sovereign-rates">github.com/julesvntr/sovereign-rates</a>.</p>
-  </div></div>
+  </div>
 </main>
 <footer class="site-footer">
-  <div class="wrap">
-    <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
+  <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
     <span class="foot-links"><a href="methodology.html">Methodology</a><a href="https://github.com/julesvntr/sovereign-rates">Source code</a><a href="methodology.html#data">Data files</a></span>
-  </div>
 </footer>
-
+</div>
 </body>
 </html>

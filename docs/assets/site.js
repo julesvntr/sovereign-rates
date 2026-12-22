@@ -1,5 +1,7 @@
-/* Shared by every page: on narrow screens the menu scrolls sideways, so bring the current page into view. */
+/* Shared by every page: the list of pages is open beside the note on a wide screen and folded on a phone. */
 document.addEventListener("DOMContentLoaded", () => {
-  const nav = document.querySelector(".site-nav"), cur = nav && nav.querySelector("[aria-current]");
-  if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+  const menu = document.querySelector("#menu"); if (!menu) return;
+  let wide = null;
+  const sync = () => { const w = window.innerWidth > 820; if (w !== wide) { wide = w; menu.open = w; } };
+  sync(); window.addEventListener("resize", sync);
 });

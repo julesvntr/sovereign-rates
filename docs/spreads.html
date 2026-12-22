@@ -22,94 +22,96 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js"></script>
+<script src="assets/plot.js" defer></script>
 <script src="assets/spreads.js" defer></script>
 <style>
-  tr.flash td { background: var(--accent-soft); transition: background .3s; }
-  .epn { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid var(--text-2); font-size: 10px; font-weight: 700; color: var(--text-2); vertical-align: 1px; }
-  #episodes td, #validation td { vertical-align: top; }
-  #robust td:first-child { white-space: normal; min-width: 14ch; }
-  .two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-  @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+  .grid2.wide-left { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); margin-top: 28px; }
+  .yr { font-weight: 650; font-size: 15px; margin: 20px 0 0; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+  .ep { border-bottom: 1px solid var(--grid); }
+  .ep summary { display: grid; grid-template-columns: 118px minmax(0, 1fr) 74px 76px; gap: 14px; padding: 7px 0; cursor: pointer; list-style: none; align-items: baseline; }
+  .ep summary::-webkit-details-marker { display: none; }
+  .ep summary:hover .h { text-decoration: underline; text-underline-offset: 3px; }
+  .ep .h { font-weight: 400; } .ep.landmark .h { font-weight: 600; }
+  .ep .d, .ep .c { color: var(--text-3); font-size: 13px; }
+  .ep p { margin: 0 0 10px 132px; max-width: 72ch; color: var(--text-2); font-size: 14px; }
+  .ep:target summary { background: var(--accent-soft); }
+  @media (max-width: 820px) {
+    .grid2.wide-left { grid-template-columns: minmax(0, 1fr); }
+    .ep summary { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 9px 0; }
+    .ep summary .h { grid-column: 1 / -1; grid-row: 2; }
+    .ep .c:last-child { display: none; }
+    .ep p { margin-left: 0; }
+  }
 </style>
 </head>
 <body>
-<header class="site-header">
-  <div class="bar">
+<div class="sheet">
+<aside class="margin">
+  <div class="in">
     <a class="brand" href="./">Sovereign Rates</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="./">Today and curves</a><a href="spreads.html" aria-current="page">Euro spreads</a><a href="decomposition.html">Real yields and term premia</a><a href="policy.html">Central banks</a><a href="model.html">BTP-Bund model</a><a href="methodology.html">Method and sources</a><a href="about.html">About</a>
-    </nav>
-    <div class="tools"><a href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a></div>
+    <ul class="who"><li><b>Euro spreads</b></li><li><span id="asof">Official closes</span></li><li>Jules Ventre</li><li class="off">Sources: ECB, Banca d'Italia, Banco de España, Deutsche Bundesbank</li></ul>
+    <details id="menu" open>
+      <summary>Contents</summary>
+      <nav aria-label="Main">
+        <a href="./">Today and curves</a>
+        <a href="spreads.html" aria-current="page">Euro spreads</a>
+        <a href="decomposition.html">Real yields and term premia</a>
+        <a href="policy.html">Central banks</a>
+        <a href="model.html">BTP-Bund model</a>
+        <a href="methodology.html">Method and sources</a>
+        <a href="about.html">About</a>
+        <a class="code" href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a>
+      </nav>
+    </details>
   </div>
-</header>
-
+</aside>
 <main>
-  <section class="hero">
-    <div class="wrap">
-      <div class="byline"><b>Euro spreads</b><span>Sources: ECB, Banca d'Italia, Banco de España, Deutsche Bundesbank</span><span>Jules Ventre</span></div>
-      <h1>Euro area sovereign spreads to the Bund, and a stress index</h1>
-      <p class="lead">OAT, BTP and Bonos ten-year spreads over the Bund since 1999, with the episodes that moved them, and a stress index built only from free official data, every weight and formula published.</p>
-      <p class="asof" id="asof">Loading.</p>
-      <div class="tiles" id="tiles"></div>
-    </div>
-  </section>
-
-  <section class="block" id="monthly">
-    <div class="wrap">
-      <h2><span class="n">Chart 1.</span> Ten-year spreads to the Bund since 1999, monthly</h2>
-      <p class="sub">Monthly averages of the 10-year yield minus Germany's, from the ECB convergence data: the only free series with a clear licence that covers France, on one basis for all three countries. Numbered markers are landmark episodes; hover for the event, click to read it below.</p>
-      <div class="card">
-        <div class="controls">
-          <div class="seg" id="m-range" role="group" aria-label="Period"><button data-v="5y">5Y</button><button data-v="10y">10Y</button><button data-v="max">Since 1999</button></div>
-          <div><span class="ctl-label">Episodes</span><div class="seg" id="ep-filter" role="group" aria-label="Episodes shown"><button data-v="3">Landmarks</button><button data-v="all">All</button></div></div>
-        </div>
-        <div class="chart-head"><div class="legend" id="monthly-legend"></div></div>
-        <div class="chart" id="monthly-chart"><p class="loading">Loading.</p></div>
-        <p class="chart-foot">Source: ECB statistics, long-term interest rates for convergence purposes (monthly average secondary market yields of 10-year government bonds). Spread = country minus Germany, basis points.</p>
+  <h1>Euro area sovereign spreads to the Bund, and a stress index</h1>
+  <p class="standfirst">OAT, BTP and Bonos ten-year spreads over the Bund since 1999, with the episodes that moved them, and a stress index built only from free official data, every weight and formula published.</p>
+  <div class="lead levels">
+    <div class="tiles" id="tiles"><p class="loading">Loading.</p></div>
+    <section class="block" id="monthly">
+      <h2><span class="n">Chart 1</span> Ten-year spreads to the Bund since 1999, monthly</h2>
+      <div class="controls">
+        <div class="seg" id="m-focus" role="group" aria-label="Spread in red"></div>
+        <div class="seg" id="m-range" role="group" aria-label="Period"><button type="button" data-v="5y">5Y</button><button type="button" data-v="10y">10Y</button><button type="button" data-v="max">Since 1999</button></div>
       </div>
-    </div>
-  </section>
+      <div class="ph"><h3 id="monthly-title"></h3><span>bp</span></div>
+      <div class="chart" id="monthly-chart"><p class="loading">Loading.</p></div>
+      <p class="small">Source: ECB statistics, long-term interest rates for convergence purposes (monthly average secondary market yields of 10-year government bonds). Spread = country minus Germany, basis points. The ECB convergence data are the only free series with a clear licence that covers France, on one basis for all three countries. Dots: landmark episodes of the spread in red, detailed in <a href="#chronology">Table 1</a>.</p>
+    </section>
+  </div>
 
   <section class="block" id="daily">
-    <div class="wrap">
-      <h2><span class="n">Chart 2.</span> BTP-Bund and Bonos-Bund, daily</h2>
-      <p class="sub">Daily 10-year yields from the Banca d'Italia (benchmark BTP) and the Banco de España (average of the day's transactions), against the Bundesbank's fitted 10-year Bund rate. No free daily French series can be republished, so OAT-Bund stays monthly. Italian data are published with a lag of up to six weeks.</p>
-      <div class="card">
-        <div class="controls">
-          <div class="seg" id="d-range" role="group" aria-label="Period"><button data-v="3y">3Y</button><button data-v="5y">5Y</button><button data-v="max">Since 2008</button></div>
-        </div>
-        <div class="chart-head"><div class="legend" id="daily-legend"></div></div>
-        <div class="chart" id="daily-chart"><p class="loading">Loading.</p></div>
-        <p class="chart-foot">The legs are not on one basis: a benchmark bond yield (Italy) or a transaction average (Spain) against a zero-coupon fitted rate (Germany). The daily spreads run below the ECB monthly series, by about 8 bp on average over the last year: a bias of the basis, not noise. Small jumps when the Italian benchmark rolls.</p>
-      </div>
-    </div>
+    <h2><span class="n">Chart 2</span> BTP-Bund and Bonos-Bund, daily</h2>
+    <p class="sub">Daily 10-year yields from the Banca d'Italia (benchmark BTP) and the Banco de España (average of the day's transactions), against the Bundesbank's fitted 10-year Bund rate. No free daily French series can be republished, so OAT-Bund stays monthly. Italian data are published with a lag of up to six weeks.</p>
+    <div class="controls"><div class="seg" id="d-range" role="group" aria-label="Period"><button type="button" data-v="3y">3Y</button><button type="button" data-v="5y">5Y</button><button type="button" data-v="max">Since 2008</button></div></div>
+    <div class="panels two" id="daily-chart"><p class="loading">Loading.</p></div>
+    <p class="small">The legs are not on one basis: a benchmark bond yield (Italy) or a transaction average (Spain) against a zero-coupon fitted rate (Germany). The daily spreads run below the ECB monthly series, by about 8 bp on average over the last year: a bias of the basis, not noise. Small jumps when the Italian benchmark rolls.</p>
   </section>
 
   <section class="block" id="stress">
-    <div class="wrap">
-      <h2><span class="n">Chart 3.</span> Euro Sovereign Stress Index</h2>
-      <p class="sub">One number between 0 and 1 that separates a priced risk premium from stress: it rises when spreads are high and moving at the same time. Recursive after a five-year burn-in, so a past value only uses what was known then. Built on the design of the ECB's CISS.</p>
-      <div class="card">
-        <div class="controls">
-          <div class="seg" id="essi-seg" role="group" aria-label="Series"><button data-v="EA">Euro area</button><button data-v="FR">France</button><button data-v="IT">Italy</button><button data-v="ES">Spain</button></div>
-        </div>
-        <div class="chart-head"><div class="legend" id="essi-legend"></div></div>
-        <div class="chart" id="essi-chart"><p class="loading">Loading.</p></div>
-        <p class="chart-foot" id="essi-note"></p>
-        <p class="chart-foot">Euro area: each area is a country's weighted contribution. Country view: each area is a component's exact contribution to the index (they sum to it).</p>
-      </div>
-      <div class="two" style="margin-top:12px">
-        <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Does it catch the episodes?</h3><div class="table-wrap" id="validation"></div>
-          <p class="chart-foot">Index at each landmark episode in the chronology, its peak within one month, and where that peak sits in the series' own history. The index is not fitted to these dates: misses stay in the table.</p></div>
-        <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Robustness</h3><div class="table-wrap" id="robust"></div>
-          <p class="chart-foot">Euro area index, months after the burn-in, re-run with other choices. The full-sample variant uses future data and shows how much look-ahead would change the picture.</p></div>
-      </div>
+    <h2><span class="n">Chart 3</span> Euro Sovereign Stress Index</h2>
+    <p class="sub">One number between 0 and 1 that separates a priced risk premium from stress: it rises when spreads are high and moving at the same time. Recursive after a five-year burn-in, so a past value only uses what was known then. Built on the design of the ECB's CISS.</p>
+    <div class="panels four" id="essi-chart"><p class="loading">Loading.</p></div>
+    <p class="small" id="essi-note"></p>
+    <div class="grid2 wide-left">
+      <div class="card"><h3>Does it catch the episodes?</h3><div class="table-wrap" id="validation"></div>
+        <p class="small">Index at each landmark episode in the chronology, its peak within one month, and where that peak sits in the series' own history. The index is not fitted to these dates: misses stay in the table.</p></div>
+      <div class="card"><h3>Robustness</h3><div class="table-wrap" id="robust"></div>
+        <p class="small">Euro area index, months after the burn-in, re-run with other choices. The full-sample variant uses future data and shows how much look-ahead would change the picture.</p></div>
     </div>
   </section>
 
+  <section class="block" id="chronology">
+    <h2><span class="n">Table 1</span> Chronology of the episodes</h2>
+    <p class="sub">Episodes that moved euro sovereign spreads, with public sources. Levels quoted in the press differ by benchmark and time of day: read the levels in the charts above, which come from the site's own series. Open a line for the detail and the sources; landmarks are in bold.</p>
+    <div id="episodes"><p class="loading">Loading.</p></div>
+  </section>
+
   <section class="block" id="method">
-    <div class="wrap"><div class="prose">
-      <h2 style="margin-top:0">Method</h2>
+    <h2>Method</h2>
+    <div class="prose cols">
       <h3>Components</h3>
       <p>For France, Italy and Spain, two indicators from the monthly 10-year spread over Germany: the level of the spread (L10, priced credit and redenomination risk) and its 3-month realised volatility (V3, the root mean square of the last three monthly changes, in bp: stress and repricing). A spread can sit at 150 bp calmly or jump 30 bp in a month; the second is stress, the first is not.</p>
       <p>The first monthly version used the one-month absolute change (D10). Around the documented episodes (importance 2 and 3, one month either side, after the burn-in) both versions discriminate about equally, and modestly: AUC 0.60 for France, 0.64 for Italy and 0.73 for Spain with V3, where 0.50 is chance; the level of the spread alone does as well or better. But D10 made the index swing twice as much from one month to the next on noise alone: from February to April 2026 the French index read 0.17, 0.20, then 0.08 while the spread stayed between 66 and 73 bp. V3 halves that noise. The cost is a lag: a one-month shock is diluted at first and stays in the index for three months, which is how the November 2026 French reading should be read. D10 stays in the robustness table.</p>
@@ -130,23 +132,13 @@
         <li>Monthly averages smooth intra-month spikes (June 2024 shows less than the daily move did).</li>
         <li>Three countries only: the euro area index is a large-issuer index, not the ECB's measure.</li>
       </ul>
-    </div></div>
-  </section>
-
-  <section class="block" id="chronology">
-    <div class="wrap">
-      <h2><span class="n">Table 1.</span> Chronology of the episodes</h2>
-      <p class="sub">Episodes that moved euro sovereign spreads, with public sources. Levels quoted in the press differ by benchmark and time of day: read the levels in the charts above, which come from the site's own series.</p>
-      <div class="card"><div class="table-wrap" id="episodes"></div></div>
     </div>
   </section>
 </main>
 <footer class="site-footer">
-  <div class="wrap">
-    <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
+  <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
     <span class="foot-links"><a href="methodology.html">Methodology</a><a href="https://github.com/julesvntr/sovereign-rates">Source code</a><a href="methodology.html#data">Data files</a></span>
-  </div>
 </footer>
-
+</div>
 </body>
 </html>

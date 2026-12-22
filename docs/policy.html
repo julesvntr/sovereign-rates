@@ -22,87 +22,88 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js"></script>
+<script src="assets/plot.js" defer></script>
 <script src="assets/policy.js" defer></script>
 <style>
-.pill{display:inline-block;font-size:11px;font-weight:600;line-height:1;padding:4px 7px;border-radius:2px;background:none;border:1px solid var(--border-2);color:var(--text-2);margin-left:6px;vertical-align:1px}
-.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.cal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.cal h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0}
-.cal .dot{display:none}
-.cal ul{list-style:none;margin:10px 0;padding:0}
-.cal li{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px;font-variant-numeric:tabular-nums}
-.cal li span:first-child{min-width:110px}
-.cal li.past{color:var(--text-3)}
-.cal li.next{font-weight:650}
-.c{display:block;font-size:11.5px;color:var(--text-3);font-weight:400}
-.cal p.c{margin:6px 0 0;line-height:1.45}
-table.world th .eco{font-weight:600}
-table.world td,table.world th{vertical-align:top}
-table.world .rate-def{max-width:260px;white-space:normal}
-table.world td:nth-child(2){white-space:normal;max-width:300px}
-table.world .c.stale{color:var(--pos)}
-.spark{display:block;margin-left:auto}
-.eco-row{cursor:pointer}.eco-row:hover th,.eco-row:hover td{background:var(--surface-2)}
-.caret{display:inline-block;width:14px;color:var(--text-3);transition:transform .15s}
-.eco-row[aria-expanded="true"] .caret{transform:rotate(90deg)}
-.eco-detail td{text-align:left;white-space:normal;background:var(--surface-2)}
-.detail{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
-.moves ul{list-style:none;padding:0;margin:6px 0;max-height:190px;overflow:auto}
-.moves li{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--border)}
-.cal-other th,.cal-other td{text-align:left!important;white-space:normal!important;vertical-align:top}
-.cal-other .dates{display:flex;flex-wrap:wrap;gap:5px}
-.cal-other .d{font-size:12.5px;padding:3px 8px;border-radius:2px;background:none;border:1px solid var(--border);font-variant-numeric:tabular-nums}
-.cal-other .d.proj{font-weight:650}.cal-other .d.nx{border-color:var(--accent);color:var(--accent)}.cal-other .d.past{opacity:.5}
-@media (max-width:760px){.detail{grid-template-columns:1fr}}
-.chart .lab{font:600 11px var(--font);fill:var(--text-3)}
-.prose ul{padding-left:20px}
-.prose table.data{margin:10px 0 4px}.prose .data td,.prose .data th{text-align:left;white-space:normal}
-@media (max-width:640px){.hide-sm{display:none}table.world .rate-def{max-width:150px}table.world td,table.world th{white-space:normal}table.world td .c{white-space:nowrap}table.world th .c{white-space:normal}table.data.world th,table.data.world td{padding:7px 4px}}
+  .pill { font-size: 12px; color: var(--text-3); margin-left: 8px; font-weight: 400; }
+  .pill.on { color: var(--signal); font-weight: 600; }
+  .cal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px 32px; margin-top: 12px; }
+  .cal-grid .card { margin: 0; }
+  .cal ul { list-style: none; margin: 8px 0; padding: 0; border-top: 1px solid var(--border); }
+  .cal li { display: flex; align-items: baseline; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 14px; }
+  .cal li span:first-child { min-width: 104px; }
+  .cal li.past { color: var(--text-3); }
+  .cal li.next { font-weight: 600; }
+  .cal p.c, .cal-other span.c { display: block; font-size: 12.5px; line-height: 1.45; color: var(--text-3); font-weight: 400; margin: 0; }
+  .cal-other th, .cal-other td { text-align: left !important; white-space: normal !important; vertical-align: top; }
+  .cal-other .dates { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+  .cal-other .d.proj { font-weight: 600; }
+  .cal-other .d.nx { color: var(--signal); text-decoration: underline; text-underline-offset: 3px; }
+  .cal-other .d.past { color: var(--text-3); }
+  table.world .stale { color: var(--signal); }
+  .spark { display: block; margin-left: auto; }
+  .eco-row { cursor: pointer; }
+  .eco-row button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  .eco-row:hover button, .eco-row button[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 3px; }
+  .eco-detail td { white-space: normal !important; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: start; padding: 6px 0 14px; }
+  .moves { font-size: 13px; color: var(--text-2); }
+  .moves b { color: var(--text); }
+  .moves p { margin: 8px 0 0; }
+  .moves ul { list-style: none; padding: 0; margin: 6px 0; max-height: 190px; overflow: auto; }
+  .moves li { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--grid); }
+  @media (max-width: 820px) { .hide-sm { display: none; } .detail { grid-template-columns: minmax(0, 1fr); } .eco-row button { min-height: 32px; } }
 </style>
 </head>
 <body>
-<header class="site-header">
-  <div class="bar">
+<div class="sheet">
+<aside class="margin">
+  <div class="in">
     <a class="brand" href="./">Sovereign Rates</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="./">Today and curves</a><a href="spreads.html">Euro spreads</a><a href="decomposition.html">Real yields and term premia</a><a href="policy.html" aria-current="page">Central banks</a><a href="model.html">BTP-Bund model</a><a href="methodology.html">Method and sources</a><a href="about.html">About</a>
-    </nav>
-    <div class="tools"><a href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a></div>
+    <ul class="who"><li><b>Central banks</b></li><li>Jules Ventre</li><li class="off">Sources: New York Fed, ECB, Bank of England, BIS</li></ul>
+    <details id="menu" open>
+      <summary>Contents</summary>
+      <nav aria-label="Main">
+        <a href="./">Today and curves</a>
+        <a href="spreads.html">Euro spreads</a>
+        <a href="decomposition.html">Real yields and term premia</a>
+        <a href="policy.html" aria-current="page">Central banks</a>
+        <a href="model.html">BTP-Bund model</a>
+        <a href="methodology.html">Method and sources</a>
+        <a href="about.html">About</a>
+        <a class="code" href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a>
+      </nav>
+    </details>
   </div>
-</header>
-
+</aside>
 <main>
-  <section class="hero">
-    <div class="wrap">
-      <div class="byline"><b>Central banks</b><span>Sources: New York Fed, ECB, Bank of England, BIS</span><span>Jules Ventre</span></div>
-      <h1>Policy rates and the path priced by government curves</h1>
-      <p class="lead">Where the Fed, the ECB, the Bank of England and the Bank of Japan stand, when they meet in 2027, and which rate path the US and euro area government curves imply. Plus the policy rates of about forty central banks, from the BIS.</p>
+  <h1>Policy rates and the path priced by government curves</h1>
+      <p class="standfirst">Where the Fed, the ECB, the Bank of England and the Bank of Japan stand, when they meet in 2027, and which rate path the US and euro area government curves imply. Plus the policy rates of about forty central banks, from the BIS.</p>
       <p class="asof" id="pol-asof">Loading the latest decisions.</p>
-      <div class="tiles" id="pol-tiles"></div>
-    </div>
-  </section>
+      <div class="lead levels">
+    <div class="tiles" id="pol-tiles"></div>
+    <section class="block" id="rates">
 
-  <section class="block" id="rates">
-    <div class="wrap">
-      <h2><span class="n">Chart 1.</span> Policy rates since 2008</h2>
+      <h2><span class="n">Chart 1</span> Policy rates since 2008</h2>
       <p class="sub">Effective policy rate of the four main central banks. The Fed sets a 25 bp target range (shaded band); the line for the ECB is the deposit facility rate, its operational policy rate since the excess-liquidity era.</p>
       <div class="card">
         <div class="controls">
-          <div class="chips" id="rate-chips" aria-label="Central banks shown"></div>
+          <div class="seg" id="rate-focus" role="group" aria-label="Central bank in red"></div>
           <div class="seg" id="rate-range" role="group" aria-label="Period">
             <button data-v="3y">3Y</button><button data-v="5y">5Y</button><button data-v="10y">10Y</button><button data-v="max">Since 2008</button>
           </div>
         </div>
-        <div class="chart-head"><div class="legend" id="rate-legend"></div></div>
+        <div class="ph"><h3 id="rate-title"></h3><span>%</span></div>
         <div class="chart" id="rate-chart"><p class="loading">Loading policy rates.</p></div>
         <p class="chart-foot" id="rate-foot"></p>
       </div>
-    </div>
+
   </section>
+  </div>
 
   <section class="block" id="priced">
-    <div class="wrap">
-      <h2><span class="n">Chart 2.</span> The rate path implied by the curve</h2>
+
+      <h2><span class="n">Chart 2</span> The rate path implied by the curve</h2>
       <p class="sub">Three-month forward rates read off the government curve, shifted onto today's policy rate. Each step is the average short rate the curve implies over that quarter. It is a curve-implied path, not a survey of expectations: read the <a href="#method">limits</a> before quoting it.</p>
       <div class="card">
         <div class="controls">
@@ -110,17 +111,18 @@ table.world .c.stale{color:var(--pos)}
             <button data-v="us">Fed, from the US Treasury curve</button><button data-v="ea_aaa">ECB, from the euro area AAA curve</button>
           </div>
         </div>
-        <div class="chart-head"><strong id="path-title" style="font-size:14px"></strong><div class="legend" id="path-legend"></div></div>
+        <div class="ph"><h3 id="path-title"></h3><span>%</span></div>
+        <div class="legend" id="path-legend"></div>
         <div class="chart" id="path-chart"><p class="loading">Loading forwards.</p></div>
-        <p class="chart-foot">Ticks on the time axis are the scheduled policy meetings. Ghost lines: the same path one and three months ago, each anchored on the policy rate of its own day.</p>
+        <p class="chart-foot">Ticks on the time axis are the scheduled policy meetings. Dashed grey: the same path one and three months ago, each anchored on the policy rate of its own day.</p>
         <div class="table-wrap" id="path-table" style="margin-top:14px"></div>
       </div>
-    </div>
+
   </section>
 
   <section class="block" id="priced-history">
-    <div class="wrap">
-      <h2><span class="n">Chart 3.</span> Hikes and cuts implied by government curves over twelve months</h2>
+
+      <h2><span class="n">Chart 3</span> Hikes and cuts implied by government curves over twelve months</h2>
       <p class="sub">Forward three-month rate starting in one year minus the current three-month rate, in basis points, since 2008. Above zero the curve prices hikes, below zero cuts. Daily over the last 13 months, weekly before.</p>
       <div class="card">
         <div class="controls">
@@ -128,16 +130,16 @@ table.world .c.stale{color:var(--pos)}
             <button data-v="3y">3Y</button><button data-v="5y">5Y</button><button data-v="10y">10Y</button><button data-v="max">Since 2008</button>
           </div>
         </div>
-        <div class="chart-head"><div class="legend" id="ph-legend"></div></div>
+        <div class="legend" id="ph-legend"></div>
         <div class="chart" id="ph-chart"><p class="loading">Loading.</p></div>
         <p class="chart-foot">A large positive reading before a hiking cycle (early 2022) and a negative one before cuts (late 2023 in the US) are what this measure is for. Its level also moves with the term premium.</p>
       </div>
-    </div>
+
   </section>
 
   <section class="block" id="world">
-    <div class="wrap">
-      <h2><span class="n">Table 1.</span> Policy rates around the world</h2>
+
+      <h2><span class="n">Table 1</span> Policy rates around the world</h2>
       <p class="sub">The main central banks covered by the BIS policy-rate dataset. Germany, France, Italy and Spain have no policy rate of their own: they share the ECB's, shown as the euro area.</p>
       <div class="card">
         <div class="controls">
@@ -151,21 +153,21 @@ table.world .c.stale{color:var(--pos)}
         <div class="table-wrap" id="world-table"><p class="loading">Loading.</p></div>
         <p class="chart-foot" id="world-foot"></p>
       </div>
-    </div>
+
   </section>
 
   <section class="block" id="calendar">
-    <div class="wrap">
+
       <h2>Meeting calendar 2027</h2>
       <p class="sub">Decision days published by each central bank, for the four main ones and the other central banks that have already published 2027 dates. Meetings with new staff projections or a full monetary policy report are flagged: they are where turns in the cycle usually happen.</p>
       <div class="cal-grid" id="calendar-grid"><p class="loading">Loading.</p></div>
-      <div class="card" style="margin-top:12px"><h3 style="font-size:15px;margin:0 0 8px">Other central banks</h3><div id="calendar-other"></div></div>
-    </div>
+      <div class="card" style="margin-top:28px"><h3>Other central banks</h3><div id="calendar-other"></div></div>
+
   </section>
 
   <section class="block" id="method">
-    <div class="wrap"><div class="prose">
-      <h2>Method and limits</h2>
+    <h2>Method and limits</h2>
+    <div class="prose">
       <h3>Sources</h3>
       <table class="data">
         <thead><tr><th>Series</th><th>Source</th><th>Licence</th></tr></thead>
@@ -209,14 +211,13 @@ table.world .c.stale{color:var(--pos)}
         <a class="btn" href="data/policy/forwards.json" download>Implied forwards (JSON)</a>
         <a class="btn" href="data/policy/meetings.json" download>2027 calendar (JSON)</a>
       </div>
-    </div></div>
+    </div>
   </section>
 </main>
 <footer class="site-footer">
-  <div class="wrap">
-    <span>Built by Jules Ventre. Data: New York Fed, European Central Bank, Bank of England, BIS, US Treasury.</span>
+  <span>Built by Jules Ventre. Data: New York Fed, European Central Bank, Bank of England, BIS, US Treasury.</span>
     <span class="foot-links"><a href="methodology.html">Methodology</a><a href="https://github.com/julesvntr/sovereign-rates">Source code</a></span>
-  </div>
 </footer>
+</div>
 </body>
 </html>

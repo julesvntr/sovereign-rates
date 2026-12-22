@@ -1,39 +1,28 @@
 /* Decomposition page: real yields, breakevens and term premia.
-   Reads docs/data/curves/us.json and docs/data/decomposition/*.json. No library: plain SVG. */
+   Reads docs/data/curves/us.json and docs/data/decomposition/*.json. Drawing helpers: plot.js. */
 (function () {
   "use strict";
 
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const fmtPct = (v, d = 2) => (v == null ? "n/a" : v.toFixed(d) + "%");
-  const fmtBp = (v) => (v == null ? "n/a" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0) + " bp");
-  const fmtDate = (iso, opts = { day: "numeric", month: "short", year: "numeric" }) =>
-    new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" });
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const shiftDate = (iso, days) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
-  const niceStep = (span, target) => { const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); };
-  function idxOnOrBefore(dates, iso) {
-    let lo = 0, hi = dates.length - 1, ans = -1;
-    while (lo <= hi) { const m = (lo + hi) >> 1; if (dates[m] <= iso) { ans = m; lo = m + 1; } else hi = m - 1; }
-    return ans;
-  }
+  const { INK, MID, CTX, SIG, esc, mobile, T, shift, fmtDate, num, sgn, timeTicks, placeMarks, extent, thin, plot, hover, reader, seg: tabs, get, width, onResize } = SR;
+  const $ = (s) => document.querySelector(s);
+  const fmtPct = (v, d = 2) => (v == null ? "n/a" : num(v, d) + "%");
+  const fmtBp = (v) => (v == null ? "n/a" : sgn(v, Math.abs(v) < 10 ? 1 : 0) + " bp");
 
-  const COL = { nominal: "--us", real: "--ea_aaa", be: "--ea_all", fwd: "--c5", tp: "--c5", rny: "--c4", fit: "--us", kw: "--ea_aaa" };
-  const color = (k) => css(COL[k] || k) || css("--c4");
+  // One role per colour on the whole page: red for the part under study, ink for the total or the second model, grey for the rest.
+  const COL = { nominal: INK, fit: INK, kw: INK, real: SIG, tp: SIG, fwd: SIG, be: MID, rny: MID };
+  const color = (k) => COL[k] || CTX;
   const EVENTS = [
-    ["2013-05-22", "Bernanke testimony, taper tantrum"],
+    ["2013-05-22", "Taper tantrum"],
     ["2016-06-23", "Brexit referendum"],
-    ["2020-03-15", "Fed emergency cut to zero"],
+    ["2020-03-15", "Fed cut to zero"],
     ["2022-03-16", "Fed first hike"],
-    ["2022-09-23", "UK mini-budget, LDI crisis"],
+    ["2022-09-23", "UK mini-budget, LDI"],
     ["2024-09-18", "Fed first cut"],
   ];
 
   let D = {}, S = null;
 
   async function load() {
-    const get = (p) => fetch(p, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const files = { us: "data/curves/us.json", us_real: "data/decomposition/us_real.json", us_breakeven: "data/decomposition/us_breakeven.json",
       us_acm_tp: "data/decomposition/us_acm_tp.json", us_acm_rny: "data/decomposition/us_acm_rny.json", us_kw_tp: "data/decomposition/us_kw_tp.json",
       uk_nominal_zc: "data/decomposition/uk_nominal_zc.json", uk_real_zc: "data/decomposition/uk_real_zc.json",
@@ -61,14 +50,13 @@
   const fwd5y5y = (id) => combine(col(id, "10Y"), col(id, "5Y"), (t, f) => 2 * t - f);
 
   /* ---------- Tiles ---------- */
-  const TILE_COL = { us_real_10y: "real", us_be_10y: "be", us_be_5y5y: "fwd", us_be_5y5y_fed: "kw", us_acm_tp_10y: "tp", us_kw_tp_10y: "kw", uk_real_10y: "real", uk_ii_10y: "be", uk_ii_5y5y: "fwd" };
   function tiles() {
     const el = $("#tiles");
     if (!S || !S.measures) { el.innerHTML = ""; $("#asof").textContent = "Data is being collected. Check back shortly."; return; }
     // The exact Fed Board 5y5y replaces the par approximation in the tiles when it is available.
     const hasFed = S.measures.some((m) => m.key === "us_be_5y5y_fed");
     el.innerHTML = S.measures.filter((m) => !(hasFed && m.key === "us_be_5y5y")).map((m) => `<div class="tile"><div class="lbl">${esc(m.label)}</div>
-      <div class="val">${m.value.toFixed(2)}<small>%</small></div>
+      <div class="val">${num(m.value)}<small>%</small></div>
       <div class="chg"><span>1m ${fmtBp(m.changes_bp["1m"])}</span><span>1y ${fmtBp(m.changes_bp["1y"])}</span></div>
       <div class="note">${esc(m.note)}. ${fmtDate(m.date)}</div></div>`).join("");
     const us = S.latest && S.latest.us_real, uk = S.latest && S.latest.uk_real_zc, acm = S.latest && S.latest.us_acm_tp;
@@ -108,88 +96,22 @@
       + `</tbody></table>`;
   }
 
-  // Direct labels at the right end of each series, nudged apart so they never overlap.
-  function endLabels(items, top, bottom) {
-    const gap = 13, L = items.filter((d) => isFinite(d.y)).sort((a, b) => a.y - b.y);
-    L.forEach((d, i) => { d.ly = Math.max(d.y, top + 4, i ? L[i - 1].ly + gap : -Infinity); });
-    for (let i = L.length - 1; i >= 0; i--) { const lim = i === L.length - 1 ? bottom : L[i + 1].ly - gap; if (L[i].ly > lim) L[i].ly = lim; }
-    return L.map((d) => `<text class="end-label" x="${d.x + 6}" y="${(d.ly + 4).toFixed(1)}" fill="${d.col}">${esc(d.text)}</text>`).join("");
-  }
-
-  /* ---------- Generic time-series chart ---------- */
+  /* ---------- Line chart: every series named with its latest value on the scale ---------- */
   function lineChart(box, series, opts) {
-    const W = Math.max(320, box.clientWidth || 900), H = Math.round(Math.min(380, Math.max(260, W * 0.4)));
-    const M = { l: 48, r: 76, t: 14, b: 30 };
     series = series.filter((s) => s.pts.length);
     if (!series.length) { box.innerHTML = '<p class="loading">No data for this selection yet.</p>'; return; }
-    const from = series.reduce((a, s) => (s.pts[0][0] < a ? s.pts[0][0] : a), "9999");
-    const last = series.reduce((a, s) => (s.pts[s.pts.length - 1][0] > a ? s.pts[s.pts.length - 1][0] : a), "0000");
-    let lo = Infinity, hi = -Infinity;
-    series.forEach((s) => s.pts.forEach(([, v]) => { if (v < lo) lo = v; if (v > hi) hi = v; }));
-    const pad = (hi - lo) * 0.06 || 0.5; lo -= pad; hi += pad;
-    const t0 = Date.parse(from + "T00:00:00Z"), t1 = Date.parse(last + "T00:00:00Z");
-    const x = (d) => M.l + (W - M.l - M.r) * (Date.parse(d + "T00:00:00Z") - t0) / (t1 - t0 || 1);
-    const y = (v) => M.t + (H - M.t - M.b) * (1 - (v - lo) / (hi - lo));
-    const step = niceStep(hi - lo, 6);
-    let g = '<g class="grid">', ax = '<g class="axis">';
-    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
-      g += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}"/>`;
-      ax += `<text x="${M.l - 8}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(2)}%</text>`;
-    }
-    const y0 = +from.slice(0, 4), y1 = +last.slice(0, 4), span = y1 - y0;
-    if (span >= 2) {
-      const every = Math.max(1, Math.ceil(span / (W < 600 ? 4 : 12)));
-      for (let yr = y0 + 1; yr <= y1; yr++) {
-        if ((yr - y0) % every) continue;
-        const d = `${yr}-01-01`;
-        g += `<line x1="${x(d)}" x2="${x(d)}" y1="${M.t}" y2="${H - M.b}"/>`;
-        ax += `<text x="${x(d)}" y="${H - 9}" text-anchor="middle">${yr}</text>`;
-      }
-    } else {
-      for (let i = 1; i < 6; i++) { const d = shiftDate(from, Math.round(i * (t1 - t0) / 864e5 / 6)); ax += `<text x="${x(d)}" y="${H - 9}" text-anchor="middle">${fmtDate(d, { month: "short", year: "2-digit" })}</text>`; }
-    }
-    g += "</g>"; ax += "</g>";
-    const zero = lo < 0 && hi > 0 ? `<line class="zero" x1="${M.l}" x2="${W - M.r}" y1="${y(0)}" y2="${y(0)}"/>` : "";
-    let ev = "";
-    for (const [d, label] of EVENTS) if (d >= from && d <= last)
-      ev += `<g><line x1="${x(d)}" x2="${x(d)}" y1="${M.t}" y2="${H - M.b}" stroke="var(--border-2)" stroke-dasharray="2 3"/><title>${esc(label)} (${fmtDate(d)})</title></g>`;
-    const lines = series.map((s) => `<path class="line" stroke="${color(s.c)}" stroke-width="${s.w || 1.8}" ${s.dash ? 'stroke-dasharray="5 4"' : ""} d="${s.pts.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join("")}"/>`).join("");
-    const labels = endLabels(series.map((s) => { const p = s.pts[s.pts.length - 1]; return { x: x(p[0]), y: y(p[1]), text: s.short || s.label, col: color(s.c) }; }), M.t, H - M.b);
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.title || "Chart")}">${g}${zero}${ev}${ax}${lines}${labels}
-      <line class="cross" y1="${M.t}" y2="${H - M.b}" x1="${M.l}" x2="${M.l}" visibility="hidden"/><g class="dots"></g>
-      <rect class="hit" x="${M.l}" y="${M.t}" width="${W - M.l - M.r}" height="${H - M.t - M.b}"/></svg><div class="tip"></div>`;
-    if (opts.legend) opts.legend.innerHTML = series.map((s) => `<span><i ${s.dash ? 'class="dash"' : ""} style="--c:${color(s.c)}"></i>${esc(s.label)}</span>`).join("")
-      + (EVENTS.some(([d]) => d >= from && d <= last) ? '<span><i class="dash" style="--c:var(--border-2)"></i>Events (hover)</span>' : "");
-    const svg = $("svg", box), tip = $(".tip", box), cross = $(".cross", box), dots = $(".dots", box);
-    const dateLists = series.map((s) => s.pts.map((p) => p[0]));
-    svg.addEventListener("pointermove", (e) => {
-      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
-      const iso = new Date(t0 + (px - M.l) / (W - M.l - M.r) * (t1 - t0)).toISOString().slice(0, 10);
-      let rows = "", dd = "", shown = null;
-      const vals = [];
-      series.forEach((s, j) => {
-        const i = idxOnOrBefore(dateLists[j], iso); if (i < 0) return;
-        const [d, v] = s.pts[i]; shown = shown && shown > d ? shown : d;
-        dd += `<circle class="pt" r="3.5" fill="${color(s.c)}" cx="${x(d)}" cy="${y(v)}"/>`;
-        vals.push([s, d, v]);
-      });
-      if (!shown) return;
-      // A series that stops earlier says so: its last value is not a value of the date shown.
-      for (const [s, d, v] of vals) rows += `<div class="r"><span><i style="--c:${color(s.c)}"></i>${esc(s.label)}${d !== shown ? ` (${fmtDate(d, { day: "numeric", month: "short" })})` : ""}</span><b>${fmtPct(v)}</b></div>`;
-      cross.setAttribute("x1", x(shown)); cross.setAttribute("x2", x(shown)); cross.setAttribute("visibility", "visible");
-      const evt = EVENTS.find(([ed]) => Math.abs(Date.parse(ed) - Date.parse(shown)) <= 3 * 864e5);
-      dots.innerHTML = dd;
-      tip.innerHTML = `<div class="t">${fmtDate(shown)}</div>${rows}${evt ? `<div style="margin-top:4px;color:var(--text-3)">${esc(evt[1])}</div>` : ""}`;
-      tip.classList.add("on");
-      const bx = box.getBoundingClientRect(), tx = e.clientX - bx.left;
-      tip.style.left = (tx > bx.width / 2 ? tx - tip.offsetWidth - 14 : tx + 14) + "px";
-      tip.style.top = Math.max(e.clientY - bx.top - tip.offsetHeight / 2, 0) + "px";
-    });
-    svg.addEventListener("pointerleave", () => { tip.classList.remove("on"); dots.innerHTML = ""; cross.setAttribute("visibility", "hidden"); });
+    const w = width(box), r = 104, full = series.map((s) => ({ label: s.label, short: s.short, col: color(s.c), sw: s.w || 1.8, dash: s.dash ? "5 4" : "", pts: s.pts.map((p) => [T(p[0]), p[1]]) }));
+    const x0 = Math.min(...full.map((s) => s.pts[0][0])), x1 = Math.max(...full.map((s) => s.pts[s.pts.length - 1][0])), step = Math.round((x1 - x0) / 1800);
+    const lines = full.map((s) => ({ ...s, pts: thin(s.pts, step), tag: `${num(s.pts[s.pts.length - 1][1])} ${s.short}`, fill: s.col === SIG })), events = EVENTS.filter(([d]) => T(d) >= x0 && T(d) <= x1);
+    const marks = placeMarks(events.map(([d, l]) => [T(d), mobile() ? "" : l]), x0, x1, w - r);
+    const p = plot({ w, h: mobile() ? 250 : 330, x0, x1, y: extent(full.map((s) => s.pts), 0.06), xt: timeTicks(x0, x1, w - r), r, lines, marks, label: opts.title });
+    box.innerHTML = p.svg;
+    opts.legend.innerHTML = full.map((s) => `<span><i ${s.dash ? 'class="dash"' : ""} style="--c:${s.col}"></i>${esc(s.label)}</span>`).join("");
+    hover(box, p, reader(full, (v) => fmtPct(v), fmtDate, { extra: (t) => { const e = events.find(([d]) => Math.abs(T(d) - t) <= 3); return e ? `<div class="x">${esc(e[1])}</div>` : ""; } }));
   }
 
   const cut = (pts, range, last) => {
-    const from = { "1y": shiftDate(last, -365), "3y": shiftDate(last, -1096), "5y": shiftDate(last, -1826), "2008": "2008-01-01", max: "0000" }[range] || "0000";
+    const from = { "1y": shift(last, -365), "3y": shift(last, -1096), "5y": shift(last, -1826), "2008": "2008-01-01", max: "0000" }[range] || "0000";
     return pts.filter((p) => p[0] >= from);
   };
   const lastOf = (...ids) => ids.map((i) => D[i] && D[i].dates[D[i].dates.length - 1]).filter(Boolean).sort().pop();
@@ -245,12 +167,7 @@
     lineChart($("#uk-chart"), series, { legend: $("#uk-legend"), title: "UK real yields and implied inflation" });
   }
 
-  function seg(el, key, cb) {
-    $$("button", el).forEach((b) => {
-      b.setAttribute("aria-pressed", b.dataset.v === String(st[key]));
-      b.addEventListener("click", () => { st[key] = b.dataset.v; $$("button", el).forEach((o) => o.setAttribute("aria-pressed", o === b)); cb(); });
-    });
-  }
+  const seg = (el, key, cb) => tabs(el, null, st[key], (v) => { st[key] = v; cb(); });
 
   function renderAll() { tiles(); splits(); checks(); renderUS(); renderTP(); renderUK(); }
 
@@ -260,9 +177,7 @@
     seg($("#tp-mode"), "tpM", renderTP); seg($("#tp-tenor"), "tpT", renderTP); seg($("#tp-range"), "tpR", renderTP);
     seg($("#uk-tenor"), "ukT", renderUK); seg($("#uk-range"), "ukR", renderUK);
     renderAll();
-    document.addEventListener("themechange", renderAll);
-    let rz, lastW = window.innerWidth;
-    window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(() => { renderUS(); renderTP(); renderUK(); }, 150); });
+    onResize(() => { renderUS(); renderTP(); renderUK(); });
   }
 
   document.addEventListener("DOMContentLoaded", init);

@@ -23,119 +23,87 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js"></script>
+<script src="assets/plot.js" defer></script>
 <script src="assets/curves.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <div class="bar">
+<div class="sheet">
+<aside class="margin">
+  <div class="in">
     <a class="brand" href="./">Sovereign Rates</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="./" aria-current="page">Today and curves</a><a href="spreads.html">Euro spreads</a><a href="decomposition.html">Real yields and term premia</a><a href="policy.html">Central banks</a><a href="model.html">BTP-Bund model</a><a href="methodology.html">Method and sources</a><a href="about.html">About</a>
-    </nav>
-    <div class="tools"><a href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a></div>
+    <ul class="who"><li><b>Rates daily</b></li><li><span id="by-date">Official closes</span></li><li>Jules Ventre</li><li class="off">Official closes only, no market feed</li></ul>
+    <details id="menu" open>
+      <summary>Contents</summary>
+      <nav aria-label="Main">
+        <a href="./" aria-current="page">Today and curves</a>
+        <a href="spreads.html">Euro spreads</a>
+        <a href="decomposition.html">Real yields and term premia</a>
+        <a href="policy.html">Central banks</a>
+        <a href="model.html">BTP-Bund model</a>
+        <a href="methodology.html">Method and sources</a>
+        <a href="about.html">About</a>
+        <a class="code" href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a>
+      </nav>
+    </details>
   </div>
-</header>
-
+</aside>
 <main>
-  <section class="hero">
-    <div class="wrap">
-      <div class="byline"><b>Rates daily</b><span id="by-date">Official closes</span><span>Jules Ventre</span><span>Official closes only, no market feed</span></div>
-      <div class="note-head">
-        <div>
-          <h1 id="headline">Sovereign yield curves, daily from official closes</h1>
-          <ul class="points" id="points"><li>Loading the latest closes.</li></ul>
-          <p class="asof">Six issuers and two euro area curves, collected every weekday from the Treasury, the ECB, national central banks and ministries. Every curve since January 2008 can be replayed below.</p>
-        </div>
-        <aside class="side" aria-labelledby="bench-title"><h2 id="bench-title">Benchmark 10-year</h2><table id="bench"></table><p>Italy is published up to six weeks late, Japan and the UK a day or two late: each row carries its own date.</p></aside>
-      </div>
+  <h1 id="headline">Sovereign yield curves, daily from official closes</h1>
+  <div class="lead">
+    <div>
+      <ul class="points" id="points"><li>Loading the latest closes.</li></ul>
+      <p class="small">Six issuers and two euro area curves, collected every weekday from the Treasury, the ECB, national central banks and ministries. Every curve since January 2008 can be replayed below.</p>
     </div>
+    <section class="block first" id="spread">
+      <h2><span class="n">Chart 1</span> The two 10-year yields and the gap between them</h2>
+      <div id="spread-chart"><p class="loading">Loading.</p></div>
+      <p class="small">Sources: US Treasury, Deutsche Bundesbank. Notes: par yield (UST) against fitted zero-coupon rate (Bund); see <a href="methodology.html#basis">why the basis matters</a>.</p>
+    </section>
+  </div>
+
+  <section class="block" id="latest">
+    <h2><span class="n">Table 1</span> Run: levels, changes and curve</h2>
+    <div class="controls">
+      <div><span class="ctl-label">Change over</span><div class="seg" id="run-win" role="group" aria-label="Change window"><button type="button" data-v="1d">1 day</button><button type="button" data-v="1w">1 week</button><button type="button" data-v="1m">1 month</button><button type="button" data-v="ytd">Year to date</button><button type="button" data-v="1y">1 year</button></div></div>
+    </div>
+    <table class="run" id="run"></table>
+    <div class="cards" id="cards"></div>
+    <p class="small" id="run-foot"></p>
   </section>
 
   <section class="block" id="curves">
-    <div class="wrap">
-      <h2><span class="n">Chart 1.</span> Yield curves on any date since 2008</h2>
-      <p class="sub">Yield against maturity. Play to run through the crisis years, negative rates, the 2022 hikes and the inversion, or drag the slider. Dashed: the same curve at the comparison date.</p>
-      <div class="card">
-        <div class="controls">
-          <div class="chips" id="curve-chips" aria-label="Curves shown"></div>
-          <div><span class="ctl-label">Compare with</span>
-            <div class="seg" id="compare-seg" role="group" aria-label="Comparison date">
-              <button data-v="none">None</button><button data-v="1m">1 month</button><button data-v="1y">1 year</button><button data-v="5y">5 years</button><button data-v="2021">End 2021</button>
-            </div>
-          </div>
-        </div>
-        <div class="chart-head"><div class="legend" id="curve-legend"></div></div>
-        <div class="chart" id="curve-chart"><p class="loading">Loading curves.</p></div>
-        <div class="player">
-          <button class="play" id="curve-play" type="button" aria-label="Play the curve through time">
-            <svg class="i-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
-            <svg class="i-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
-          </button>
-          <div>
-            <input type="range" id="curve-slider" min="0" max="0" value="0" aria-label="Date">
-            <div class="chart-foot" style="display:flex;justify-content:space-between;margin-top:0"><span id="curve-start"></span><span class="hint">Arrow keys move one day</span><span id="curve-end"></span></div>
-          </div>
-          <div class="date-big" id="curve-date"></div>
-        </div>
-        <p class="src">Sources: US Treasury, Deutsche Bundesbank, Bank of England, Ministry of Finance Japan, Banca d'Italia, Banco de España, ECB. Notes: maturity on a square-root scale; each curve as its publisher computes it, par (US, UK), fitted zero-coupon (Germany, euro area), constant maturity (Japan), benchmark bonds (Italy) or transaction averages (Spain), see <a href="methodology.html#basis">why the basis matters</a>. A late publisher holds its last curve.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="latest">
-    <div class="wrap">
-      <h2><span class="n">Table 1.</span> Run: levels, changes and curve</h2>
-      <p class="sub">Yields in %, changes and slopes in bp, at the latest close of each publisher.</p>
-      <div class="card">
-        <div class="controls">
-          <div><span class="ctl-label">Change over</span>
-            <div class="seg" id="latest-seg" role="group" aria-label="Change window">
-              <button data-v="1d" aria-pressed="true">1 day</button><button data-v="1w" aria-pressed="false">1 week</button><button data-v="1m" aria-pressed="false">1 month</button><button data-v="ytd" aria-pressed="false">Year to date</button><button data-v="1y" aria-pressed="false">1 year</button>
-            </div>
-          </div>
-        </div>
-        <div class="table-wrap" id="latest-table"><p class="loading">Loading.</p></div>
-        <p class="src" id="latest-foot"></p>
-      </div>
-    </div>
+    <h2><span class="n">Chart 2</span> Yield curves on any date since 2008</h2>
+    <p class="sub">Time runs left to right, maturity from short at the foot to long at the top, colour is the yield. Move across the map, or drag the slider, to read every curve on that date; click to keep it. Grey is the curve one year earlier.</p>
+    <div class="strata" id="strata"><p class="loading">Loading curves.</p></div>
+    <div class="play"><button type="button" id="map-play">Play</button><input type="range" id="map-day" min="0" max="0" value="0" aria-label="Date"><output id="map-date" for="map-day"></output></div>
+    <div class="key" id="map-key"></div>
+    <p class="small">Sources: US Treasury, Deutsche Bundesbank, Bank of England, Ministry of Finance Japan, Banca d'Italia, Banco de España. Notes: maturity on a logarithmic scale; each curve as its publisher computes it, par (US, UK), fitted zero-coupon (Germany), constant maturity (Japan), benchmark bonds (Italy) or transaction averages (Spain), see <a href="methodology.html#basis">why the basis matters</a>. A late publisher holds its last curve. Colour between two published maturities is interpolated for drawing only; every figure is a published one.</p>
   </section>
 
   <section class="block" id="history">
-    <div class="wrap">
-      <h2><span class="n">Chart 2.</span> Levels, slopes and spreads since 2008</h2>
-      <p class="sub">For the curves selected in Chart 1. Click a date to load that day's curve above.</p>
-      <div class="card">
-        <div class="controls">
-          <div class="seg" id="hist-mode" role="group" aria-label="Series">
-            <button data-v="2Y">2Y</button><button data-v="10Y">10Y</button><button data-v="30Y">30Y</button><button data-v="2s10s">2s10s</button><button data-v="3m10y">3m10y</button><button data-v="spread">Spread to Bund</button>
-          </div>
-          <div class="seg" id="hist-range" role="group" aria-label="Period">
-            <button data-v="1y">1Y</button><button data-v="3y">3Y</button><button data-v="5y">5Y</button><button data-v="max">Max</button>
-          </div>
-        </div>
-        <div class="chart-head"><strong id="history-title" style="font-size:14px"></strong><div class="legend" id="history-legend"></div></div>
-        <div class="chart" id="history-chart"><p class="loading">Loading history.</p></div>
-        <p class="src">Notes: slopes in bp, negative for an inverted curve. Spreads to the Bund use the Bundesbank fitted 10-year rate; euro area spreads, their episodes and the stress index are on the <a href="spreads.html">spreads page</a>. Dotted verticals: Fed and ECB turning points, named on hover.</p>
-      </div>
+    <h2><span class="n">Chart 3</span> Levels, slopes and spreads since 2008</h2>
+    <div class="controls">
+      <div class="seg" id="hist-mode" role="group" aria-label="Series"><button type="button" data-v="2Y">2Y</button><button type="button" data-v="10Y">10Y</button><button type="button" data-v="30Y">30Y</button><button type="button" data-v="2s10s">2s10s</button><button type="button" data-v="3m10y">3m10y</button><button type="button" data-v="spread">Spread to Bund</button></div>
+      <div class="seg" id="hist-range" role="group" aria-label="Period"><button type="button" data-v="1y">1Y</button><button type="button" data-v="3y">3Y</button><button type="button" data-v="5y">5Y</button><button type="button" data-v="max">Max</button></div>
+      <div class="seg" id="hist-who" role="group" aria-label="Issuer in red"></div>
     </div>
+    <div class="ph"><h3 id="history-title"></h3><span id="history-unit"></span></div>
+    <div class="chart" id="history-chart"><p class="loading">Loading history.</p></div>
+    <p class="small">Notes: slopes in bp, negative for an inverted curve. Spreads to the Bund use the Bundesbank fitted 10-year rate; euro area spreads, their episodes and the stress index are on the <a href="spreads.html">spreads page</a>.</p>
   </section>
 
   <section class="block" id="method">
-    <div class="wrap">
-      <h2>How the numbers are built</h2>
-      <div class="prose">
-        <p>Each curve is the official series as its publisher computes it, collected unchanged from the US Treasury, the ECB, the Deutsche Bundesbank, the Banca d'Italia, the Banco de España, the Bank of England and Japan's Ministry of Finance, each under its published reuse terms. Nothing is smoothed or interpolated here, and comparisons across bases are flagged. A GitHub Actions job runs every weekday at 23:45 UTC and commits the new closes to versioned CSV and JSON files, so every past value stays in the repository history.</p>
-        <p>Read the <a href="methodology.html">method and sources</a>, the <a href="spreads.html">euro spreads and stress index</a>, or <a href="methodology.html#data">download the data</a>.</p>
-      </div>
+    <h2>How the numbers are built</h2>
+    <div class="prose cols">
+      <p>Each curve is the official series as its publisher computes it, collected unchanged from the US Treasury, the ECB, the Deutsche Bundesbank, the Banca d'Italia, the Banco de España, the Bank of England and Japan's Ministry of Finance, each under its published reuse terms. Nothing is smoothed here, no published figure is interpolated, and comparisons across bases are flagged. A GitHub Actions job runs every weekday at 23:45 UTC and commits the new closes to versioned CSV and JSON files, so every past value stays in the repository history.</p>
+      <p>Read the <a href="methodology.html">method and sources</a>, the <a href="spreads.html">euro spreads and stress index</a>, or <a href="methodology.html#data">download the data</a>.</p>
     </div>
   </section>
 </main>
 <footer class="site-footer">
-  <div class="wrap">
-    <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
+  <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
     <span class="foot-links"><a href="methodology.html">Methodology</a><a href="https://github.com/julesvntr/sovereign-rates">Source code</a><a href="methodology.html#data">Data files</a></span>
-  </div>
 </footer>
-
+</div>
 </body>
 </html>

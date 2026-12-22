@@ -22,113 +22,114 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js"></script>
+<script src="assets/plot.js" defer></script>
 <script src="assets/model.js" defer></script>
 <style>
-  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
-  .verdict { max-width: 820px; margin-top: 22px; }
-  .verdict b { font-size: 16px; }
-  .verdict p { margin: 4px 0 0; color: var(--text-2); font-size: 14px; }
-  .ok { color: var(--neg); font-weight: 620; } .ko { color: var(--pos); font-weight: 620; }
-  table.data td.l, table.data th.l { text-align: left; white-space: normal; }
-  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  .verdict { max-width: 74ch; margin: 0; }
+  .ok { font-weight: 600; } .ko { color: var(--signal); font-weight: 600; }
   .muted { color: var(--text-3); }
 </style>
 </head>
 <body>
-<header class="site-header">
-  <div class="bar">
+<div class="sheet">
+<aside class="margin">
+  <div class="in">
     <a class="brand" href="./">Sovereign Rates</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="./">Today and curves</a><a href="spreads.html">Euro spreads</a><a href="decomposition.html">Real yields and term premia</a><a href="policy.html">Central banks</a><a href="model.html" aria-current="page">BTP-Bund model</a><a href="methodology.html">Method and sources</a><a href="about.html">About</a>
-    </nav>
-    <div class="tools"><a href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a></div>
+    <ul class="who"><li><b>BTP-Bund model</b></li><li>Pre-registered test, commit 9cae8e1</li><li>Jules Ventre</li></ul>
+    <details id="menu" open>
+      <summary>Contents</summary>
+      <nav aria-label="Main">
+        <a href="./">Today and curves</a>
+        <a href="spreads.html">Euro spreads</a>
+        <a href="decomposition.html">Real yields and term premia</a>
+        <a href="policy.html">Central banks</a>
+        <a href="model.html" aria-current="page">BTP-Bund model</a>
+        <a href="methodology.html">Method and sources</a>
+        <a href="about.html">About</a>
+        <a class="code" href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a>
+      </nav>
+    </details>
   </div>
-</header>
-
+</aside>
 <main>
-  <section class="hero">
-    <div class="wrap">
-      <div class="byline"><b>BTP-Bund model</b><span>Pre-registered test, commit 9cae8e1</span><span>Jules Ventre</span></div>
-      <h1>BTP-Bund fair value: a fit in sample, no timing signal</h1>
-      <p class="lead">A fair value for the 10-year Italy-Germany spread built from expected debt and primary balance, political uncertainty, systemic stress and ECB holdings, and an out-of-sample test whose rules were committed before any result was computed. The result is published as it came out.</p>
+  <h1>BTP-Bund fair value: <strong>a fit in sample, no timing signal</strong></h1>
+      <p class="standfirst">A fair value for the 10-year Italy-Germany spread built from expected debt and primary balance, political uncertainty, systemic stress and ECB holdings, and an out-of-sample test whose rules were committed before any result was computed. The result is published as it came out.</p>
       <p class="asof" id="asof">Loading.</p>
       <div id="verdict"></div>
-      <div class="tiles" id="tiles"></div>
-    </div>
-  </section>
+      <div class="lead levels">
+    <div class="tiles" id="tiles"></div>
+    <section class="block" id="fair-value">
 
-  <section class="block" id="fair-value">
-    <div class="wrap">
-      <h2><span class="n">Chart 1.</span> Spread and fair value</h2>
+      <h2><span class="n">Chart 1</span> Spread and fair value</h2>
       <p class="sub">The real-time fair value is what the model said at the end of each month with the data and coefficients available then; the shaded band is plus or minus one standard deviation of the in-window residuals, the threshold of the trading rule. The full-sample fair value uses every observation and is descriptive only.</p>
       <div class="card">
         <div class="controls">
           <div class="seg" id="fv-split" role="group" aria-label="Test period"><button data-v="A">Split A: from 2011</button><button data-v="B">Split B: from 2015</button></div>
         </div>
-        <div class="chart-head"><div class="legend" id="fv-legend"></div></div>
+        <div class="legend" id="fv-legend"></div>
         <div class="chart" id="fv-chart"><p class="loading">Loading.</p></div>
         <p class="chart-foot">Spread: ECB convergence 10-year yields, Italy minus Germany, monthly averages. Fair value: dynamic OLS on expected debt and primary balance differentials (AMECO vintages), log EPU Italy (lagged), euro area CISS, Eurosystem share of Italian debt and three ECB regime dummies. The real-time fair value jumps in late 2012 and in 2022: in the first months after the OMT and TPI announcements the regime dummy cannot be estimated yet, then rests on one or two observations, as the pre-registered rule implies. Those jumps are kept, not smoothed.</p>
       </div>
-    </div>
+
   </section>
+  </div>
 
   <section class="block" id="backtest">
-    <div class="wrap">
+
       <h2>Out-of-sample backtest</h2>
       <p class="sub">Forecast of the change in the spread over 1, 3 and 6 months from the gap to the real-time fair value, re-estimated every month on past data only. The pre-registered test is h = 3 months. Positive R² means the model beats the random walk (no change); Clark-West tests that against noise; Diebold-Mariano compares with an AR(1).</p>
       <div class="card"><div class="table-wrap" id="bt-table"></div>
         <p class="chart-foot">Out-of-sample R² = 1 − Σ(model error²) / Σ(random walk error²) (Campbell and Thompson 2008). Clark-West: one-sided, Newey-West with h − 1 lags. Diebold-Mariano against the AR(1): two-sided, negative statistic = model better. Overlapping observations for h > 1.</p>
       </div>
-      <div style="display:grid;gap:12px;margin-top:12px">
+      <div class="stack">
         <div class="card"><h3>Trading the gap</h3><div class="table-wrap" id="st-table"></div>
           <p class="chart-foot">Long BTP against Bund (DV01-neutral) when the spread is more than one residual standard deviation above fair value, short when below, flat otherwise; monthly rebalancing. P&amp;L in bp of spread: minus the change in the spread, plus carry of spread / (12 × duration), minus 2 bp per unit of turnover. Duration is that of a 10-year par bond at the BTP yield, 8.5 on average. The pre-registration used spread / 12, which is in bp of price and overstates carry about eightfold: its Sharpe ratios are kept in the last column, see <a href="https://github.com/julesvntr/sovereign-rates/blob/main/research/btp-bund/PREREGISTRATION.md">amendment 1</a>. Repo and roll-down ignored. Benchmark: always long the spread.</p></div>
         <div class="card"><h3>Cumulative P&amp;L</h3>
-          <div class="chart-head"><div class="legend" id="pnl-legend"></div></div>
+          <div class="legend" id="pnl-legend"></div>
           <div class="chart" id="pnl-chart"><p class="loading">Loading.</p></div>
           <p class="chart-foot">Basis points of spread, cumulated, for the split selected above.</p></div>
       </div>
-      <div class="card" style="margin-top:12px"><h3>Pre-registered criteria (h = 3)</h3><div class="table-wrap" id="criteria"></div>
+      <div class="card"><h3>Pre-registered criteria (h = 3)</h3><div class="table-wrap" id="criteria"></div>
         <p class="chart-foot">The model is said to have predictive value only if all three hold in at least one split. Fixed before any estimation in the <a id="prereg-link" href="https://github.com/julesvntr/sovereign-rates/blob/main/research/btp-bund/PREREGISTRATION.md">pre-registration</a>.</p></div>
-    </div>
+
   </section>
 
   <section class="block" id="estimates">
-    <div class="wrap">
+
       <h2>What the fair value is made of</h2>
       <p class="sub">Full-sample long-run estimates. With strongly persistent series a high R² says little: read the coefficients with their intervals, the diagnostics, and above all the out-of-sample section.</p>
-      <div style="display:grid;gap:12px">
+      <div class="stack">
         <div class="card"><h3>Long-run coefficients (dynamic OLS)</h3><div class="table-wrap" id="coef-table"></div>
           <p class="chart-foot" id="coef-foot"></p></div>
         <div class="card"><h3>Diagnostics</h3><div class="table-wrap" id="diag-table"></div>
           <p class="chart-foot">ADF: null of a unit root. KPSS: null of stationarity (p-values are truncated to [0.01, 0.10] by the tables). Engle-Granger: ADF on the long-run residual, MacKinnon p-value for six variables. That p-value does not allow for the three regime dummies; simulated with them it is about 0.3, so cointegration is not established and the level relation is only a description.</p></div>
       </div>
-      <div class="card" style="margin-top:12px"><h3>Fair value by block, relative to its sample average</h3>
-        <div class="chart-head"><div class="legend" id="blocks-legend"></div></div>
+      <div class="card"><h3>Fair value by block, relative to its sample average</h3>
+        <div class="legend" id="blocks-legend"></div>
         <div class="chart" id="blocks-chart"><p class="loading">Loading.</p></div>
         <p class="chart-foot">Contribution of each block to the full-sample fair value (coefficient times regressor), minus its average over the sample, in bp. Fiscal: debt and primary balance. Political: EPU. Systemic stress: CISS. ECB: holdings share and the SMP, OMT and TPI regimes.</p></div>
-      <div class="card" style="margin-top:12px"><h3>Rolling 60-month coefficients</h3>
+      <div class="card"><h3>Rolling 60-month coefficients</h3>
         <div class="controls"><div class="seg" id="roll-var" role="group" aria-label="Coefficient"><button data-v="D">Debt</button><button data-v="B">Primary balance</button><button data-v="EPU">EPU</button><button data-v="R">CISS</button><button data-v="QE">ECB share</button></div></div>
         <div class="chart" id="roll-chart"><p class="loading">Loading.</p></div>
         <p class="chart-foot">Static OLS of the spread on a constant and the five continuous regressors over 60-month windows, dated at the window end. Descriptive: shows how the price of each factor changes with the regime. The ECB share has no variation before 2015.</p></div>
-    </div>
+
   </section>
 
   <section class="block" id="robustness">
-    <div class="wrap">
+
       <h2>Robustness</h2>
       <p class="sub">Every variant allowed by the pre-registration, all reported, none used to choose the headline.</p>
       <div class="card"><div class="table-wrap" id="rob-table"></div></div>
-      <div class="card" style="margin-top:12px"><h3>France 2024-2026: Italian coefficients applied to the OAT-Bund spread</h3>
-        <div class="chart-head"><div class="legend" id="fr-legend"></div></div>
+      <div class="card"><h3>France 2024-2026: Italian coefficients applied to the OAT-Bund spread</h3>
+        <div class="legend" id="fr-legend"></div>
         <div class="chart" id="fr-chart"><p class="loading">Loading.</p></div>
         <p class="chart-foot" id="fr-foot"></p></div>
-    </div>
+
   </section>
 
   <section class="block" id="method">
-    <div class="wrap"><div class="prose">
-      <h2 style="margin-top:0">What the result says</h2>
+    <h2>What the result says</h2>
+    <div class="prose">
       <p>Written after the first run (13 December 2026), against the criteria fixed beforehand. The model is a description, not a timing tool. At the pre-registered 3-month horizon the gap to fair value forecasts worse than "no change" in both test periods, Clark-West does not reject, and trading the gap does worse than holding the spread, whose own Sharpe ratio is only about 0.3. The only positive number in the forecast table, the 6-month horizon of split A, is not the pre-registered test and does not survive split B: it is reported, not claimed.</p>
       <p>The fit is an in-sample fit, and most of it comes from systemic stress and the regime dummies. In real time the fitted value has missed the spread by about 70 bp (root mean square) since the end of 2014, more than the spread's own standard deviation of 53 bp. The euro area CISS and political uncertainty come out with the expected sign. Expected debt, the primary balance and the Eurosystem share come out with the opposite sign, and the debt coefficient was already negative before the OMT, so the ECB alone does not explain it. Debt and ECB holdings rise together (variance inflation factors near 6, above 11 once the regime dummies are included): the fiscal block and the ECB block cannot be separated in this sample. The coefficients change with the regime, which is compatible with the "wake-up call" literature but does not test it.</p>
       <p>The sentence to keep: the gap to a fundamentals-based fair value gave no timing signal, and the fundamentals themselves do not enter with the signs theory gives them.</p>
@@ -159,15 +160,13 @@
       <p><a href="research/btp-bund-note.pdf">Research note (PDF, 4 pages)</a>; <a href="https://github.com/julesvntr/sovereign-rates/blob/main/research/btp-bund/PREREGISTRATION.md">pre-registration</a>, frozen before any estimation, with its commit history as the record; <a href="data/spread_model/results.json">results.json</a>; <a href="data/spread_model/panel_it.csv">monthly inputs as used (CSV)</a>; <a href="https://github.com/julesvntr/sovereign-rates/blob/main/analysis/spread_model.py">code</a>.</p>
       <h3>Sources</h3>
       <p>ECB statistics (IRS convergence yields, CISS, PSPP and PEPP breakdowns), reuse with acknowledgement. European Commission, AMECO (CC BY 4.0); the differentials are computed here. Eurostat, gov_10q_ggdebt (CC BY 4.0). Scott R. Baker, Nicholas Bloom and Steven J. Davis, "Measuring Economic Policy Uncertainty", www.PolicyUncertainty.com.</p>
-    </div></div>
+    </div>
   </section>
 </main>
 <footer class="site-footer">
-  <div class="wrap">
-    <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
+  <span>Built by Jules Ventre. Data from official publishers, cited on every chart; see <a href="methodology.html#sources">sources and licences</a>.</span>
     <span class="foot-links"><a href="methodology.html">Methodology</a><a href="https://github.com/julesvntr/sovereign-rates">Source code</a><a href="methodology.html#data">Data files</a></span>
-  </div>
 </footer>
-
+</div>
 </body>
 </html>
