@@ -79,14 +79,15 @@ window.SR = (function () {
       const x = X(v), a = x < 14 ? "start" : "middle"; if (x > w - r - 12) continue;
       s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${h - b}" y2="${h - b + 4}" stroke="${INK3}"/><text x="${x.toFixed(1)}" y="${h - 5}" class="tk" text-anchor="${a}">${l}</text>`;
     }
-    for (const m of marks) s += `<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${t}" y2="${h - b}" stroke="${CTX}" stroke-dasharray="2 3"/>${m.l ? `<text x="${X(m.x) + (m.left ? -4 : 4)}" y="${t + 13 + (m.row || 0) * 14}" text-anchor="${m.left ? "end" : "start"}" class="tk">${esc(m.l)}</text>` : ""}`;
+    for (const m of marks) s += `<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${t}" y2="${h - b}" stroke="${CTX}" stroke-dasharray="2 3"/>`;
+    for (const m of marks) if (m.l) s += `<text x="${X(m.x) + (m.left ? -4 : 4)}" y="${t + 13 + (m.row || 0) * 14}" text-anchor="${m.left ? "end" : "start"}" class="tk mk">${esc(m.l)}</text>`;
     for (const L of lines) {
       let d = "", prev = null;
       for (const p of L.pts) { if (p[1] == null) { prev = null; continue; } d += (prev != null && p[0] - prev <= gap ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); prev = p[0]; }
       s += `<path d="${d}" fill="none" stroke="${L.col}" stroke-width="${L.sw || 1.8}" stroke-linejoin="round"${L.dash ? ` stroke-dasharray="${L.dash}"` : ""}/>`;
     }
     if (over) s += over(X, Y);
-    for (const g of tags) s += `<rect x="${w - r + 1}" y="${(g.y - 8.5).toFixed(1)}" width="${r + (g.L.fill ? 2 : -1)}" height="17" fill="${g.L.fill ? g.L.col : "#fff"}"/><text x="${w - r + 6}" y="${(g.y + 4).toFixed(1)}" class="tg" fill="${g.L.fill ? "#fff" : g.L.col === INK ? INK : MID}">${esc(g.L.tag)}</text>`;
+    for (const g of tags) s += `<rect x="${w - r + 1}" y="${(g.y - 8.5).toFixed(1)}" width="${r - 1}" height="17" fill="${g.L.fill ? g.L.col : "#fff"}"/><text x="${w - r + 6}" y="${(g.y + 4).toFixed(1)}" class="tg" fill="${g.L.fill ? "#fff" : g.L.col === INK ? INK : MID}">${esc(g.L.tag)}</text>`;
     for (const L of lines) if (L.name) s += `<text x="${X(L.name[1]).toFixed(1)}" y="${Y(L.name[2]).toFixed(1)}" class="nm" fill="${L.col === INK || L.col === SIG ? L.col : MID}" text-anchor="${L.name[3] || "start"}">${esc(L.name[0])}</text>`;
     s += `<g class="dots"></g><line class="cross" y1="${t}" y2="${h - b}" visibility="hidden"/><rect class="hit" x="0" y="${t}" width="${w - r}" height="${h - t - b}"/></svg>`;
     return { svg: s, X, Y, w, r, x0, x1 };

@@ -33,7 +33,7 @@
   .ep summary:hover .h { text-decoration: underline; text-underline-offset: 3px; }
   .ep .h { font-weight: 400; } .ep.landmark .h { font-weight: 600; }
   .ep .d, .ep .c { color: var(--text-3); font-size: 13px; }
-  .ep p { margin: 0 0 10px 132px; max-width: 72ch; color: var(--text-2); font-size: 14px; }
+  .ep p { margin: 0 0 10px 132px; max-width: 62ch; color: var(--text-2); font-size: 14px; text-wrap: pretty; }
   .ep:target summary { background: var(--accent-soft); }
   @media (max-width: 820px) {
     .grid2.wide-left { grid-template-columns: minmax(0, 1fr); }
@@ -45,29 +45,19 @@
 </style>
 </head>
 <body>
-<div class="sheet">
-<aside class="margin">
-  <div class="in">
-    <a class="brand" href="./">Sovereign Rates</a>
-    <ul class="who"><li><b>Euro spreads</b></li><li><span id="asof">Official closes</span></li><li>Jules Ventre</li><li class="off">Sources: ECB, Banca d'Italia, Banco de España, Deutsche Bundesbank</li></ul>
-    <details id="menu" open>
-      <summary>Contents</summary>
-      <nav aria-label="Main">
-        <a href="./">Today and curves</a>
-        <a href="spreads.html" aria-current="page">Euro spreads</a>
-        <a href="decomposition.html">Real yields and term premia</a>
-        <a href="policy.html">Central banks</a>
-        <a href="model.html">BTP-Bund model</a>
-        <a href="methodology.html">Method and sources</a>
-        <a href="about.html">About</a>
-        <a class="code" href="https://github.com/julesvntr/sovereign-rates">Code on GitHub</a>
-      </nav>
-    </details>
+<header class="stage">
+  <div class="bar glass"><a class="brand" href="./">Sovereign Rates</a>
+    <details id="menu" open><summary>Menu</summary>
+    <nav aria-label="Main"><a href="./">Curves</a><a href="spreads.html" aria-current="page">Euro spreads</a><a href="decomposition.html">Real yields</a><a href="policy.html">Central banks</a><a href="model.html">Model</a><a href="methodology.html">Method</a><a href="about.html">About</a><a href="https://github.com/julesvntr/sovereign-rates">Code</a></nav></details>
   </div>
-</aside>
-<main>
+  <div class="head">
   <h1>Euro area sovereign spreads to the Bund, and a stress index</h1>
   <p class="standfirst">OAT, BTP and Bonos ten-year spreads over the Bund since 1999, with the episodes that moved them, and a stress index built only from free official data, every weight and formula published.</p>
+  <ul class="who"><li><b>Euro spreads</b></li><li><span id="asof">Official closes</span></li><li>Jules Ventre</li><li class="off">Sources: ECB, Banca d'Italia, Banco de España, Deutsche Bundesbank</li></ul>
+  </div>
+</header>
+<div class="sheet">
+<main>
   <div class="lead levels">
     <div class="tiles" id="tiles"><p class="loading">Loading.</p></div>
     <section class="block" id="monthly">

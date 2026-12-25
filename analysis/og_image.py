@@ -14,9 +14,9 @@ SUMMARY = ROOT / "docs" / "data" / "summary.json"
 OUT = ROOT / "docs" / "og.png"
 FONTS = ROOT / "docs" / "assets" / "fonts"
 W, H = 1200, 630
-BG, TEXT, TEXT2, GRID, RULE = (255, 255, 255), (18, 20, 23), (79, 86, 97), (236, 238, 241), (18, 20, 23)
-# Same series colours as docs/assets/site.css.
-COLORS = {"us": (31, 78, 121), "de": (18, 20, 23), "uk": (123, 63, 115), "jp": (143, 98, 6), "ea_aaa": (91, 97, 107), "ea_all": (138, 106, 58)}
+# The dark opening of the site (docs/assets/site.css) and its warm scale.
+BG, TEXT, TEXT2, GRID = (18, 11, 14), (246, 239, 233), (203, 189, 184), (58, 44, 49)
+COLORS = {"us": (245, 150, 69), "de": (246, 239, 233), "uk": (226, 84, 52), "jp": (158, 142, 150), "ea_aaa": (203, 189, 184), "ea_all": (138, 106, 58)}
 SHOWN = ["us", "de", "uk", "jp"]
 
 
@@ -42,10 +42,9 @@ def xpos(years, x0, x1):
 def draw(summary):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    title, body, small = font("ibm-plex-sans-latin.woff2", 54, 620), font("ibm-plex-sans-latin.woff2", 26, 450), font("ibm-plex-sans-latin.woff2", 20, 450)
-    d.text((64, 50), "Sovereign Rates", font=title, fill=TEXT)
+    title, body, small = font("bricolage-grotesque-latin.woff2", 68, 400), font("ibm-plex-sans-latin.woff2", 26, 450), font("ibm-plex-sans-latin.woff2", 20, 450)
+    d.text((62, 34), "Sovereign Rates", font=title, fill=TEXT)
     d.text((66, 124), "Daily government yield curves from free official data", font=body, fill=TEXT2)
-    d.line((64, 176, W - 64, 176), fill=RULE, width=3)
 
     curves = [c for c in summary["curves"] if c["id"] in SHOWN] or summary["curves"][:4]
     vals = [v for c in curves for v in c["latest"] if v is not None]
@@ -68,7 +67,7 @@ def draw(summary):
         d.line((842, y + 23, 860, y + 23), fill=col, width=4)
         d.text((870, y + 10), c["name"], font=small, fill=TEXT2)
         ten = c["ten_year"]["value"]
-        d.text((842, y + 36), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("ibm-plex-sans-latin.woff2", 30, 600), fill=TEXT)
+        d.text((842, y + 36), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("bricolage-grotesque-latin.woff2", 32, 400), fill=TEXT)
         y += 88
     d.text((820, 572), f"As of {max(c['date'] for c in curves)}", font=small, fill=TEXT2)
     return img
