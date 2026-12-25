@@ -34,6 +34,12 @@ def font(name, size, weight=None):
         return ImageFont.load_default(size)
 
 
+def as_of(dates):
+    """One date when every curve closed the same day, the range otherwise: publishers do not update on the same days."""
+    first, last = min(dates), max(dates)
+    return f"As of {last}" if first == last else f"Closes {first} to {last}"
+
+
 def xpos(years, x0, x1):
     """Square-root maturity axis, as on the site: the short end stays readable next to 30 years."""
     return x0 + (x1 - x0) * math.sqrt(years) / math.sqrt(30)
@@ -69,7 +75,7 @@ def draw(summary):
         ten = c["ten_year"]["value"]
         d.text((842, y + 36), f"10Y  {ten:.2f}%" if ten is not None else "10Y  n/a", font=font("bricolage-grotesque-latin.woff2", 32, 400), fill=TEXT)
         y += 88
-    d.text((820, 572), f"As of {max(c['date'] for c in curves)}", font=small, fill=TEXT2)
+    d.text((820, 572), as_of([c["date"] for c in curves]), font=small, fill=TEXT2)
     return img
 
 
