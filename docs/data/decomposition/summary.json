@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T03:27:08+00:00",
+ "generated_at": "2026-12-26T03:26:58+00:00",
  "measures": [
   {
    "key": "us_real_10y",
@@ -69,14 +69,14 @@
    "key": "us_acm_tp_10y",
    "label": "US 10Y term premium (ACM)",
    "note": "NY Fed model, since 1990",
-   "date": "2026-12-23",
-   "value": 0.662,
+   "date": "2026-12-24",
+   "value": 0.664,
    "changes_bp": {
-    "1d": 0.1,
-    "1m": -0.1,
-    "1y": -4.2
+    "1d": 0.2,
+    "1m": 1.4,
+    "1y": -0.8
    },
-   "percentile": 39.8,
+   "percentile": 39.9,
    "min": -1.666,
    "max": 4.201,
    "since": "1990-01-02"
@@ -167,19 +167,19 @@
   },
   {
    "key": "us_10y_acm",
-   "date": "2026-12-23",
+   "date": "2026-12-24",
    "total": [
     "US 10Y fitted zero-coupon yield (ACM)",
-    5.059
+    5.055
    ],
    "parts": [
     [
      "Expected short rates (risk-neutral yield)",
-     4.397
+     4.391
     ],
     [
      "Term premium",
-     0.662
+     0.664
     ]
    ]
   }
@@ -222,8 +222,8 @@
   "us_real": "2026-12-24",
   "us_gsw_breakeven": "2026-12-18",
   "us_gsw_be5f5": "2026-12-18",
-  "us_acm_tp": "2026-12-23",
-  "us_acm_rny": "2026-12-23",
+  "us_acm_tp": "2026-12-24",
+  "us_acm_rny": "2026-12-24",
   "us_kw_tp": "2026-12-18",
   "uk_nominal_zc": "2026-12-17",
   "uk_real_zc": "2026-12-17",
