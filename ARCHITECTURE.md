@@ -39,6 +39,7 @@ A new value replaces an old one; a missing new value never erases an old one (`m
 - `mof_japan.py`: the historical file (to the end of the previous month) plus the current-month file; the historical file is re-read in the first days of each month to fill gaps.
 - `ecb_irs.py`: monthly 10-year convergence yields of Germany, France, Italy and Spain (`docs/data/spreads/irs_monthly.json`), the only free series with a clear licence that covers France. `eurostat_gdp.py`: annual nominal GDP, the weights of the euro area stress index (`docs/data/macro/gdp.json`).
 - Each collector exits with an error only if it produced nothing, and keeps its previous file when a source fails.
+- `freshness.py` closes the run: a failed source is a warning while its last successful collection is recent, and fails the run beyond 3 business days (10 for Italy, which publishes once a month). Any other failed step fails the run at once.
 
 ## Spreads and stress index (`docs/spreads.html`)
 - `spreads.py` keeps two layers apart because they are not on one basis: daily BTP-Bund and Bonos-Bund since 2008 (country yield minus the Bundesbank Svensson 10-year rate), and monthly OAT-, BTP- and Bonos-Bund since 1999 from the ECB convergence yields.
@@ -91,7 +92,7 @@ inputs + spreads/irs_monthly.json --spread_model.py (+ spread_econ.py)--> spread
 | `spread-model.yml` | Mondays 05:30 UTC, manual | refresh the spread model inputs, estimate, backtest, commit `docs/data/spread_model` |
 | `pages.yml` | push to `docs/`, end of `daily.yml` or `spread-model.yml`, manual | deploy `docs/` to GitHub Pages |
 
-Data commits are made by `sovereign-rates-bot` with the workflow token, which does not trigger push events: `pages.yml` therefore also listens to the end of the collection run. Every step of `daily.yml` has `continue-on-error`, so a green run does not prove that every series moved: the last date of each series is shown on the site.
+Data commits are made by `sovereign-rates-bot` with the workflow token, which does not trigger push events: `pages.yml` therefore also listens to the end of the collection run. Every step of `daily.yml` has `continue-on-error`, so a green run does not prove that every series moved (warnings are listed in the run summary): the last date of each series is shown on the site.
 
 Third-party actions are pinned to commit SHAs (version in a comment) and updated by Dependabot (`.github/dependabot.yml`, weekly). `main` is protected against force pushes and deletion; no pull request is required, so the bot can commit data directly.
 

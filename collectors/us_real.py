@@ -74,10 +74,11 @@ def main():
     if not curve["dates"]:
         print("[us_real] no data, file left unchanged", file=sys.stderr)
         sys.exit(1)
+    if failures and len(failures) == len(years_to_fetch(existing, date.today())):
+        print("[us_real] every download failed, file left unchanged", file=sys.stderr)
+        sys.exit(1)
     write_curve(curve, DECOMP)
     print(f"[us_real] {len(curve['dates'])} days, {curve['dates'][0]} to {curve['dates'][-1]}")
-    if failures and len(failures) == len(years_to_fetch(existing, date.today())):
-        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -11,30 +11,48 @@ A CSV copy (<id>.csv) is written next to it for readers who want the raw table.
 """
 import csv
 import json
+import socket
+import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "data"
 CURVES = DATA / "curves"
 DECOMP = DATA / "decomposition"  # real yields, breakevens and term premia (module 3)
 UA = {"User-Agent": "sovereign-rates-collector (github.com/julesvntr/sovereign-rates)"}
+CONNECT_TIMEOUT = 20  # seconds: a server that answers at all accepts the connection well before
+PAUSES = (15, 45)  # seconds before the second and the third attempt
 START = "2008-01-01"  # first date kept for every daily curve: covers the 2008 crisis and the euro area crisis
 
 
+def check_reachable(url):
+    """Raise quickly if the server does not accept a connection: urllib has one timeout for connecting and reading."""
+    parts = urlsplit(url)
+    socket.create_connection((parts.hostname, parts.port or (443 if parts.scheme == "https" else 80)), timeout=CONNECT_TIMEOUT).close()
+
+
 def http_get(url, timeout=60, headers=None, retries=3):
-    """GET url with the collector's User-Agent and return the body as bytes, retrying transient errors."""
+    """GET url with the collector's User-Agent and return the body as bytes, retrying transient errors.
+
+    A refusal (401, 403) is not transient: it is raised at once.
+    """
     req = urllib.request.Request(url, headers={**UA, **(headers or {})})
     for attempt in range(retries):
         try:
+            check_reachable(url)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
-        except Exception:
-            if attempt == retries - 1:
+        except Exception as e:
+            refused = isinstance(e, urllib.error.HTTPError) and e.code in (401, 403)
+            if refused or attempt == retries - 1:
                 raise
-            time.sleep(5 * (attempt + 1))
+            print(f"[http] {urlsplit(url).hostname}: {e}, new attempt", file=sys.stderr)
+            time.sleep(PAUSES[min(attempt, len(PAUSES) - 1)])
     raise RuntimeError("unreachable")
 
 

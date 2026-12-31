@@ -130,11 +130,8 @@ jobs:
           done
           echo "could not push the data commit after 3 attempts"
           exit 1
-      - name: Report a failed step
-        if: contains(steps.*.outcome, 'failure')
+      # A source missed for a night is a warning; a file not collected for several business days fails the run.
+      - name: Report failed steps and sources not collected for too long
         env:
           STEPS: ${{ toJSON(steps) }}
-        run: |
-          echo "Failed steps:"
-          echo "$STEPS" | jq -r 'to_entries[] | select(.value.outcome == "failure") | "  " + .key'
-          exit 1
+        run: python collectors/freshness.py

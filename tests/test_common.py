@@ -41,3 +41,54 @@ def test_needs_backfill():
     assert common.needs_backfill(None)
     assert common.needs_backfill({"dates": ["2015-01-02"]})
     assert not common.needs_backfill({"dates": ["2008-01-02"]})
+
+
+class Reply:
+    def __enter__(self): return self
+    def __exit__(self, *exc): return False
+    def read(self): return b"ok"
+
+
+def http(monkeypatch, outcomes):
+    """Run http_get against a list of outcomes (exception or reply); return the result or the error, and the pauses."""
+    pauses, calls = [], iter(outcomes)
+
+    def urlopen(req, timeout):
+        o = next(calls)
+        if isinstance(o, Exception):
+            raise o
+        return o
+    monkeypatch.setattr(common, "check_reachable", lambda url: None)
+    monkeypatch.setattr(common.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(common.time, "sleep", pauses.append)
+    try:
+        return common.http_get("https://example.org/x"), pauses
+    except Exception as e:
+        return e, pauses
+
+
+def test_http_get_retries_a_timeout_with_growing_pauses(monkeypatch):
+    assert http(monkeypatch, [TimeoutError(), TimeoutError(), Reply()]) == (b"ok", [15, 45])
+    error, pauses = http(monkeypatch, [TimeoutError()] * 3)
+    assert isinstance(error, TimeoutError) and pauses == [15, 45]
+
+
+def test_http_get_does_not_insist_on_a_refusal(monkeypatch):
+    refusal = common.urllib.error.HTTPError("https://example.org/x", 403, "Forbidden", {}, None)
+    assert http(monkeypatch, [refusal]) == (refusal, [])
+
+
+def test_unreachable_server_stops_before_the_request(monkeypatch):
+    seen = {}
+
+    def connect(address, timeout):
+        seen.update(address=address, timeout=timeout)
+        raise TimeoutError
+    monkeypatch.setattr(common.socket, "create_connection", connect)
+    monkeypatch.setattr(common.time, "sleep", lambda s: None)
+    monkeypatch.setattr(common.urllib.request, "urlopen", lambda *a, **k: 1 / 0)
+    try:
+        common.http_get("https://example.org/x")
+    except TimeoutError:
+        pass
+    assert seen == {"address": ("example.org", 443), "timeout": common.CONNECT_TIMEOUT}
